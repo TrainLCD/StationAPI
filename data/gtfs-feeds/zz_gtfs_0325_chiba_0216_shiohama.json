@@ -1,0 +1,14 @@
+{
+  "name": "京成バス千葉ウエスト 塩浜営業所",
+  "url": "https://api.gtfs-data.jp/v2/organizations/keisei-transitbus/feeds/keiseitransitbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=keisei-transitbus*keiseitransitbus",
+  "license": "CC BY 4.0",
+  "company_cd": 616,
+  "company": {
+    "name": "京成バス千葉ウエスト",
+    "name_full": "京成バス千葉ウエスト株式会社",
+    "kana": "ケイセイバスチバウエスト",
+    "english": "Keisei Bus Chiba West",
+    "url": "https://www.transitbus.co.jp/web/"
+  }
+}
