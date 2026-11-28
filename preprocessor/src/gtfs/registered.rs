@@ -24,6 +24,8 @@ struct Registration {
     license: String,
     #[serde(default)]
     excluded_route_ids: Vec<String>,
+    #[serde(default)]
+    stop_prefecture_fallbacks: BTreeMap<String, i32>,
     company_cd: Option<i32>,
     company: Option<Company>,
     #[serde(default)]
@@ -123,6 +125,20 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
     ) else {
         return Ok(());
     };
+    for (stop_id, code) in &registration.stop_prefecture_fallbacks {
+        ensure!(
+            (1..=47).contains(code),
+            "停留所 {stop_id} の都道府県コード {code} が不正"
+        );
+        let scoped_id = feed::scoped_id(&feed, stop_id);
+        if let Some(stop) = feed_data
+            .stops
+            .iter_mut()
+            .find(|stop| stop.stop_id == scoped_id)
+        {
+            stop.prefecture_fallback = Some(*code);
+        }
+    }
     if let Some(code) = registration.company_cd {
         ensure!(
             registration.agencies.is_empty(),
