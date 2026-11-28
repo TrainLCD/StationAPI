@@ -67,11 +67,16 @@ fn daito_mixed_encoding_imports_all_routes_and_osaka_stops() {
         (17, 238, 158, 1893)
     );
     for route in &mut gtfs.routes {
-        route.company_cd = Some(registration.company_cd);
+        route.company_cd = registration.company_cd;
     }
     let mut dataset =
         crate::rail::Dataset::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data")).unwrap();
-    register_company(&mut dataset.companies, &registration).unwrap();
+    register_company(
+        &mut dataset.companies,
+        registration.company_cd.unwrap(),
+        registration.company.as_ref(),
+    )
+    .unwrap();
     let lines = dataset.lines.len();
     let stations = dataset.stations.len();
     let types = dataset.types.len();

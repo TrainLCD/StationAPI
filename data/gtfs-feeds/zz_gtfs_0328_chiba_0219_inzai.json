@@ -1,0 +1,28 @@
+{
+  "name": "印西市 宗像路線・六合路線",
+  "url": "https://api.gtfs-data.jp/v2/organizations/inzaicity/feeds/rosenbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=inzaicity*rosenbus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "1223190000000": {
+      "company_cd": 619,
+      "company": {
+        "name": "大成交通",
+        "name_full": "有限会社大成交通",
+        "kana": "タイセイコウツウ",
+        "english": "Taisei Kotsu",
+        "url": "https://taiseikoutu.com/"
+      }
+    },
+    "5040001047016": {
+      "company_cd": 919,
+      "company": {
+        "name": "なの花交通バス",
+        "name_full": "なの花交通バス株式会社",
+        "kana": "ナノハナコウツウバス",
+        "english": "Nanohana Kotsu Bus",
+        "url": "https://www.nanohanabus.com/"
+      }
+    }
+  }
+}
