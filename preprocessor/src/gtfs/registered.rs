@@ -72,6 +72,20 @@ pub(super) fn load(data: &mut GtfsData, companies: &mut Table) -> Result<()> {
     Ok(())
 }
 
+fn validate_prefecture_fallbacks(id: &str, fallbacks: &BTreeMap<String, i32>) -> Result<()> {
+    ensure!(
+        fallbacks.is_empty() || super::prefecture::uses_coordinates(id),
+        "{id} は座標判定対象外のため停留所の都道府県補完を設定できません"
+    );
+    for (stop_id, code) in fallbacks {
+        ensure!(
+            (1..=47).contains(code),
+            "停留所 {stop_id} の都道府県コード {code} が不正"
+        );
+    }
+    Ok(())
+}
+
 /// 設定を検証し、取り込みに成功したフィードと事業者を追加する。
 fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) -> Result<()> {
     let id = path
@@ -93,6 +107,7 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
             && !registration.license.trim().is_empty(),
         "HTTPS の配布先・出典とライセンスが必要"
     );
+    validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
     let cache = format!("data/gtfs-cache/{id}");
     let feed = feed::GtfsFeed {
         id,
@@ -126,10 +141,6 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
         return Ok(());
     };
     for (stop_id, code) in &registration.stop_prefecture_fallbacks {
-        ensure!(
-            (1..=47).contains(code),
-            "停留所 {stop_id} の都道府県コード {code} が不正"
-        );
         let scoped_id = feed::scoped_id(&feed, stop_id);
         if let Some(stop) = feed_data
             .stops
@@ -210,6 +221,19 @@ fn register_company(table: &mut Table, code: i32, company: Option<&Company>) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prefecture_fallbacks_require_a_coordinate_feed_and_valid_code() {
+        let ako = "zz_gtfs_0362_hyogo_0560";
+        let tokyo = "zz_gtfs_0237_chuo_edobus";
+        let mut poles = BTreeMap::new();
+        assert!(validate_prefecture_fallbacks(tokyo, &poles).is_ok());
+        poles.insert("92_0".to_string(), 28);
+        assert!(validate_prefecture_fallbacks(ako, &poles).is_ok());
+        assert!(validate_prefecture_fallbacks(tokyo, &poles).is_err());
+        poles.insert("92_0".to_string(), 48);
+        assert!(validate_prefecture_fallbacks(ako, &poles).is_err());
+    }
 
     #[test]
     fn company_full_name_is_optional_and_keeps_the_short_name() {
