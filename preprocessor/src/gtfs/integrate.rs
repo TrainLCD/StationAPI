@@ -658,7 +658,11 @@ fn stops_to_stations(
             prefectures
                 .as_ref()
                 .and_then(|index| index.code_at(stop.stop_lon, stop.stop_lat))
-                .unwrap_or(0)
+                // 海洋文化センター前は県境ポリゴンの海岸線外。国土地理院の住所は加古川市別府町港町。
+                .unwrap_or(match stop.stop_id.as_str() {
+                    "zz_gtfs_0351_hyogo_0549:201_0" => 28,
+                    _ => 0,
+                })
         } else if stop.stop_id.starts_with("hokkaido_chuo:")
             || stop.stop_id.starts_with("hokkaido_express:")
             || stop.stop_id.starts_with("jotetsu:")
