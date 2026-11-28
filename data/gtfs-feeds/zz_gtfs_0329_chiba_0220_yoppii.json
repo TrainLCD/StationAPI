@@ -1,0 +1,13 @@
+{
+  "name": "四街道市内循環バス「ヨッピィ」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yotsukaidocity/feeds/yoppii/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yotsukaidocity*yoppii",
+  "license": "CC0 1.0",
+  "company_cd": 620,
+  "company": {
+    "name": "四街道市",
+    "kana": "ヨツカイドウシ",
+    "english": "Yotsukaido City",
+    "url": "https://www.city.yotsukaido.chiba.jp/kurashi/kotsu/koukyokotsu/bus/rosenzu.html"
+  }
+}
