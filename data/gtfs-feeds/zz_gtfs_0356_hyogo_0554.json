@@ -1,0 +1,14 @@
+{
+  "name": "高砂市コミュニティバス「じょうとんバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/takasagocity/feeds/jotonbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=takasagocity*jotonbus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 954,
+  "company": {
+    "name": "高砂市",
+    "name_full": "高砂市",
+    "kana": "タカサゴシ",
+    "english": "Takasago City",
+    "url": "https://www.city.takasago.lg.jp/gyoseisite/kurashi_tetsuzuki/doro_kotsu/1/index.html"
+  }
+}

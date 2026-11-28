@@ -10,5 +10,14 @@
     "kana": "ヒメジシ",
     "english": "Himeji City",
     "url": "https://www.city.himeji.lg.jp/sangyo/0000004453.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "1_0": 28,
+    "21_1": 28,
+    "21_2": 28,
+    "25_1": 28,
+    "25_2": 28,
+    "28_1": 28,
+    "28_2": 28
   }
 }

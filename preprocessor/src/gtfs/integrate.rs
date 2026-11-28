@@ -658,16 +658,11 @@ fn stops_to_stations(
             prefectures
                 .as_ref()
                 .and_then(|index| index.code_at(stop.stop_lon, stop.stop_lat))
-                // 国土地理院で姫路市家島町と確認した、海岸線ポリゴン外の標柱だけを補う。
-                .or_else(|| {
-                    let pole = stop.stop_id.strip_prefix("zz_gtfs_0357_hyogo_0555:")?;
-                    matches!(
-                        pole,
-                        "1_0" | "21_1" | "21_2" | "25_1" | "25_2" | "28_1" | "28_2"
-                    )
-                    .then_some(28)
+                // 海洋文化センター前は県境ポリゴンの海岸線外。国土地理院の住所は加古川市別府町港町。
+                .unwrap_or(match stop.stop_id.as_str() {
+                    "zz_gtfs_0351_hyogo_0549:201_0" => 28,
+                    _ => 0,
                 })
-                .unwrap_or(0)
         } else if stop.stop_id.starts_with("hokkaido_chuo:")
             || stop.stop_id.starts_with("hokkaido_express:")
             || stop.stop_id.starts_with("jotetsu:")
