@@ -1,0 +1,13 @@
+{
+  "name": "成田市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/naritacity/feeds/narita-community-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=naritacity*narita-community-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 622,
+  "company": {
+    "name": "成田市",
+    "kana": "ナリタシ",
+    "english": "Narita City",
+    "url": "https://www.city.narita.chiba.jp/kurashi/page105700.html"
+  }
+}
