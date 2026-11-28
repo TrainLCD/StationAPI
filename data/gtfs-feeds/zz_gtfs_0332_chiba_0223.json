@@ -1,0 +1,13 @@
+{
+  "name": "松戸市ゆめいろバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/matsudocity/feeds/matsudo/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=matsudocity*matsudo",
+  "license": "CC BY 4.0",
+  "company_cd": 623,
+  "company": {
+    "name": "松戸市",
+    "kana": "マツドシ",
+    "english": "Matsudo City",
+    "url": "https://www.city.matsudo.chiba.jp/kurashi/douro/bus_noriba-jikoku/yumeiro_bus/pokettojikokuhyou.html"
+  }
+}
