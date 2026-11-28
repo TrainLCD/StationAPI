@@ -268,6 +268,7 @@ fn load_routes(data: &mut GtfsData, dir: &Path, feed: &GtfsFeed) -> Result<()> {
         };
         let route = Route {
             route_id: scoped_id(feed, route_id),
+            agency_id: cell(&record, 1).map(str::to_string),
             company_cd,
             route_short_name: cell(&record, 2).map(str::to_string),
             route_long_name: cell(&record, 3).map(str::to_string),
