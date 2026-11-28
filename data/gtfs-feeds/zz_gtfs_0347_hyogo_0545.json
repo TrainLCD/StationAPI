@@ -1,0 +1,14 @@
+{
+  "name": "西脇市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nishiwakicity/feeds/loopbus-orihimebus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nishiwakicity*loopbus-orihimebus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 945,
+  "company": {
+    "name": "西脇市",
+    "name_full": "西脇市",
+    "kana": "ニシワキシ",
+    "english": "Nishiwaki City",
+    "url": "https://www.city.nishiwaki.lg.jp/kurashi/kokyokotsu/1460633528877.html"
+  }
+}
