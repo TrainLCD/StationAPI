@@ -1,0 +1,14 @@
+{
+  "name": "宍粟市 しーたんバス(蔦沢線・大谷線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shisocity/feeds/shitanbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shisocity*shitanbus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 957,
+  "company": {
+    "name": "篠陽タクシー",
+    "name_full": "篠陽タクシー有限会社",
+    "kana": "ジョウヨウタクシー",
+    "english": "Joyo Taxi",
+    "url": "https://www.city.shiso.lg.jp/soshiki/shiminseikatsu/shiminnkyoudou/tantojoho/kokyokotu/index.html"
+  }
+}

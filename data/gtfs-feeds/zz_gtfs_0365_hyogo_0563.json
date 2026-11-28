@@ -1,0 +1,14 @@
+{
+  "name": "市川町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ichikawatown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ichikawatown*communitybus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 963,
+  "company": {
+    "name": "市川町",
+    "name_full": "市川町",
+    "kana": "イチカワチョウ",
+    "english": "Ichikawa town",
+    "url": "https://www.town.ichikawa.lg.jp/info/628"
+  }
+}

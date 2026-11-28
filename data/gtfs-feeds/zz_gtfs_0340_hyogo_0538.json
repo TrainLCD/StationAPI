@@ -1,0 +1,14 @@
+{
+  "name": "神戸市北区青葉台・柏尾台地区「さとやま」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kobecity/feeds/kobe-satoyama/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kobecity*kobe-satoyama",
+  "license": "CC BY 4.0",
+  "company_cd": 934,
+  "company": {
+    "name": "神鉄タクシー",
+    "name_full": "神鉄タクシー株式会社",
+    "kana": "シンテツタクシー",
+    "english": "Shintetsu Taxi",
+    "url": "https://www.shintetsu.co.jp/taxi/"
+  }
+}
