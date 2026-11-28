@@ -1,6 +1,6 @@
 //! フィード別の設定を読み込み、既存フィードの後に追加する。
 
-use std::{fs, path::Path};
+use std::{collections::BTreeMap, fs, path::Path};
 
 use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
@@ -24,12 +24,21 @@ struct Registration {
     license: String,
     #[serde(default)]
     excluded_route_ids: Vec<String>,
-    company_cd: i32,
+    company_cd: Option<i32>,
     company: Option<Company>,
+    #[serde(default)]
+    agencies: BTreeMap<String, Agency>,
     #[serde(default)]
     allow_routes_without_trips: bool,
     #[serde(default)]
     normalization: Option<Normalization>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Agency {
+    company_cd: i32,
+    company: Company,
 }
 
 #[derive(Deserialize)]
@@ -114,9 +123,33 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
     ) else {
         return Ok(());
     };
-    register_company(companies, &registration)?;
-    for route in &mut feed_data.routes {
-        route.company_cd = Some(registration.company_cd);
+    if let Some(code) = registration.company_cd {
+        ensure!(
+            registration.agencies.is_empty(),
+            "単一事業者と複数事業者の設定が重複"
+        );
+        register_company(companies, code, registration.company.as_ref())?;
+        for route in &mut feed_data.routes {
+            route.company_cd = Some(code);
+        }
+    } else {
+        ensure!(
+            registration.company.is_none() && !registration.agencies.is_empty(),
+            "路線別の事業者設定が必要"
+        );
+        for route in &mut feed_data.routes {
+            let agency_id = route.agency_id.as_deref().unwrap_or_default();
+            let agency = registration.agencies.get(agency_id).with_context(|| {
+                format!(
+                    "路線 {} の agency_id {agency_id:?} が未登録",
+                    route.route_id
+                )
+            })?;
+            route.company_cd = Some(agency.company_cd);
+        }
+        for agency in registration.agencies.values() {
+            register_company(companies, agency.company_cd, Some(&agency.company))?;
+        }
     }
     data.append_feed(feed_data);
     crate::info!("{} の GTFS を取り込んだ", feed.name);
@@ -128,12 +161,11 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
 mod daito_tests;
 
 /// 既存の事業者を再利用し、同じコードで異なる事業者を登録する誤りを防ぐ。
-fn register_company(table: &mut Table, registration: &Registration) -> Result<()> {
-    let code = registration.company_cd;
+fn register_company(table: &mut Table, code: i32, company: Option<&Company>) -> Result<()> {
     let code_cell = int(code);
     let code_col = table.col("company_cd");
     let existing = table.rows().iter().find(|row| row[code_col] == code_cell);
-    let Some(company) = &registration.company else {
+    let Some(company) = company else {
         ensure!(existing.is_some(), "事業者コード {code} が未登録");
         return Ok(());
     };
@@ -180,11 +212,21 @@ mod tests {
             }
         }))
         .unwrap();
-        register_company(&mut table, &registration).unwrap();
+        register_company(
+            &mut table,
+            registration.company_cd.unwrap(),
+            registration.company.as_ref(),
+        )
+        .unwrap();
 
-        registration.company_cd = 2;
+        registration.company_cd = Some(2);
         registration.company.as_mut().unwrap().name_full = Some("テストバス株式会社".into());
-        register_company(&mut table, &registration).unwrap();
+        register_company(
+            &mut table,
+            registration.company_cd.unwrap(),
+            registration.company.as_ref(),
+        )
+        .unwrap();
 
         let full = table.col("company_name_h");
         let short = table.col("company_name_r");
@@ -218,12 +260,17 @@ mod limonbus_tests {
         assert_eq!(gtfs.stops.len(), 11);
         assert_eq!(gtfs.trips.len(), 4);
         for route in &mut gtfs.routes {
-            route.company_cd = Some(registration.company_cd);
+            route.company_cd = registration.company_cd;
         }
         let mut dataset =
             crate::rail::Dataset::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data"))
                 .unwrap();
-        register_company(&mut dataset.companies, &registration).unwrap();
+        register_company(
+            &mut dataset.companies,
+            registration.company_cd.unwrap(),
+            registration.company.as_ref(),
+        )
+        .unwrap();
         let lines = dataset.lines.len();
         let stations = dataset.stations.len();
         let types = dataset.types.len();
