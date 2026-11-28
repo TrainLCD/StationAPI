@@ -1,0 +1,14 @@
+{
+  "name": "東備西播定住自立圏圏域バス「ていじゅうろう」(赤穂市)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/akocity/feeds/teijuurou/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=akocity*teijuurou",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 959,
+  "company": {
+    "name": "東備西播定住自立圏形成推進協議会",
+    "name_full": "東備西播定住自立圏形成推進協議会",
+    "kana": "トウビセイバンテイジュウジリツケンケイセイスイシンキョウギカイ",
+    "english": "Promotion council of Tobiseiban independent region",
+    "url": "https://www.city.ako.lg.jp/koushitsu/kikaku/areabus.html"
+  }
+}

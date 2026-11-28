@@ -1,0 +1,13 @@
+{
+  "name": "流山ぐりーんバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagareyamacity/feeds/nagareyamagreenbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagareyamacity*nagareyamagreenbus",
+  "license": "CC BY 4.0",
+  "company_cd": 625,
+  "company": {
+    "name": "流山市",
+    "kana": "ナガレヤマシ",
+    "english": "Nagareyama City",
+    "url": "https://www.city.nagareyama.chiba.jp/life/1002088/1002101/1002103/"
+  }
+}

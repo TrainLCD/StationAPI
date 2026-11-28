@@ -1,0 +1,14 @@
+{
+  "name": "西宮市コミュニティ交通「ぐるっと生瀬」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nishinomiyacity/feeds/guruttonamaze/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nishinomiyacity*guruttonamaze",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 941,
+  "company": {
+    "name": "「ぐるっと生瀬」運行協議会",
+    "name_full": "「ぐるっと生瀬」運行協議会",
+    "kana": "グルットナマゼウンコウキョウギカイ",
+    "english": "Gurutto Namaze Operating Council",
+    "url": "http://guruttonamaze.com/6root.html"
+  }
+}
