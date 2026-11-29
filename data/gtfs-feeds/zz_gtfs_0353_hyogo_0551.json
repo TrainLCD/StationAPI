@@ -1,0 +1,14 @@
+{
+  "name": "加西市 KASAIねっぴ～号・はっぴーバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kasaicity/feeds/kasaineppihappybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kasaicity*kasaineppihappybus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 951,
+  "company": {
+    "name": "加西市",
+    "name_full": "加西市",
+    "kana": "カサイシ",
+    "english": "Kasai City",
+    "url": "https://www.city.kasai.hyogo.jp/"
+  }
+}
