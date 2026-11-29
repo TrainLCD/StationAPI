@@ -154,6 +154,25 @@ fn main() {
         }
     }
 
+    // Store row numbers sorted by key, then input order (the public stop order).
+    for (file, column) in [("sst.station.idx", 0), ("sst.group.idx", 2)] {
+        let rows = out.as_chunks::<16>().0;
+        let key = |i: u32| {
+            let start = column * 4;
+            i32::from_le_bytes(rows[i as usize][start..start + 4].try_into().unwrap())
+        };
+        let mut ids: Vec<_> = (0..u32::try_from(rows.len()).unwrap())
+            .filter(|&i| key(i) != NULL_I32)
+            .collect();
+        ids.sort_unstable_by_key(|&i| (key(i), i));
+        fs::write(
+            out_dir.join(file),
+            ids.into_iter()
+                .flat_map(u32::to_le_bytes)
+                .collect::<Vec<_>>(),
+        )
+        .expect("write SST lookup index");
+    }
     fs::write(out_dir.join("sst.bin"), &out).expect("sst.bin を書けない");
     println!("cargo:warning=sst.bin: {} 行", out.len() / 16);
 

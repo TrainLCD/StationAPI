@@ -64,7 +64,7 @@ fn reader(csv_text: &'static str) -> csv::Reader<&'static [u8]> {
 // ---------------------------------------------------------------- 駅
 
 /// ID into the build-time station string table. Zero is the empty string.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 struct StationText(u32);
 
 impl StationText {
@@ -93,11 +93,26 @@ impl StationText {
     }
 }
 
+// Most bus rows have no station numbers, postal address or opening dates.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+struct StationDetails {
+    station_number1: StationText,
+    station_number2: StationText,
+    station_number3: StationText,
+    station_number4: StationText,
+    three_letter_code: StationText,
+    postal_code: StationText,
+    address: StationText,
+    opened_at: StationText,
+    closed_at: StationText,
+}
+
 /// 検索に必要な列だけを持つ軽量レコード。
 /// Station エンティティ (65 フィールド) は応答生成時にのみ組み立てる。
 pub struct StationRecord {
     pub station_cd: i32,
     pub station_g_cd: i32,
+    details: Option<Box<StationDetails>>,
     name: StationText,
     name_katakana: StationText,
     name_roman: StationText,
@@ -108,20 +123,11 @@ pub struct StationRecord {
     name_roman_lower: StationText,
     name_chinese: StationText,
     name_korean: StationText,
-    station_number1: StationText,
-    station_number2: StationText,
-    station_number3: StationText,
-    station_number4: StationText,
-    three_letter_code: StationText,
     platform_code: StationText,
     pub line_cd: i32,
     pub pref_cd: i32,
-    postal_code: StationText,
-    address: StationText,
     pub lat: f64,
     pub lon: f64,
-    opened_at: StationText,
-    closed_at: StationText,
     pub e_status: i32,
     pub e_sort: i32,
     /// 0 = 鉄道, 1 = バス。GTFS 統合後の DB から書き出した CSV に含まれる。
@@ -140,6 +146,7 @@ impl StationRecord {
     /// 路線名の 7 列は `line_aliases` / `aliases` による別名があればそちらを使う。
     pub fn to_entity(&self, line: Option<&Line>) -> Station {
         let alias = alias_by_station(self.station_cd);
+        let details = self.details.as_deref().copied().unwrap_or_default();
         // 別名が空なら路線の値へ落とし、それも空なら未設定にする。
         // 最後の空文字判定が無いと、路線名を持たないバス路線の駅で
         // null ではなく空文字が出る。
@@ -158,22 +165,22 @@ impl StationRecord {
             station_name_zh: self.name_chinese.optional().map(str::to_owned),
             station_name_ko: self.name_korean.optional().map(str::to_owned),
             station_numbers: vec![],
-            station_number1: self.station_number1.optional().map(str::to_owned),
-            station_number2: self.station_number2.optional().map(str::to_owned),
-            station_number3: self.station_number3.optional().map(str::to_owned),
-            station_number4: self.station_number4.optional().map(str::to_owned),
-            three_letter_code: self.three_letter_code.optional().map(str::to_owned),
+            station_number1: details.station_number1.optional().map(str::to_owned),
+            station_number2: details.station_number2.optional().map(str::to_owned),
+            station_number3: details.station_number3.optional().map(str::to_owned),
+            station_number4: details.station_number4.optional().map(str::to_owned),
+            three_letter_code: details.three_letter_code.optional().map(str::to_owned),
             platform_code: self.platform_code.optional().map(str::to_owned),
             line_cd: self.line_cd,
             line: None,
             lines: vec![],
             pref_cd: self.pref_cd,
-            post: self.postal_code.as_str().to_owned(),
-            address: self.address.as_str().to_owned(),
+            post: details.postal_code.as_str().to_owned(),
+            address: details.address.as_str().to_owned(),
             lon: self.lon,
             lat: self.lat,
-            open_ymd: self.opened_at.as_str().to_owned(),
-            close_ymd: self.closed_at.as_str().to_owned(),
+            open_ymd: details.opened_at.as_str().to_owned(),
+            close_ymd: details.closed_at.as_str().to_owned(),
             e_status: self.e_status,
             e_sort: self.e_sort,
             stop_condition: StopCondition::All,
@@ -283,7 +290,19 @@ fn build_stations() -> Vec<StationRecord> {
         ) else {
             continue;
         };
+        let details = StationDetails {
+            station_number1: StationText::read(&r, c.at("station_number1")),
+            station_number2: StationText::read(&r, c.at("station_number2")),
+            station_number3: StationText::read(&r, c.at("station_number3")),
+            station_number4: StationText::read(&r, c.at("station_number4")),
+            three_letter_code: StationText::read(&r, c.at("three_letter_code")),
+            postal_code: StationText::read(&r, c.at("post")),
+            address: StationText::read(&r, c.at("address")),
+            opened_at: StationText::read(&r, c.at("open_ymd")),
+            closed_at: StationText::read(&r, c.at("close_ymd")),
+        };
         out.push(StationRecord {
+            details: (details != StationDetails::default()).then(|| Box::new(details)),
             station_cd,
             station_g_cd,
             name: StationText::read(&r, c.at("station_name")),
@@ -292,20 +311,11 @@ fn build_stations() -> Vec<StationRecord> {
             name_roman_lower: StationText::read(&r, c.at("station_name_rn")),
             name_chinese: StationText::read(&r, c.at("station_name_zh")),
             name_korean: StationText::read(&r, c.at("station_name_ko")),
-            station_number1: StationText::read(&r, c.at("station_number1")),
-            station_number2: StationText::read(&r, c.at("station_number2")),
-            station_number3: StationText::read(&r, c.at("station_number3")),
-            station_number4: StationText::read(&r, c.at("station_number4")),
-            three_letter_code: StationText::read(&r, c.at("three_letter_code")),
             platform_code: StationText::read(&r, c.at("platform_code")),
             line_cd: i32_or(&r, c.at("line_cd"), 0),
             pref_cd: i32_or(&r, c.at("pref_cd"), 0),
-            postal_code: StationText::read(&r, c.at("post")),
-            address: StationText::read(&r, c.at("address")),
             lat,
             lon,
-            opened_at: StationText::read(&r, c.at("open_ymd")),
-            closed_at: StationText::read(&r, c.at("close_ymd")),
             e_status: i32_or(&r, c.at("e_status"), 0),
             e_sort: i32_or(&r, c.at("e_sort"), 0),
             transport_type: TransportType::from(i32_or(&r, c.at("transport_type"), 0)),
@@ -950,8 +960,8 @@ pub struct SstRecord {
 
 static TYPES: OnceLock<Vec<TypeRecord>> = OnceLock::new();
 static TYPE_BY_CD: OnceLock<HashMap<i32, usize>> = OnceLock::new();
-static SSTS: OnceLock<Vec<SstRecord>> = OnceLock::new();
-static SST_BY_STATION: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
+const SST_BY_STATION: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.station.idx"));
+const SST_BY_GROUP: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.group.idx"));
 
 pub fn types() -> &'static [TypeRecord] {
     TYPES.get_or_init(build_types)
@@ -1012,91 +1022,55 @@ fn build_types() -> Vec<TypeRecord> {
     out
 }
 
-pub fn ssts() -> &'static [SstRecord] {
-    SSTS.get_or_init(build_ssts)
+fn sst_record(row: u32) -> SstRecord {
+    let fields = SST_BIN.as_chunks::<16>().0[row as usize].as_chunks::<4>().0;
+    let value = |i: usize| i32::from_le_bytes(fields[i]);
+    let nullable = |v| (v != NULL_I32).then_some(v);
+    SstRecord {
+        id: row as i32 + 1,
+        station_cd: value(0),
+        type_cd: value(1),
+        line_group_cd: nullable(value(2)),
+        pass: nullable(value(3)),
+    }
 }
 
-fn build_ssts() -> Vec<SstRecord> {
-    const ROW: usize = 16; // i32 x 4
-    let read = |chunk: &[u8], i: usize| -> i32 {
-        i32::from_le_bytes([
-            chunk[i * 4],
-            chunk[i * 4 + 1],
-            chunk[i * 4 + 2],
-            chunk[i * 4 + 3],
-        ])
+/// Binary search the build-time row index, keeping the original order within each key.
+fn sst_lookup(index: &'static [u8], column: usize, target: i32) -> impl Iterator<Item = SstRecord> {
+    let rows = index.as_chunks::<4>().0;
+    let key = |row: &[u8; 4]| {
+        let offset = u32::from_le_bytes(*row) as usize * 16 + column * 4;
+        i32::from_le_bytes(SST_BIN[offset..offset + 4].try_into().unwrap())
     };
-    let nullable = |v: i32| (v != NULL_I32).then_some(v);
-
-    // 定数長なので as_chunks で固定長配列として取る (clippy::chunks_exact_to_as_chunks)。
-    // 端数は .1 に落ちるが、build.rs が ROW の倍数で書き出すので常に空。
-    SST_BIN
-        .as_chunks::<ROW>()
-        .0
+    let start = rows.partition_point(|r| key(r) < target);
+    let len = rows[start..].partition_point(|r| key(r) == target);
+    rows[start..start + len]
         .iter()
-        .enumerate()
-        .map(|(i, chunk)| SstRecord {
-            // SERIAL 相当。build.rs が CSV の行順を保っているのでここで採番できる
-            id: i as i32 + 1,
-            station_cd: read(chunk, 0),
-            type_cd: read(chunk, 1),
-            line_group_cd: nullable(read(chunk, 2)),
-            pass: nullable(read(chunk, 3)),
-        })
-        .collect()
+        .map(|r| sst_record(u32::from_le_bytes(*r)))
 }
 
-/// station_cd に紐づく station_station_types を sst.id 昇順で返す。
-/// 取り込み順がそのまま id 順なので、添字リストは並べ替え不要。
-pub fn sst_by_station(station_cd: i32) -> impl Iterator<Item = &'static SstRecord> {
-    let idx = SST_BY_STATION.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(12_000);
-        for (i, s) in ssts().iter().enumerate() {
-            map.entry(s.station_cd).or_default().push(i);
-        }
-        map
-    });
-    idx.get(&station_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &ssts()[i])
+pub fn sst_by_station(station_cd: i32) -> impl Iterator<Item = SstRecord> {
+    sst_lookup(SST_BY_STATION, 0, station_cd)
 }
 
-/// その駅が属する系統のうち、最も id の小さいものを返す。has_train_types に使う。
 pub fn first_line_group_cd(station_cd: i32) -> Option<i32> {
     sst_by_station(station_cd).find_map(|s| s.line_group_cd)
 }
 
-/// line_group_cd -> station_station_types の添字リスト (sst.id 昇順)
-static SST_BY_GROUP: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
-
-fn sst_group_index() -> &'static HashMap<i32, Vec<usize>> {
-    SST_BY_GROUP.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(4_000);
-        for (i, s) in ssts().iter().enumerate() {
-            if let Some(group) = s.line_group_cd {
-                map.entry(group).or_default().push(i);
-            }
-        }
-        map
-    })
-}
-
-/// 全系統の line_group_cd を昇順で返す。
 pub fn line_group_cds() -> Vec<i32> {
-    let mut groups: Vec<i32> = sst_group_index().keys().copied().collect();
-    groups.sort_unstable();
+    let mut groups = Vec::new();
+    for row in SST_BY_GROUP.as_chunks::<4>().0 {
+        let offset = u32::from_le_bytes(*row) as usize * 16 + 8;
+        let group = i32::from_le_bytes(SST_BIN[offset..offset + 4].try_into().unwrap());
+        if groups.last() != Some(&group) {
+            groups.push(group);
+        }
+    }
     groups
 }
 
-pub fn sst_by_group(line_group_cd: i32) -> impl Iterator<Item = &'static SstRecord> {
-    sst_group_index()
-        .get(&line_group_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &ssts()[i])
+pub fn sst_by_group(line_group_cd: i32) -> impl Iterator<Item = SstRecord> {
+    sst_lookup(SST_BY_GROUP, 2, line_group_cd)
 }
 
 // ---------------------------------------------------------------- 線路の長さ
