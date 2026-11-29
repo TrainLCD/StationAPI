@@ -1,0 +1,14 @@
+{
+  "name": "根室交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nemurokotsu/feeds/nemurobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nemurokotsu*nemurobus",
+  "license": "CC0",
+  "company_cd": 1052,
+  "company": {
+    "name": "根室交通",
+    "name_full": "根室交通株式会社",
+    "kana": "ネムロコウツウ",
+    "english": "Nemuro Kotsu",
+    "url": "http://nemurokotsu.com/"
+  }
+}
