@@ -1,0 +1,14 @@
+{
+  "name": "足利市 あしバスアッシー",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ashikagacity/feeds/Ashikaga-route-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ashikagacity*Ashikaga-route-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1216,
+  "company": {
+    "name": "足利市",
+    "name_full": "足利市",
+    "kana": "アシカガシ",
+    "english": "Ashikaga City",
+    "url": "https://www.city.ashikaga.tochigi.jp/"
+  }
+}
