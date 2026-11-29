@@ -1,0 +1,14 @@
+{
+  "name": "長電バス急行(志賀高原・斑尾高原)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-exp/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagadenbus*nagadenbus-exp",
+  "license": "CC BY 4.0",
+  "company_cd": 1149,
+  "company": {
+    "name": "長電バス",
+    "name_full": "長電バス株式会社",
+    "kana": "ナガデンバス",
+    "english": "Nagaden Bus",
+    "url": "https://www.nagadenbus.co.jp/"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "玖珠町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kusutown/feeds/kusucommunity-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kusutown*kusucommunity-bus",
+  "license": "CC0 1.0",
+  "company_cd": 1371,
+  "company": {
+    "name": "玖珠町",
+    "name_full": "玖珠町",
+    "kana": "クスマチ",
+    "english": "Kusu Town",
+    "url": "https://www.town.kusu.oita.jp/soshiki/miraisouseika/2/2/1/index.html"
+  }
+}

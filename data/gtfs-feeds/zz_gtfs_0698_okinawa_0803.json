@@ -1,0 +1,14 @@
+{
+  "name": "東陽バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/2360001015810",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1271,
+  "company": {
+    "name": "東陽バス",
+    "name_full": "東陽バス株式会社",
+    "kana": "トウヨウバス",
+    "english": "Toyo Bus",
+    "url": "https://toyo-bus.com/"
+  }
+}

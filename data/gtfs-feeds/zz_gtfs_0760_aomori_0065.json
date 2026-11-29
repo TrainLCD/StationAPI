@@ -1,0 +1,10 @@
+{
+  "name": "十和田観光電鉄(一般路線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/towadakankodentetsu/feeds/toutetsu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=towadakankodentetsu*toutetsu",
+  "license": "CC BY 4.0",
+  "company_cd": 106,
+  "stop_prefecture_fallbacks": {
+    "6672_01": 2
+  }
+}
