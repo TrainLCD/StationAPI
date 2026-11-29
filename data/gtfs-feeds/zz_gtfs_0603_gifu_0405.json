@@ -1,0 +1,14 @@
+{
+  "name": "可児市 さつきバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kanicity/feeds/satsukibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kanicity*satsukibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1191,
+  "company": {
+    "name": "可児市",
+    "name_full": "可児市",
+    "kana": "カニシ",
+    "english": "Kani City",
+    "url": "https://www.city.kani.lg.jp/4736.htm"
+  }
+}

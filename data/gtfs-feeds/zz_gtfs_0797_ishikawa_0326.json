@@ -1,0 +1,14 @@
+{
+  "name": "内灘町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/uchinadatown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=uchinadatown*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1353,
+  "company": {
+    "name": "内灘町",
+    "name_full": "内灘町",
+    "kana": "ウチナダマチ",
+    "english": "Uchinada Town",
+    "url": "https://www.town.uchinada.lg.jp/soshiki/kikaku/2079.html"
+  }
+}

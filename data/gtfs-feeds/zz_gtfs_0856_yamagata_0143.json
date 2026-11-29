@@ -1,0 +1,20 @@
+{
+  "name": "鶴岡市 羽黒地域市営バス、朝日地域市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsuruokacity/feeds/TsuruokaCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsuruokacity*TsuruokaCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1405,
+  "company": {
+    "name": "鶴岡市",
+    "name_full": "鶴岡市",
+    "kana": "ツルオカシ",
+    "english": "Tsuruoka City",
+    "url": "https://www.city.tsuruoka.lg.jp/seibi/tiikikoukyoukoutu/tiikikoukyoukoutu.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "644_01": 6,
+    "641_02": 6,
+    "644_02": 6,
+    "641_01": 6
+  }
+}
