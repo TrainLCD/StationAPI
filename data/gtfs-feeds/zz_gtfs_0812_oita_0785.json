@@ -1,0 +1,28 @@
+{
+  "name": "日田バス",
+  "url": "https://data.bodik.jp/dataset/2dcbcc0d-6fbb-4c6b-9790-2f54ed41bf4f/resource/e37c6f56-ed8b-4032-a91f-4fc24639a18e/download/gtfs09_hitabus.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs09_hitabus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "6320001010183": {
+      "company_cd": 1363,
+      "company": {
+        "name": "日田バス",
+        "name_full": "日田バス株式会社",
+        "kana": "ヒタバス",
+        "english": "Hita Bus",
+        "url": "https://hitabus.com/"
+      }
+    },
+    "2000020442046": {
+      "company_cd": 1369,
+      "company": {
+        "name": "日田市",
+        "name_full": "日田市",
+        "kana": "ヒタシ",
+        "english": "Hita City",
+        "url": "https://www.city.hita.oita.jp/"
+      }
+    }
+  }
+}

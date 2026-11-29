@@ -1,0 +1,14 @@
+{
+  "name": "四国交通",
+  "url": "https://yonkoh.co.jp/gtfs/gtfs.zip",
+  "source": "https://yonkoh.co.jp/archives/info-cat/gtfsjp",
+  "license": "CC BY 4.0",
+  "company_cd": 1483,
+  "company": {
+    "name": "四国交通株式会社",
+    "name_full": "四国交通株式会社",
+    "kana": "シコクコウツウ",
+    "english": "Shikoku Kotsu",
+    "url": "https://yonkoh.co.jp/"
+  }
+}

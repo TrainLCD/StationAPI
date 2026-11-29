@@ -1,0 +1,20 @@
+{
+  "name": "フェリー粟国・コミュニティバス アニー号",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/2000020473553",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "excluded_route_ids": [
+    "347"
+  ],
+  "company_cd": 1296,
+  "company": {
+    "name": "粟国村",
+    "name_full": "粟国村",
+    "kana": "アグニソン",
+    "english": "Aguni Village",
+    "url": "http://www.aguni-archive.jp/access/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S5095": 47
+  }
+}
