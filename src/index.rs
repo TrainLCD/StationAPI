@@ -10,7 +10,7 @@ use stationapi::model::StopCondition;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const STATIONS_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/stations.csv"));
+const STATIONS_ZLIB: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/stations.csv.zlib"));
 const LINES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/lines.csv"));
 const COMPANIES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/companies.csv"));
 
@@ -215,7 +215,7 @@ pub fn stations() -> &'static [StationRecord] {
 }
 
 fn build_stations() -> Vec<StationRecord> {
-    let mut rdr = reader(STATIONS_CSV);
+    let mut rdr = csv::Reader::from_reader(flate2::read::ZlibDecoder::new(STATIONS_ZLIB));
     let Ok(headers) = rdr.headers().cloned() else {
         return Vec::new();
     };

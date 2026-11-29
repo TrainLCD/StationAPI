@@ -85,6 +85,14 @@ fn main() {
             staged.len()
         );
     }
+    // 駅・停留所 CSV は最大のテーブル。Worker には圧縮したバイト列だけを含める。
+    let mut stations = fs::File::open(out_dir.join("stations.csv")).expect("open stations.csv");
+    let output =
+        fs::File::create(out_dir.join("stations.csv.zlib")).expect("create stations.csv.zlib");
+    let mut encoder = flate2::write::ZlibEncoder::new(output, flate2::Compression::default());
+    std::io::copy(&mut stations, &mut encoder).expect("compress stations.csv");
+    encoder.finish().expect("finish stations.csv.zlib");
+
     // どちらのデータを埋め込んだか。所要時間のベンチマーク (src/travel_times.rs) の
     // 記録は生成データで作るので、data/*.csv のときは記録と比べない
     println!(
