@@ -1,0 +1,18 @@
+{
+  "name": "瀬戸内市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/setouchicity/feeds/setouchicitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=setouchicity*setouchicitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1228,
+  "company": {
+    "name": "瀬戸内市",
+    "name_full": "瀬戸内市",
+    "kana": "セトウチシ",
+    "english": "Setouchi City",
+    "url": "https://www.city.setouchi.lg.jp/site/setouchicity-bus-info/"
+  },
+  "stop_prefecture_fallbacks": {
+    "177_01": 33,
+    "183_01": 33
+  }
+}
