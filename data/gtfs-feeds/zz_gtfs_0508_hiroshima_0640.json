@@ -1,0 +1,14 @@
+{
+  "name": "おおのハートバス(ささき観光)",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/17/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "company_cd": 1120,
+  "company": {
+    "name": "ささき観光",
+    "name_full": "株式会社ささき観光",
+    "kana": "ササキカンコウ",
+    "english": "Sasaki Kanko",
+    "url": "https://www.sasakikanko.co.jp/ono-heart-bus.html"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "広島交通",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/10/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "allow_routes_without_trips": true,
+  "agencies": {
+    "7240001009175": {
+      "company_cd": 1116,
+      "company": {
+        "name": "広島交通",
+        "name_full": "広島交通",
+        "kana": "ヒロシマコウツウ",
+        "english": "Hiroshima Kotsu",
+        "url": "https://www.hiroko-group.co.jp/kotsu/index.htm"
+      }
+    },
+    "5240001009945": {
+      "company_cd": 1117,
+      "company": {
+        "name": "広交観光",
+        "name_full": "広交観光",
+        "kana": "ヒロコウカンコウ",
+        "english": "Hiroko Kanko",
+        "url": "https://www.hiroko-group.co.jp/kanko/ibara.html"
+      }
+    }
+  }
+}
