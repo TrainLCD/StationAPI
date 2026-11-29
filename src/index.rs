@@ -114,15 +114,7 @@ pub struct StationRecord {
     pub station_g_cd: i32,
     details: Option<Box<StationDetails>>,
     name: StationText,
-    name_katakana: StationText,
-    name_roman: StationText,
-    /// station_name_rn (マクロンを含まない綴り) を小文字化したもの。
-    /// ILIKE 相当の比較を全件走査で行うため、検索のたびに 11,148 件分
-    /// to_lowercase() を呼ばないよう索引時に持つ。応答には使わないので
-    /// 小文字版だけを保持する。
-    name_roman_lower: StationText,
-    name_chinese: StationText,
-    name_korean: StationText,
+    name_set: u32,
     platform_code: StationText,
     pub line_cd: i32,
     pub pref_cd: i32,
@@ -136,6 +128,18 @@ pub struct StationRecord {
 }
 
 impl StationRecord {
+    /// Kana, romanization, lowercase search spelling, Chinese and Korean IDs, in build.rs order.
+    fn names(&self) -> [StationText; 5] {
+        const DATA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/stations.names"));
+        let start = self.name_set as usize * 20;
+        std::array::from_fn(|i| {
+            let offset = start + i * 4;
+            StationText(u32::from_le_bytes(
+                DATA[offset..offset + 4].try_into().unwrap(),
+            ))
+        })
+    }
+
     pub fn name(&self) -> &'static str {
         self.name.as_str()
     }
@@ -145,6 +149,7 @@ impl StationRecord {
     ///
     /// 路線名の 7 列は `line_aliases` / `aliases` による別名があればそちらを使う。
     pub fn to_entity(&self, line: Option<&Line>) -> Station {
+        let [katakana, roman, _, chinese, korean] = self.names();
         let alias = alias_by_station(self.station_cd);
         let details = self.details.as_deref().copied().unwrap_or_default();
         // 別名が空なら路線の値へ落とし、それも空なら未設定にする。
@@ -160,10 +165,10 @@ impl StationRecord {
             station_cd: self.station_cd,
             station_g_cd: self.station_g_cd,
             station_name: self.name.as_str().to_owned(),
-            station_name_k: self.name_katakana.as_str().to_owned(),
-            station_name_r: self.name_roman.optional().map(str::to_owned),
-            station_name_zh: self.name_chinese.optional().map(str::to_owned),
-            station_name_ko: self.name_korean.optional().map(str::to_owned),
+            station_name_k: katakana.as_str().to_owned(),
+            station_name_r: roman.optional().map(str::to_owned),
+            station_name_zh: chinese.optional().map(str::to_owned),
+            station_name_ko: korean.optional().map(str::to_owned),
             station_numbers: vec![],
             station_number1: details.station_number1.optional().map(str::to_owned),
             station_number2: details.station_number2.optional().map(str::to_owned),
@@ -272,7 +277,7 @@ fn build_stations() -> Vec<StationRecord> {
     ) else {
         panic!("stations の CSV に station_cd / station_g_cd / lat / lon が必要です");
     };
-    for required in ["station_name", "station_name_k"] {
+    for required in ["station_name", "name_set"] {
         assert!(
             c.at(required).is_some(),
             "stations の CSV に {required} 列がありません"
@@ -306,11 +311,9 @@ fn build_stations() -> Vec<StationRecord> {
             station_cd,
             station_g_cd,
             name: StationText::read(&r, c.at("station_name")),
-            name_katakana: StationText::read(&r, c.at("station_name_k")),
-            name_roman: StationText::read(&r, c.at("station_name_r")),
-            name_roman_lower: StationText::read(&r, c.at("station_name_rn")),
-            name_chinese: StationText::read(&r, c.at("station_name_zh")),
-            name_korean: StationText::read(&r, c.at("station_name_ko")),
+            name_set: r[c.at("name_set").unwrap()]
+                .parse()
+                .expect("packed name set"),
             platform_code: StationText::read(&r, c.at("platform_code")),
             line_cd: i32_or(&r, c.at("line_cd"), 0),
             pref_cd: i32_or(&r, c.at("pref_cd"), 0),
@@ -875,18 +878,15 @@ pub fn search_by_name(query: &str, want: Option<i32>) -> Vec<&'static StationRec
         .filter(|s| joins_active_line(s))
         .filter(|s| want.is_none_or(|w| s.transport_type as i32 == w))
         .filter_map(|s| {
+            let [reading, _, roman_lower, chinese, korean] = s.names();
             let rank = [
                 name_match_rank(s.name(), query),
-                s.name_roman_lower
+                roman_lower
                     .optional()
                     .and_then(|v| name_match_rank(v, &lowered)),
-                name_match_rank(s.name_katakana.as_str(), &katakana),
-                s.name_chinese
-                    .optional()
-                    .and_then(|v| name_match_rank(v, query)),
-                s.name_korean
-                    .optional()
-                    .and_then(|v| name_match_rank(v, query)),
+                name_match_rank(reading.as_str(), &katakana),
+                chinese.optional().and_then(|v| name_match_rank(v, query)),
+                korean.optional().and_then(|v| name_match_rank(v, query)),
             ]
             .into_iter()
             .flatten()
