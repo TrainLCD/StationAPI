@@ -1,0 +1,58 @@
+{
+  "name": "神戸市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kobecity/feeds/kobe-shiokaze/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kobecity*kobe-shiokaze",
+  "license": "CC BY 2.1 JP",
+  "agencies": {
+    "9000020281000_1": {
+      "company_cd": 930,
+      "company": {
+        "name": "山陽タクシー",
+        "name_full": "山陽タクシー株式会社",
+        "kana": "サンヨウタクシー",
+        "english": "Sanyo Taxi",
+        "url": "https://sanyo-taxi.jp/community-bus/"
+      }
+    },
+    "6140001013659_1": {
+      "company_cd": 931,
+      "company": {
+        "name": "東京・日本交通 神戸営業所",
+        "name_full": "東京・日本交通株式会社神戸営業所",
+        "kana": "トウキョウニホンコウツウコウベエイギョウショ",
+        "english": "Tokyo Nihon Kotsu Kobe",
+        "url": "https://www.city.kobe.lg.jp/a80014/shise/kekaku/jutakutoshikyoku/sogokotsu/nishiokamoto.html"
+      }
+    },
+    "2140001016566_1": {
+      "company_cd": 932,
+      "company": {
+        "name": "キクヤ交通",
+        "name_full": "キクヤ交通株式会社",
+        "kana": "キクヤコウツウ",
+        "english": "Kikuya Kotsu",
+        "url": "https://www.city.kobe.lg.jp/a80014/shise/kekaku/jutakutoshikyoku/sogokotsu/chuokutobu.html"
+      }
+    },
+    "2140001019172_1": {
+      "company_cd": 933,
+      "company": {
+        "name": "スターハイヤー",
+        "name_full": "スターハイヤー株式会社",
+        "kana": "スターハイヤー",
+        "english": "Star Hire",
+        "url": "https://www.city.kobe.lg.jp/a80014/shise/kekaku/jutakutoshikyoku/sogokotsu/nishisuma.html"
+      }
+    },
+    "2140001015080_1": {
+      "company_cd": 934,
+      "company": {
+        "name": "神鉄タクシー",
+        "name_full": "神鉄タクシー株式会社",
+        "kana": "シンテツタクシー",
+        "english": "Shintetsu Taxi",
+        "url": "https://www.shintetsu.co.jp/taxi/"
+      }
+    }
+  }
+}
