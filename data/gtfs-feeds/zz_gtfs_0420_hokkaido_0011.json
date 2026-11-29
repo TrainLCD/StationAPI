@@ -1,0 +1,14 @@
+{
+  "name": "夕鉄バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/594c9dd3-d356-4445-98e2-c480d49c9d65/download/yutetsu_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/594c9dd3-d356-4445-98e2-c480d49c9d65",
+  "license": "CC BY 4.0",
+  "company_cd": 1047,
+  "company": {
+    "name": "夕鉄バス",
+    "name_full": "夕鉄バス",
+    "kana": "ユウテツバス",
+    "english": "Yutetsu Bus",
+    "url": "https://www.yutetsu.co.jp/"
+  }
+}
