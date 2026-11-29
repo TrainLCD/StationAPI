@@ -1,0 +1,14 @@
+{
+  "name": "朝日町 あさひまちバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/toyama-asahitown/feeds/asahimachibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=toyama-asahitown*asahimachibus",
+  "license": "CC0 1.0",
+  "company_cd": 1417,
+  "company": {
+    "name": "朝日町",
+    "name_full": "富山県朝日町",
+    "kana": "アサヒマチ",
+    "english": "Asahi Town",
+    "url": "https://www.town.asahi.toyama.jp/soshiki/shokokanko/kotsu/2566.html"
+  }
+}
