@@ -1,0 +1,14 @@
+{
+  "name": "柳川市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yanagawacity/feeds/YanagawaCityCommunityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yanagawacity*YanagawaCityCommunityBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1040,
+  "company": {
+    "name": "柳川市",
+    "name_full": "柳川市コミュニティバス",
+    "kana": "ヤナガワシ",
+    "english": "Yanagawa City",
+    "url": "https://www.city.yanagawa.fukuoka.jp/kurashi/kotsu/communitybus/"
+  }
+}
