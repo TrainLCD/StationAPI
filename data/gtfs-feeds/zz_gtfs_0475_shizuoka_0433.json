@@ -1,0 +1,14 @@
+{
+  "name": "焼津市自主運行バス",
+  "url": "https://opendata.pref.shizuoka.jp/dataset/8091/resource/105423/Yaizushi-GTFS-JP.zip",
+  "source": "https://opendata.pref.shizuoka.jp/dataset/8091.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1090,
+  "company": {
+    "name": "焼津市",
+    "name_full": "焼津市",
+    "kana": "ヤイヅシ",
+    "english": "Yaizu City",
+    "url": "http://www.city.yaizu.lg.jp/g06-002/kurashi/koutsuu/bus/index.html"
+  }
+}
