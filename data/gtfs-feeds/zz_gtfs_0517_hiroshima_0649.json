@@ -1,0 +1,14 @@
+{
+  "name": "大竹市 大竹・栗谷線バス",
+  "url": "https://hiroshima-opendata.dataeye.jp/resource_download/10046",
+  "source": "https://hiroshima-opendata.dataeye.jp/resources/10046",
+  "license": "CC BY 4.0",
+  "company_cd": 1131,
+  "company": {
+    "name": "大竹市",
+    "name_full": "大竹市",
+    "kana": "オオタケシ",
+    "english": "Otake City",
+    "url": "https://www.city.otake.hiroshima.jp/soshiki/shiminseikatsu/jichishinko/gyomu/1/1/otake-kuritanisenbu"
+  }
+}
