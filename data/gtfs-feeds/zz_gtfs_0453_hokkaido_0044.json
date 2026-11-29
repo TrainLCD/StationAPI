@@ -1,0 +1,14 @@
+{
+  "name": "星野リゾート・トマム",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/3857221a-c7d0-409c-8e14-9b4b737d6587/download/hoshinoresorts_tomamu.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/3857221a-c7d0-409c-8e14-9b4b737d6587",
+  "license": "CC BY 4.0",
+  "company_cd": 1069,
+  "company": {
+    "name": "星野リゾート・トマム",
+    "name_full": "星野リゾート・トマム",
+    "kana": "ホシノリゾート・トマム",
+    "english": "Hoshino Resorts Tomamu",
+    "url": "https://www.snowtomamu.jp/winter/access/"
+  }
+}
