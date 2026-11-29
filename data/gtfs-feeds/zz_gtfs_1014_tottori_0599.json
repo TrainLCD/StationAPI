@@ -1,0 +1,14 @@
+{
+  "name": "江府町営バス",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/14.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1539,
+  "company": {
+    "name": "江府町",
+    "name_full": "江府町",
+    "kana": "コウフチョウ",
+    "english": "Kofu Town",
+    "url": "https://www.town-kofu.jp/2/6/"
+  }
+}
