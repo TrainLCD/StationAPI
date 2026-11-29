@@ -57,6 +57,10 @@ runs:
         path: data/N02-25
         key: n02-25
 
+    - name: Prepare current Abashiri Bus GTFS
+      shell: bash
+      run: python3 preprocessor/scripts/prepare_abashiri_gtfs.py
+
     - name: Fetch registered Saitama Open Data GTFS
       shell: bash
       env:
