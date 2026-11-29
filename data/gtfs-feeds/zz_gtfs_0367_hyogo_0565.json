@@ -1,0 +1,14 @@
+{
+  "name": "福崎町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/fukusakitown/feeds/junkai-fukuhime-fukusakikasairenkei/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=fukusakitown*junkai-fukuhime-fukusakikasairenkei",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 965,
+  "company": {
+    "name": "福崎町",
+    "name_full": "福崎町",
+    "kana": "フクサキチョウ",
+    "english": "Fukusaki Town",
+    "url": "http://www.town.fukusaki.hyogo.jp/0000000924.html"
+  }
+}
