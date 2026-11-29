@@ -1,0 +1,14 @@
+{
+  "name": "市川三郷町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ichikawamisatotown/feeds/ichikawamisatobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ichikawamisatotown*ichikawamisatobus",
+  "license": "CC BY 4.0",
+  "company_cd": 1466,
+  "company": {
+    "name": "市川三郷町",
+    "name_full": "市川三郷町",
+    "kana": "イチカワミサトチョウ",
+    "english": "Ichikawamisato Town",
+    "url": "https://www.town.ichikawamisato.yamanashi.jp/"
+  }
+}
