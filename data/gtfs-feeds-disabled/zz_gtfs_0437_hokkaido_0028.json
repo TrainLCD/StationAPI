@@ -1,0 +1,8 @@
+{
+  "name": "網走バス",
+  "url": "https://www.abashiribus.com/open_data/gtfs_abashiribus_current_data.zip",
+  "source": "https://www.abashiribus.com/news/?page_id=563",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 266
+}
