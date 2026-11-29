@@ -1,0 +1,17 @@
+{
+  "name": "新宮町コミュニティバス「マリンクス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shingutown/feeds/ShinguTownCommunityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shingutown*ShinguTownCommunityBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1011,
+  "company": {
+    "name": "新宮町コミュニティバスマリンクス",
+    "name_full": "新宮町コミュニティバスマリンクス",
+    "kana": "シングウマチコミュニティバスマリンクス",
+    "english": "Shingu Town Community Bus Marinks",
+    "url": "https://www.town.shingu.fukuoka.jp/kurashi/doro_kotsuu/2/1/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "ATJ": 40
+  }
+}

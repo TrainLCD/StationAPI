@@ -1,0 +1,14 @@
+{
+  "name": "滑川市 のる my car",
+  "url": "https://api.gtfs-data.jp/v2/organizations/namerikawacity/feeds/norumycar/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=namerikawacity*norumycar",
+  "license": "CC0 1.0",
+  "company_cd": 1412,
+  "company": {
+    "name": "滑川市",
+    "name_full": "滑川市",
+    "kana": "ナメリカワシ",
+    "english": "Namerikawa City",
+    "url": "http://www.city.namerikawa.toyama.jp/"
+  }
+}
