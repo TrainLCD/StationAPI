@@ -1,4 +1,4 @@
-//! 県境を越える群馬・神奈川・大阪・愛知・埼玉・千葉・兵庫・福岡・静岡県フィードの停留所を、座標から都道府県に割り当てる。
+//! 県境を越える群馬・神奈川・大阪・愛知・埼玉・千葉・兵庫・福岡・北海道・静岡県フィードの停留所を、座標から都道府県に割り当てる。
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
@@ -83,6 +83,7 @@ pub(super) fn uses_coordinates(stop_id: &str) -> bool {
                 || namespace.starts_with("chiba_")
                 || namespace.starts_with("hyogo_")
                 || namespace.starts_with("fukuoka_")
+                || namespace.starts_with("hokkaido_")
                 || namespace.starts_with("shizuoka_")
         })
 }
@@ -147,6 +148,7 @@ mod tests {
         assert!(!uses_coordinates("zz_gtfs_0237_chuo_edobus:s1"));
         assert!(uses_coordinates("zz_gtfs_0339_hyogo_0537:s1"));
         assert!(uses_coordinates("zz_gtfs_0371_fukuoka_0724:s1"));
+        assert!(uses_coordinates("zz_gtfs_0413_hokkaido_0004:s1"));
         assert!(uses_coordinates("zz_gtfs_0470_shizuoka_0428:s1"));
         assert!(!uses_coordinates("tokyu:s1"));
         assert!(uses_coordinates("zz_gtfs_0262_osaka_0535_limonbus:1001_05"));
