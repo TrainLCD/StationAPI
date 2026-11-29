@@ -9,5 +9,10 @@
     "kana": "ミナミチタチョウヤクバ",
     "english": "Minamichita Town Office",
     "url": "https://www.town.minamichita.lg.jp/kurashi/bus/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "2-020-0": 23,
+    "3-010-0": 23,
+    "3-020-0": 23
   }
 }

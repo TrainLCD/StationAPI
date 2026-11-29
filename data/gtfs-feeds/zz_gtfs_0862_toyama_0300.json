@@ -1,0 +1,14 @@
+{
+  "name": "富山市 まいどはやバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/toyamacity/feeds/maidohayabus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=toyamacity*maidohayabus",
+  "license": "CC0 1.0",
+  "company_cd": 1408,
+  "company": {
+    "name": "富山市",
+    "name_full": "富山市",
+    "kana": "トヤマシ",
+    "english": "Toyama City",
+    "url": "https://www.city.toyama.lg.jp/"
+  }
+}
