@@ -1,0 +1,14 @@
+{
+  "name": "南富良野町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/eb0afab2-3be9-4a54-8e13-703a3952cd89/download/minamifuranocho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/eb0afab2-3be9-4a54-8e13-703a3952cd89",
+  "license": "CC BY 4.0",
+  "company_cd": 1067,
+  "company": {
+    "name": "南富良野町",
+    "name_full": "南富良野町",
+    "kana": "ミナミフラノチョウ",
+    "english": "Minamifurano Town",
+    "url": "https://www.town.minamifurano.hokkaido.jp/kurashi-info/town-bus/"
+  }
+}

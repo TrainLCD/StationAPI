@@ -1,0 +1,14 @@
+{
+  "name": "北九州市 おでかけ交通・小倉南区合馬・道原地区",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitakyushucity/feeds/oma-dobaru/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitakyushucity*oma-dobaru",
+  "license": "CC BY 4.0",
+  "company_cd": 1017,
+  "company": {
+    "name": "ひまわりタクシー",
+    "name_full": "有限会社ひまわりタクシー",
+    "kana": "ヒマワリタクシー",
+    "english": "Himawari Taxi",
+    "url": "https://www.kokusai-g-saiyo.com/company/#map-9"
+  }
+}
