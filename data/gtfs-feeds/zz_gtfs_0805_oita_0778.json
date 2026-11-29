@@ -1,0 +1,14 @@
+{
+  "name": "亀の井バス",
+  "url": "https://data.bodik.jp/dataset/b9319381-3841-4a1c-a796-33e7953b193a/resource/8d18cbd7-eef0-48c6-9fa3-eae936d56f40/download/gtfs08_kamenoibus.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs08_kamenoibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1362,
+  "company": {
+    "name": "亀の井バス",
+    "name_full": "亀の井バス株式会社",
+    "kana": "カメノイバス",
+    "english": "Kamenoi Bus",
+    "url": "http://www.kamenoibus.com/"
+  }
+}
