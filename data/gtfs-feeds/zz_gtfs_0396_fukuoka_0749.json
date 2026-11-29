@@ -1,0 +1,14 @@
+{
+  "name": "芦屋タウンバス(芦屋町)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ashiyatown/feeds/AshiyaTownBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ashiyatown*AshiyaTownBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1025,
+  "company": {
+    "name": "芦屋タウンバス",
+    "name_full": "芦屋タウンバス",
+    "kana": "アシヤタウンバス",
+    "english": "Ashiya Town Bus",
+    "url": "https://www.town.ashiya.lg.jp/soshiki/7/1245.html"
+  }
+}
