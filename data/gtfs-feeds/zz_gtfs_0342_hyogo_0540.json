@@ -1,0 +1,14 @@
+{
+  "name": "西宮市 さくらやまなみバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nishinomiyacity/feeds/sakurayamanami/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nishinomiyacity*sakurayamanami",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 940,
+  "company": {
+    "name": "西宮市",
+    "name_full": "西宮市",
+    "kana": "ニシノミヤシ",
+    "english": "Nishinomiya City",
+    "url": "https://www.nishi.or.jp/"
+  }
+}
