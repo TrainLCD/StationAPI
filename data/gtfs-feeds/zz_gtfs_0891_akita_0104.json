@@ -1,0 +1,14 @@
+{
+  "name": "羽後交通(本荘地区)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ugokotsu/feeds/ugokotsu_honjo/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ugokotsu*ugokotsu_honjo",
+  "license": "CC BY 4.0",
+  "company_cd": 1433,
+  "company": {
+    "name": "羽後交通",
+    "name_full": "羽後交通株式会社",
+    "kana": "ウゴコウツウ",
+    "english": "Ugo Kotsu",
+    "url": "https://ugokotsu.co.jp/"
+  }
+}
