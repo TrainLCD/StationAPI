@@ -1,0 +1,14 @@
+{
+  "name": "朝日交通「阿戸線(阿戸〜熊野)」",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/54/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "company_cd": 1128,
+  "company": {
+    "name": "朝日交通",
+    "name_full": "朝日交通",
+    "kana": "アサヒコウツウ",
+    "english": "Asahi Kotsu",
+    "url": "https://asahi-kotsu.co.jp/"
+  }
+}
