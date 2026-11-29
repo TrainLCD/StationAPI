@@ -1,0 +1,14 @@
+{
+  "name": "須坂市 すざか市民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/suzakicity/feeds/suzakashiminbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=suzakicity*suzakashiminbus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 1153,
+  "company": {
+    "name": "須坂市",
+    "name_full": "須坂市",
+    "kana": "スザカシ",
+    "english": "Suzaka City",
+    "url": "https://www.city.suzaka.nagano.jp/kurashi_tetsuzuki/kotsu_doro_kasen/2/2549.html"
+  }
+}
