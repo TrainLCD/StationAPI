@@ -1,0 +1,14 @@
+{
+  "name": "中城村 護佐丸バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/5000020473286",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1287,
+  "company": {
+    "name": "中城村",
+    "name_full": "中城村",
+    "kana": "ナカグスクソン",
+    "english": "Nakagusuku Village",
+    "url": "https://www.vill.nakagusuku.okinawa.jp/detail.jsp?id=64245&menuid=13292&funcid=1"
+  }
+}
