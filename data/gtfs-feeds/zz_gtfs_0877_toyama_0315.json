@@ -1,0 +1,18 @@
+{
+  "name": "射水市 きときとバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/imizucity/feeds/imizushi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=imizucity*imizushi",
+  "license": "CC0 1.0",
+  "company_cd": 1420,
+  "company": {
+    "name": "射水市",
+    "name_full": "射水市",
+    "kana": "イミズシ",
+    "english": "Imizu City",
+    "url": "https://www.city.imizu.toyama.jp/guide/svGuideDtl.aspx?servno=15"
+  },
+  "stop_prefecture_fallbacks": {
+    "35_02": 16,
+    "35_01": 16
+  }
+}
