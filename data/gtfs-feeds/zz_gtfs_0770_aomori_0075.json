@@ -1,0 +1,22 @@
+{
+  "name": "外ヶ浜町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sotogahamatown/feeds/sotogahama-townbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sotogahamatown*sotogahama-townbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1333,
+  "company": {
+    "name": "外ヶ浜町",
+    "name_full": "外ヶ浜町",
+    "kana": "ソトガハママチ",
+    "english": "Sotogahama Town",
+    "url": "https://www.town.sotogahama.lg.jp/kurashi/koutsuu/"
+  },
+  "stop_prefecture_fallbacks": {
+    "52_01": 2,
+    "53_02": 2,
+    "81_02": 2,
+    "53_01": 2,
+    "77_01": 2,
+    "81_01": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "飯山市 菜の花バス市街地循環線",
+  "url": "https://api.gtfs-data.jp/v2/organizations/iiyamacity/feeds/nanohanabus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=iiyamacity*nanohanabus",
+  "license": "CC BY 4.0",
+  "company_cd": 1154,
+  "company": {
+    "name": "飯山市",
+    "name_full": "飯山市",
+    "kana": "イイヤマシ",
+    "english": "Iiyama City",
+    "url": "https://www.city.iiyama.nagano.jp/soshiki/kikakuzaisei/54359/public_traffic/bus-all.htm"
+  }
+}
