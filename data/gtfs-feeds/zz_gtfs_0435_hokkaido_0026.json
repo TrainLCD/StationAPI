@@ -1,0 +1,14 @@
+{
+  "name": "斜里バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/d93cb12c-390f-4215-891d-c250db8f26d0/download/syari_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/d93cb12c-390f-4215-891d-c250db8f26d0",
+  "license": "CC BY 4.0",
+  "company_cd": 1053,
+  "company": {
+    "name": "斜里バス",
+    "name_full": "斜里バス",
+    "kana": "シャリバス",
+    "english": "Shari Bus",
+    "url": "http://www.sharibus.co.jp/"
+  }
+}
