@@ -1,0 +1,14 @@
+{
+  "name": "かほく市営バス",
+  "url": "https://www.city.kahoku.lg.jp/001/116/117/d000198_d/fil/GTFS-JP_R8kahokusiei.zip",
+  "source": "https://www.city.kahoku.lg.jp/001/116/117/d000198.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1349,
+  "company": {
+    "name": "かほく市",
+    "name_full": "かほく市",
+    "kana": "カホクシ",
+    "english": "Kahoku City",
+    "url": "https://www.city.kahoku.lg.jp/"
+  }
+}
