@@ -1,0 +1,14 @@
+{
+  "name": "菰野町コミュニティバス「かもしか号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/komonotown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=komonotown*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1247,
+  "company": {
+    "name": "菰野町",
+    "name_full": "菰野町",
+    "kana": "コモノチョウ",
+    "english": "Komono Town",
+    "url": "https://www2.town.komono.mie.jp/www/contents/1568974531589/index.html"
+  }
+}
