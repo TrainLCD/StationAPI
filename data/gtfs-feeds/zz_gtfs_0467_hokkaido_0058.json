@@ -1,0 +1,14 @@
+{
+  "name": "中標津町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/75e1e2db-ab48-4dfb-9514-1ebbc898791a/download/nakashibetsucho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/75e1e2db-ab48-4dfb-9514-1ebbc898791a",
+  "license": "CC BY 4.0",
+  "company_cd": 1085,
+  "company": {
+    "name": "中標津町コミュニティ",
+    "name_full": "中標津町コミュニティ",
+    "kana": "ナカシベツチョウコミュニティ",
+    "english": "Nakashibetsu Town Community Bus",
+    "url": "https://www.nakashibetsu.jp/shisetsu_koutsu/access/bus/"
+  }
+}
