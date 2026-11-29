@@ -1,0 +1,17 @@
+{
+  "name": "伊江島観光バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/7360001012407",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1293,
+  "company": {
+    "name": "伊江島観光バス",
+    "name_full": "伊江島観光バス株式会社",
+    "kana": "イエジマカンコウバス",
+    "english": "Iejima Kanko Bus",
+    "url": "https://iejima-bus.com/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S4948": 47
+  }
+}

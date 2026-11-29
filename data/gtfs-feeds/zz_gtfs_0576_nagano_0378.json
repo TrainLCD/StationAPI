@@ -1,0 +1,14 @@
+{
+  "name": "川上村営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagano-kawakamivillage/feeds/kawakamibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagano-kawakamivillage*kawakamibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1169,
+  "company": {
+    "name": "川上村",
+    "name_full": "川上村",
+    "kana": "カワカミムラ",
+    "english": "Kawakami Village",
+    "url": "http://www.vill.kawakami.nagano.jp/www/contents/1001000000010/index.html"
+  }
+}

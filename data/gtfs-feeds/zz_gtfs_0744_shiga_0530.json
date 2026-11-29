@@ -1,0 +1,14 @@
+{
+  "name": "高島市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/takashimacity/feeds/takasimasicommunitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=takashimacity*takasimasicommunitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1310,
+  "company": {
+    "name": "高島市",
+    "name_full": "高島市",
+    "kana": "タカシマシ",
+    "english": "Takashima City",
+    "url": "http://www.city.takashima.lg.jp/www/contents/1615879446143/index.html"
+  }
+}

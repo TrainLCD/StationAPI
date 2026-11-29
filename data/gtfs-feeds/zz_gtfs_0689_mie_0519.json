@@ -1,0 +1,14 @@
+{
+  "name": "生活バスよっかいち",
+  "url": "https://api.gtfs-data.jp/v2/organizations/seikatsubus-yokkaichi/feeds/sbusyokkaichi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=seikatsubus-yokkaichi",
+  "license": "CC BY 4.0",
+  "company_cd": 1262,
+  "company": {
+    "name": "生活バス四日市",
+    "name_full": "生活バス四日市",
+    "kana": "セイカツバスヨッカイチ",
+    "english": "Seikatsu Bus Yokkaichi",
+    "url": "https://www.rosenzu.com/sbus/"
+  }
+}
