@@ -1,0 +1,17 @@
+{
+  "name": "とさでん交通 路線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tosaden-kotsu/feeds/GTFS-Tosadentraffic_Regularbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tosaden-kotsu*GTFS-Tosadentraffic_Regularbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1494,
+  "company": {
+    "name": "とさでん交通",
+    "name_full": "とさでん交通株式会社",
+    "kana": "トサデンコウツウ",
+    "english": "Tosaden Kotsu",
+    "url": "https://www.tosaden.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "2312_01": 39
+  }
+}
