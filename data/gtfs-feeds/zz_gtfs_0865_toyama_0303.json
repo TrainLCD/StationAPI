@@ -1,0 +1,14 @@
+{
+  "name": "富山市 堀川南地域コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/toyamacity/feeds/horikawaminamicommunitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=toyamacity*horikawaminamicommunitybus",
+  "license": "CC0 1.0",
+  "company_cd": 1410,
+  "company": {
+    "name": "堀川南地域コミュニティバス運行事業推進協議会",
+    "name_full": "堀川南地域コミュニティバス運行事業推進協議会",
+    "kana": "ホリカワミナミチイキコミュニティバスウンコウジギョウスイシンキョウギカイ",
+    "english": "Horikawaminami Community Bus Council",
+    "url": "https://www.city.toyama.lg.jp/kurashi/road/1010282/1010291/1015788/1010292/1006319.html"
+  }
+}
