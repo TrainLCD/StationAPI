@@ -344,6 +344,7 @@ fn load_stops(
             .or_else(|| stop_name_k.as_deref().and_then(romaji_display_name));
 
         data.push_stop(Stop {
+            prefecture_fallback: None,
             stop_id: scoped_id(feed, original_stop_id),
             stop_name,
             stop_name_k,

@@ -25,6 +25,7 @@ pub struct Route {
 
 #[derive(Debug, Clone)]
 pub struct Stop {
+    pub prefecture_fallback: Option<i32>,
     pub stop_id: String,
     pub stop_name: String,
     pub stop_name_k: Option<String>,
