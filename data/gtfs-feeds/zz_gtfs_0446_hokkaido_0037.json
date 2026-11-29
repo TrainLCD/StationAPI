@@ -1,0 +1,14 @@
+{
+  "name": "奈井江町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/af325038-7d05-485d-9b71-85c19a3d96e7/download/naiecho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/af325038-7d05-485d-9b71-85c19a3d96e7",
+  "license": "CC BY 4.0",
+  "company_cd": 1062,
+  "company": {
+    "name": "奈井江町コミュニティ",
+    "name_full": "奈井江町コミュニティ",
+    "kana": "ナイエチョウコミュニティ",
+    "english": "Naie Town Community Bus",
+    "url": "http://www.town.naie.hokkaido.jp/kurashi/koukyoukoutu/"
+  }
+}
