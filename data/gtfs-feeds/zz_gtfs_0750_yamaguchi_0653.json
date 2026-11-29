@@ -1,0 +1,17 @@
+{
+  "name": "光市営バス、広域生活交通、ひかりぐるりんバス",
+  "url": "https://yamaguchi-opendata.jp/ckan/dataset/db885818-b1bd-4848-986f-45119e8acb31/resource/c804039c-7d37-4e45-9288-f09fc1bbd249/download/hikari_gtfs_20260401_.zip",
+  "source": "https://yamaguchi-opendata.jp/ckan/dataset/352101_kotsu001",
+  "license": "CC BY 4.0",
+  "company_cd": 1316,
+  "company": {
+    "name": "光市",
+    "name_full": "光市",
+    "kana": "ヒカリシ",
+    "english": "Hikari City",
+    "url": "https://www.city.hikari.lg.jp/soshiki/11/kokyokotsu/1/1/9452.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "49_01": 35
+  }
+}
