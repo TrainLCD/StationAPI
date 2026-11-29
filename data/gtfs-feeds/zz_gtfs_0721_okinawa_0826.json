@@ -1,0 +1,14 @@
+{
+  "name": "東村コミュニティバス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/4000020473031",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1292,
+  "company": {
+    "name": "東村",
+    "name_full": "東村",
+    "kana": "ヒガシソン",
+    "english": "Higashi Village",
+    "url": "https://www.vill.higashi.okinawa.jp/soshikikarasagasu/somuzaiseika/gyomuannai/11/468.html"
+  }
+}
