@@ -1,0 +1,14 @@
+{
+  "name": "北九州市 おでかけ交通・小倉南区東谷地区",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitakyushucity/feeds/higashitani/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitakyushucity*higashitani",
+  "license": "CC BY 4.0",
+  "company_cd": 1019,
+  "company": {
+    "name": "勝山自動車",
+    "name_full": "勝山自動車株式会社",
+    "kana": "カツヤマジドウシャ",
+    "english": "Katsuyama Jidosha",
+    "url": "https://www.city.kitakyushu.lg.jp/contents/924_00464.html"
+  }
+}
