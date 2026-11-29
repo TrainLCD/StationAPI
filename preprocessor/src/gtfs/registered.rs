@@ -38,7 +38,7 @@ struct Registration {
 #[serde(deny_unknown_fields)]
 struct Agency {
     company_cd: i32,
-    company: Company,
+    company: Option<Company>,
 }
 
 #[derive(Deserialize)]
@@ -148,7 +148,7 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
             route.company_cd = Some(agency.company_cd);
         }
         for agency in registration.agencies.values() {
-            register_company(companies, agency.company_cd, Some(&agency.company))?;
+            register_company(companies, agency.company_cd, agency.company.as_ref())?;
         }
     }
     data.append_feed(feed_data);
