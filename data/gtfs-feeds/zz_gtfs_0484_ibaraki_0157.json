@@ -1,0 +1,14 @@
+{
+  "name": "ひたちなか市「スマイルあおぞらバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hitachinakacity/feeds/Hitachinaka-smileaozorabus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hitachinakacity*Hitachinaka-smileaozorabus",
+  "license": "CC BY 4.0",
+  "company_cd": 1098,
+  "company": {
+    "name": "ひたちなか市",
+    "name_full": "ひたちなか市",
+    "kana": "ヒタチナカシ",
+    "english": "Hitachinaka City",
+    "url": "https://www.city.hitachinaka.lg.jp/kurashi/kotsu/1001712/1007501/1006072.html"
+  }
+}
