@@ -1,0 +1,14 @@
+{
+  "name": "板橋区コミュニティバス「りんりんGO」",
+  "url": "https://www.city.itabashi.tokyo.jp/_res/projects/default_project/_page_/001/006/732/rinringo_gtfs_20260803.zip",
+  "source": "https://www.city.itabashi.tokyo.jp/bunka/kanko/1006732.html",
+  "license": "CC BY 4.0",
+  "company_cd": 275,
+  "company": {
+    "name": "板橋区",
+    "kana": "イタバシク",
+    "english": "Itabashi City",
+    "url": "https://www.city.itabashi.tokyo.jp/bunka/kanko/1006732.html"
+  },
+  "bundled_archive": true
+}
