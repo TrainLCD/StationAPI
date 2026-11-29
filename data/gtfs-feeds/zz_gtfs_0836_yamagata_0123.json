@@ -1,0 +1,14 @@
+{
+  "name": "東根市民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/higashinecity/feeds/HigashineCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=higashinecity*HigashineCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1385,
+  "company": {
+    "name": "東根市",
+    "name_full": "東根市",
+    "kana": "ヒガシネシ",
+    "english": "Higashine City",
+    "url": "https://www.city.higashine.yamagata.jp/section_list/section008/shiminbus/196"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "上松町公共交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/agematsutown/feeds/agematu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=agematsutown*agematu",
+  "license": "CC0 1.0",
+  "company_cd": 1159,
+  "company": {
+    "name": "上松町",
+    "name_full": "上松町",
+    "kana": "アゲマツマチ",
+    "english": "Agematsu Town",
+    "url": "https://www.town.agematsu.nagano.jp/kurashi/sumai_seikatsu/koukyoukoutu/communitybus.html"
+  }
+}

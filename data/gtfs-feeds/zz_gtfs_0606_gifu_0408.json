@@ -1,0 +1,14 @@
+{
+  "name": "八幡バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hachikanbus/feeds/hachimanbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hachikanbus*hachimanbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1194,
+  "company": {
+    "name": "八幡観光バス",
+    "name_full": "八幡観光バス",
+    "kana": "ハチマンカンコウバス",
+    "english": "Hachiman Kanko Bus",
+    "url": "https://8kan.net/bus/index.html"
+  }
+}
