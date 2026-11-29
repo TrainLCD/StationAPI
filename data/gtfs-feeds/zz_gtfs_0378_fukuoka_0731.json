@@ -1,0 +1,14 @@
+{
+  "name": "宗像市コミュニティバス(宮若・宗像線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/munakatacity/feeds/MiyawakaMunakataLine/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=munakatacity*MiyawakaMunakataLine",
+  "license": "CC BY 4.0",
+  "company_cd": 1007,
+  "company": {
+    "name": "宮若市・宗像市",
+    "name_full": "宮若市・宗像市",
+    "kana": "ミヤワカシ・ムナカタシ",
+    "english": "Miyawaka City / Munakata City",
+    "url": "https://www.city.munakata.lg.jp/kiji0037771/"
+  }
+}
