@@ -1,0 +1,14 @@
+{
+  "name": "大和町民バス「宮床線」",
+  "url": "https://miyagi.dataeye.jp/resource_download/32881",
+  "source": "https://miyagi.dataeye.jp/datasets/1100",
+  "license": "CC BY 4.0",
+  "company_cd": 1135,
+  "company": {
+    "name": "大和町",
+    "name_full": "大和町",
+    "kana": "タイワチョウ",
+    "english": "Taiwa Town",
+    "url": "https://www.town.taiwa.miyagi.jp/soshiki/machizukuriseisaku/machizukuri_suishin/bustaxi/774.html"
+  }
+}
