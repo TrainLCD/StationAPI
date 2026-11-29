@@ -1,0 +1,17 @@
+{
+  "name": "太陽交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/taiyo-koutu/feeds/taiyo-koutu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=taiyo-koutu*taiyo-koutu",
+  "license": "CC BY 4.0",
+  "company_cd": 1000,
+  "company": {
+    "name": "太陽交通",
+    "name_full": "太陽交通株式会社",
+    "kana": "タイヨウコウツウ",
+    "english": "Taiyo Kotsu",
+    "url": "http://www.taiyo-koutu.co.jp/bus/"
+  },
+  "stop_prefecture_fallbacks": {
+    "IDG": 40
+  }
+}
