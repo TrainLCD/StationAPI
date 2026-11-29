@@ -1,0 +1,14 @@
+{
+  "name": "士別軌道",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a5702fbb-eac7-401c-8dff-e7675091fd26/download/shibetsu_kido.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/a5702fbb-eac7-401c-8dff-e7675091fd26",
+  "license": "CC BY 4.0",
+  "company_cd": 1049,
+  "company": {
+    "name": "士別軌道",
+    "name_full": "士別軌道",
+    "kana": "シベツキドウ",
+    "english": "Shibetsu Kido",
+    "url": "http://www.s-kido.jp"
+  }
+}
