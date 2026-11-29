@@ -1,0 +1,14 @@
+{
+  "name": "上市町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kamiichitown/feeds/kamiichi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kamiichitown*kamiichi",
+  "license": "CC0 1.0",
+  "company_cd": 1415,
+  "company": {
+    "name": "上市町",
+    "name_full": "上市町",
+    "kana": "カミイチマチ",
+    "english": "Kamiichi Town",
+    "url": "https://www.town.kamiichi.toyama.jp/page/1829.html"
+  }
+}
