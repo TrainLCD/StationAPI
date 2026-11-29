@@ -1,0 +1,14 @@
+{
+  "name": "三重交通(伊賀営業所)",
+  "url": "https://bus-vision.jp/gtfs_v2/iga/gtfsFeed",
+  "source": "https://bus-vision.jp/sanco/view/opendataSanco.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1238,
+  "company": {
+    "name": "三重交通",
+    "name_full": "三重交通株式会社",
+    "kana": "ミエコウツウ",
+    "english": "Mie Kotsu",
+    "url": "https://www.sanco.co.jp/"
+  }
+}
