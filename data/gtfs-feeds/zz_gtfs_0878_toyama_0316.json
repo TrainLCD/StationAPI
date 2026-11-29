@@ -1,0 +1,14 @@
+{
+  "name": "砺波市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tonamicity/feeds/tonamishieibasu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tonamicity*tonamishieibasu",
+  "license": "CC0 1.0",
+  "company_cd": 1421,
+  "company": {
+    "name": "砺波市",
+    "name_full": "砺波市",
+    "kana": "トナミシ",
+    "english": "Tonami City",
+    "url": "https://www.city.tonami.lg.jp"
+  }
+}
