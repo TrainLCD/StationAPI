@@ -1,0 +1,14 @@
+{
+  "name": "月形町コミュニティバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/d5e7795d-6c36-4468-ac2c-245e7f3378e1/download/tsukigatacho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/d5e7795d-6c36-4468-ac2c-245e7f3378e1",
+  "license": "CC BY 4.0",
+  "company_cd": 1057,
+  "company": {
+    "name": "月形町コミュニティ",
+    "name_full": "月形町コミュニティ",
+    "kana": "ツキガタチョウコミュニティ",
+    "english": "Tsukigata Town Community Bus",
+    "url": "http://www.town.tsukigata.hokkaido.jp/6995.htm"
+  }
+}
