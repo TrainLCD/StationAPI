@@ -1,0 +1,14 @@
+{
+  "name": "久留米市生活支援交通「城島地域よりみちバス(インガット号)」",
+  "url": "https://data.bodik.jp/dataset/64e6655e-52f8-4bd0-9ca7-2a33085e3d42/resource/65f5ac3a-f952-4d9b-9db5-99c0890fbd00/download",
+  "source": "https://data.bodik.jp/dataset/402036_0001000_00004",
+  "license": "CC BY 4.0",
+  "company_cd": 1037,
+  "company": {
+    "name": "久留米市",
+    "name_full": "久留米市",
+    "kana": "クルメシ",
+    "english": "Kurume City",
+    "url": "https://www.city.kurume.fukuoka.jp/"
+  }
+}
