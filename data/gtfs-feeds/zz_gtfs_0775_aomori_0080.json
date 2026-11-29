@@ -1,0 +1,14 @@
+{
+  "name": "つがる市地域内交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsugarucity/feeds/tsugarucity_localtransportation/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsugarucity*tsugarucity_localtransportation",
+  "license": "CC BY 4.0",
+  "company_cd": 1336,
+  "company": {
+    "name": "つがる市",
+    "name_full": "つがる市",
+    "kana": "ツガルシ",
+    "english": "Tsugaru City",
+    "url": "https://www.city.tsugaru.aomori.jp/soshiki/somu/tiikisousei/kikakusinnkou/kokyokotu/index.html"
+  }
+}

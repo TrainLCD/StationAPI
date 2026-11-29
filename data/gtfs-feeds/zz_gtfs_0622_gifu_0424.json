@@ -1,0 +1,14 @@
+{
+  "name": "飛騨市営バス「ひだまる」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hidacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hidacity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1208,
+  "company": {
+    "name": "飛騨市",
+    "name_full": "飛騨市",
+    "kana": "ヒダシ",
+    "english": "Hida City",
+    "url": "https://www.city.hida.gifu.jp/site/koukyoukoutsuu/"
+  }
+}
