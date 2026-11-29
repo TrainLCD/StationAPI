@@ -1,0 +1,39 @@
+{
+  "name": "倶知安町じゃがりん号等",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/bd408ce3-8910-48bc-bf4c-1135cac7070a/download/kutchancho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/bd408ce3-8910-48bc-bf4c-1135cac7070a",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "agencies": {
+    "4000020014001": {
+      "company_cd": 1071,
+      "company": {
+        "name": "倶知安町",
+        "name_full": "倶知安町",
+        "kana": "クッチャンチョウ",
+        "english": "Kutchan Town",
+        "url": "https://www.town.kutchan.hokkaido.jp/"
+      }
+    },
+    "9430005011115": {
+      "company_cd": 1072,
+      "company": {
+        "name": "倶知安観光協会",
+        "name_full": "倶知安観光協会",
+        "kana": "クッチャンカンコウキョウカイ",
+        "english": "Kutchan Tourism Association",
+        "url": "https://www.niseko.co.jp/"
+      }
+    },
+    "1430001052269": {
+      "company_cd": 1073,
+      "company": {
+        "name": "日本ハーモニー・リゾート",
+        "name_full": "日本ハーモニー・リゾート",
+        "kana": "ニホンハーモニー・リゾート",
+        "english": "Nihon Harmony Resorts",
+        "url": "https://hanazononiseko.com/ja/"
+      }
+    }
+  }
+}
