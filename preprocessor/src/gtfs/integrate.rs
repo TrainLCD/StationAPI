@@ -1035,15 +1035,18 @@ fn trip_variations_to_types(
         // 読まれるため、並べてから入れること。
         let empty = Vec::new();
         let times = stop_times_by_trip.get(variation.trip_id).unwrap_or(&empty);
-        let registered = variation
+        let keep_revisits = variation
             .route_id
             .split_once(':')
-            .is_some_and(|(feed_id, _)| super::registered::is_registered(feed_id));
+            .is_some_and(|(feed_id, _)| {
+                super::registered::is_registered(feed_id)
+                    || matches!(feed_id, "hokkaido_chuo" | "hokkaido_express" | "jotetsu")
+            });
         let visits = times.iter().filter_map(|time| {
             let parent = parent_of.get(time.stop_id.as_str()).copied()?;
             Some((time.stop_sequence, parent))
         });
-        for (_, parent) in pattern_visits(visits, registered) {
+        for (_, parent) in pattern_visits(visits, keep_revisits) {
             // 駅として書き出していない停留所は停車駅にできない。
             // ここで新たに ID を振ると、存在しない駅を指す行ができる。
             let Some(station_cd) = codes.existing_station_cd(parent, variation.route_id) else {
@@ -1072,13 +1075,13 @@ fn trip_variations_to_types(
     Ok(())
 }
 
-/// 入力は stop_sequence 順。組み込みフィードは同順位を親ID順にし、初回の停車を使う。
+/// 入力は stop_sequence 順。再訪を保持しないフィードは同順位を親ID順にし、初回の停車を使う。
 fn pattern_visits<'a>(
     visits: impl Iterator<Item = (i32, &'a str)>,
-    registered: bool,
+    keep_revisits: bool,
 ) -> Vec<(i32, &'a str)> {
     let mut visits: Vec<_> = visits.collect();
-    if !registered {
+    if !keep_revisits {
         visits.sort_unstable();
         let mut seen = HashSet::new();
         visits.retain(|(_, parent)| seen.insert(*parent));
@@ -1091,7 +1094,7 @@ mod pattern_visit_tests {
     use super::pattern_visits;
 
     #[test]
-    fn registered_loop_keeps_return_visits_and_builtin_keeps_first_visits() {
+    fn revisits_are_retained_only_when_enabled() {
         let visits = [(1, "b"), (1, "a"), (2, "c"), (3, "a"), (4, "b")];
         assert_eq!(pattern_visits(visits.into_iter(), true), visits);
         assert_eq!(
