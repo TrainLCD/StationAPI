@@ -1,0 +1,14 @@
+{
+  "name": "熊野市(市街地周遊バス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kumanocity/feeds/shuyubus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kumanocity",
+  "license": "CC BY 4.0",
+  "company_cd": 1256,
+  "company": {
+    "name": "熊野市",
+    "name_full": "熊野市",
+    "kana": "クマノシ",
+    "english": "Kumano City",
+    "url": "https://www.city.kumano.lg.jp/public_transport/Japanese/04City_bus_tour/04Ja.htm"
+  }
+}
