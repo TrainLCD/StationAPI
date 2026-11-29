@@ -1,0 +1,14 @@
+{
+  "name": "黒部市内路線バス(新幹線生地、石田三日市、愛本、電動ミニバス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kurobecity/feeds/shinkansenikuji-ishida-aimoto-minibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kurobecity*shinkansenikuji-ishida-aimoto-minibus",
+  "license": "CC0 1.0",
+  "company_cd": 1414,
+  "company": {
+    "name": "黒部市",
+    "name_full": "黒部市",
+    "kana": "クロベシ",
+    "english": "Kurobe City",
+    "url": "https://www.kurobe-koukyoukoutsuu.jp/"
+  }
+}
