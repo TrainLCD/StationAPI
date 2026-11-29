@@ -1,0 +1,14 @@
+{
+  "name": "橿原市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/62293ce7-7172-430d-a76d-eb31020a9b37/resource/465866ec-f455-4528-9912-7f338d452243/download",
+  "source": "https://data.bodik.jp/dataset/292052_timetable_community_bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1313,
+  "company": {
+    "name": "橿原市",
+    "name_full": "橿原市",
+    "kana": "カシハラシ",
+    "english": "Kashihara City",
+    "url": "https://www.city.kashihara.nara.jp/kurashi_tetsuzuki/kotsu/1/12502.html"
+  }
+}

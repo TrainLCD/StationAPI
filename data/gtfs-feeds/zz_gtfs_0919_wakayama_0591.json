@@ -1,0 +1,21 @@
+{
+  "name": "那智勝浦町営バス",
+  "url": "https://www.town.nachikatsuura.wakayama.jp/div/sangyo/dload/Nachikatsuura_gtfsjp_20261001.zip",
+  "source": "https://www.town.nachikatsuura.wakayama.jp/info/619",
+  "license": "CC BY 4.0",
+  "company_cd": 1456,
+  "company": {
+    "name": "那智勝浦町",
+    "name_full": "那智勝浦町",
+    "kana": "ナチカツウラチョウ",
+    "english": "Nachikatsuura Town",
+    "url": "https://www.town.nachikatsuura.wakayama.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "76_01": 30,
+    "74_01": 30,
+    "89_01": 30,
+    "77_01": 30,
+    "54_01": 30
+  }
+}
