@@ -1,0 +1,14 @@
+{
+  "name": "コガバス(古賀市公共施設等連絡バス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/fukuoka-kogacity/feeds/KogaBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=fukuoka-kogacity*KogaBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1003,
+  "company": {
+    "name": "古賀市",
+    "name_full": "古賀市公共施設等連絡バス コガバス",
+    "kana": "コガシ",
+    "english": "Koga City",
+    "url": "https://www.city.koga.fukuoka.jp/cityhall/work/kikaku/012.php"
+  }
+}
