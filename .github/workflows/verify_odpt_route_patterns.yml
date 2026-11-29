@@ -1,0 +1,30 @@
+name: Verify ODPT routes
+on:
+  push:
+    branches: [verify/odpt-2134-2136-route-patterns]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - env:
+          TOKEN: ${{ secrets.ODPT_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import csv, io, os, urllib.request, urllib.parse, zipfile
+          for feed in ('IzuhakoneBus/IZHB.zip','YokohamaMunicipal/Bus.zip'):
+              q = urllib.parse.urlencode({'date':'current','acl:consumerKey':os.environ['TOKEN']})
+              with urllib.request.urlopen('https://api.odpt.org/api/v4/files/odpt/'+feed+'?'+q,timeout=60) as response:
+                  archive = zipfile.ZipFile(io.BytesIO(response.read()))
+              def rows(name):
+                  with archive.open(name+'.txt') as raw:
+                      yield from csv.DictReader(io.TextIOWrapper(raw,encoding='utf-8-sig'))
+              routes = {r['route_id'] for r in rows('routes')}
+              timed = {s['trip_id'] for s in rows('stop_times') if s['stop_id'].strip()}
+              trips = list(rows('trips'))
+              active = {t['route_id'] for t in trips if t['trip_id'] in timed}
+              unused = routes - {t['route_id'] for t in trips}
+              print(feed, 'routes',len(routes),'with stops',len(active & routes),'unused',sorted(unused),'trips but no stops',sorted(routes-active-unused))
+              assert routes and active
+          PY
