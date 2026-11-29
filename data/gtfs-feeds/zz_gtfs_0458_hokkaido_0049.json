@@ -1,0 +1,14 @@
+{
+  "name": "蘭越町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/595f0db5-9e55-43a5-8b85-74c3edcd7da7/download/rankoshicho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/595f0db5-9e55-43a5-8b85-74c3edcd7da7",
+  "license": "CC BY 4.0",
+  "company_cd": 1076,
+  "company": {
+    "name": "蘭越町",
+    "name_full": "蘭越町",
+    "kana": "ランコシチョウ",
+    "english": "Rankoshi Town",
+    "url": "https://www.town.rankoshi.hokkaido.jp/administration/life/detail.html?content=109"
+  }
+}

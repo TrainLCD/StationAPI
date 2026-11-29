@@ -1,0 +1,14 @@
+{
+  "name": "栗山町",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/2365427f-ee06-40cc-a7d0-364a31d7afc8/download/kuriyamacho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/2365427f-ee06-40cc-a7d0-364a31d7afc8",
+  "license": "CC BY 4.0",
+  "company_cd": 1064,
+  "company": {
+    "name": "くりやまコミュニティ",
+    "name_full": "くりやまコミュニティ",
+    "kana": "クリヤマコミュニティ",
+    "english": "Kuriyama Community Bus",
+    "url": "https://www.town.kuriyama.hokkaido.jp/life/1/9/41/"
+  }
+}
