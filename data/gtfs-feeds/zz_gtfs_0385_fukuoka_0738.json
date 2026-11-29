@@ -1,0 +1,14 @@
+{
+  "name": "北九州市 おでかけ交通・八幡東区枝光地区",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitakyushucity/feeds/edamitsu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitakyushucity*edamitsu",
+  "license": "CC BY 4.0",
+  "company_cd": 1014,
+  "company": {
+    "name": "第一交通",
+    "name_full": "株式会社第一交通",
+    "kana": "ダイイチコウツウ",
+    "english": "Daiichi Kotsu",
+    "url": "https://www.city.kitakyushu.lg.jp/contents/924_00463.html"
+  }
+}
