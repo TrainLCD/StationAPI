@@ -1,0 +1,14 @@
+{
+  "name": "佐用町 コミバス佐用",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sayotown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sayotown*communitybus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 962,
+  "company": {
+    "name": "佐用町",
+    "name_full": "佐用町",
+    "kana": "サヨウチョウ",
+    "english": "Sayo Town",
+    "url": "https://www.town.sayo.lg.jp/cms-sypher/www/info/detail.jsp?id=2178"
+  }
+}
