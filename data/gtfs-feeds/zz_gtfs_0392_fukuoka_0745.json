@@ -1,0 +1,14 @@
+{
+  "name": "豊前市バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/buzencity/feeds/BuzenCityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=buzencity*BuzenCityBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1021,
+  "company": {
+    "name": "豊前市",
+    "name_full": "豊前市",
+    "kana": "ブゼンシ",
+    "english": "Buzen shi",
+    "url": "https://www.city.buzen.lg.jp/bus.html"
+  }
+}
