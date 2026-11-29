@@ -1,0 +1,14 @@
+{
+  "name": "おびうん観光",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/edc6b615-7308-4bd0-bfe4-6b3a510f9fc0/download/obiun-kanko.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/edc6b615-7308-4bd0-bfe4-6b3a510f9fc0",
+  "license": "CC BY 4.0",
+  "company_cd": 1050,
+  "company": {
+    "name": "おびうん観光",
+    "name_full": "おびうん観光",
+    "kana": "オビウンカンコウ",
+    "english": "Obiun Kanko",
+    "url": "http://www.obiun.co.jp/bus/index.html"
+  }
+}
