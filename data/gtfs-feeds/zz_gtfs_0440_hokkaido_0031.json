@@ -1,0 +1,14 @@
+{
+  "name": "新篠津交通",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/ceb69900-431d-4bb7-9605-a3b74e829b56/download/shinshinotsu_kotsu.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/ceb69900-431d-4bb7-9605-a3b74e829b56",
+  "license": "CC BY 4.0",
+  "company_cd": 1056,
+  "company": {
+    "name": "新篠津交通",
+    "name_full": "新篠津交通",
+    "kana": "シンシノツコウツウ",
+    "english": "Shinshinotsu Kotsu",
+    "url": "https://shinshinotsu-kotsu.com"
+  }
+}
