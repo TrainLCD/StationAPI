@@ -10,5 +10,6 @@
     "kana": "ホッカイドウタクショクバス",
     "english": "Hokkaido Takushoku Bus",
     "url": "https://www.takubus.com/"
-  }
+  },
+  "allow_routes_without_trips": true
 }
