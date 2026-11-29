@@ -1,0 +1,14 @@
+{
+  "name": "白糠町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/f4f6deb3-e9ad-469e-aa39-38279bdbfeb0/download/shiranukacho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/f4f6deb3-e9ad-469e-aa39-38279bdbfeb0?inner_span=True",
+  "license": "CC BY 4.0",
+  "company_cd": 1087,
+  "company": {
+    "name": "白糠町コミュニティ",
+    "name_full": "白糠町コミュニティ",
+    "kana": "シラヌカチョウコミュニティ",
+    "english": "Shiranuka Town Community Bus",
+    "url": "https://www.town.shiranuka.lg.jp/section/hoken/qvum4j00000016wj.html"
+  }
+}
