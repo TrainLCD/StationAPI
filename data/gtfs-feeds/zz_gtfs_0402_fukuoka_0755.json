@@ -1,0 +1,14 @@
+{
+  "name": "飯塚市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/37130f61-1884-4ddb-a6ae-058da3fdc672/resource/88ffc92c-f865-4c29-9006-a809405dbb8d/download",
+  "source": "https://data.bodik.jp/dataset/402052_35",
+  "license": "CC BY 4.0",
+  "company_cd": 1031,
+  "company": {
+    "name": "飯塚市",
+    "name_full": "福岡県飯塚市",
+    "kana": "イイヅカシ",
+    "english": "Iizuka City",
+    "url": "https://www.city.iizuka.lg.jp/shokotaisaku/machi/kotsu/bus/taxi.html"
+  }
+}
