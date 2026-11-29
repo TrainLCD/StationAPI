@@ -1,0 +1,14 @@
+{
+  "name": "深川市コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/2d439886-69ec-4bf9-9a12-9ee4014e3f3c/download/fukagawashi_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/2d439886-69ec-4bf9-9a12-9ee4014e3f3c",
+  "license": "CC BY 4.0",
+  "company_cd": 1065,
+  "company": {
+    "name": "深川市コミュニティ",
+    "name_full": "深川市コミュニティ",
+    "kana": "フカガワシコミュニティ",
+    "english": "Fukagawa City Community Bus",
+    "url": "https://www.city.fukagawa.lg.jp/cms/section/kikaku/gm9h2g0000004qpn.html"
+  }
+}
