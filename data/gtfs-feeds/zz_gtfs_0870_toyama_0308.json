@@ -1,0 +1,18 @@
+{
+  "name": "魚津市民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/uozucity/feeds/junkai/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=uozucity*junkai",
+  "license": "CC0 1.0",
+  "company_cd": 1413,
+  "company": {
+    "name": "魚津市",
+    "name_full": "魚津市",
+    "kana": "ウオヅシ",
+    "english": "Uozu City",
+    "url": "https://www.city.uozu.toyama.jp/guide/svGuideDtl.aspx?servno=23285"
+  },
+  "stop_prefecture_fallbacks": {
+    "136_01": 16,
+    "136_02": 16
+  }
+}
