@@ -1,0 +1,14 @@
+{
+  "name": "佐呂間町ふれあいバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/be66e348-db27-423f-8668-8b90b828c871/download/saromacho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/be66e348-db27-423f-8668-8b90b828c871",
+  "license": "CC BY 4.0",
+  "company_cd": 1078,
+  "company": {
+    "name": "佐呂間町コミュニティ",
+    "name_full": "佐呂間町コミュニティ",
+    "kana": "サロマチョウコミュニティ",
+    "english": "Saroma Town Community Bus",
+    "url": "https://www.town.saroma.hokkaido.jp/shoukai/"
+  }
+}
