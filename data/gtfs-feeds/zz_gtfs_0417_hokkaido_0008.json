@@ -1,0 +1,14 @@
+{
+  "name": "旭川電気軌道",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/41ea2ac6-c6e4-47b2-9c1c-b482feaee17c/download/asahikawa_denki.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/41ea2ac6-c6e4-47b2-9c1c-b482feaee17c",
+  "license": "CC BY 4.0",
+  "company_cd": 1046,
+  "company": {
+    "name": "旭川電気軌道",
+    "name_full": "旭川電気軌道",
+    "kana": "アサヒカワデンキキドウ",
+    "english": "Asahikawa Denkikido",
+    "url": "http://www.asahikawa-denkikidou.jp/"
+  }
+}
