@@ -1,0 +1,14 @@
+{
+  "name": "宮若市・飯塚市共同運行コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/341b6046-0030-4a78-a54d-87b1a1335563/resource/4e9c0b74-9967-4923-aab0-2fc6346187b9/download",
+  "source": "https://data.bodik.jp/dataset/402052_27",
+  "license": "CC BY 4.0",
+  "company_cd": 1030,
+  "company": {
+    "name": "宮若市・飯塚市共同運行コミュニティバス",
+    "name_full": "宮若市・飯塚市共同運行コミュニティバス",
+    "kana": "ミヤワカシ・イイヅカシキョウドウウンコウコミュニティバス",
+    "english": "Miyawaka and Iizuka Community Bus",
+    "url": "https://www.city.iizuka.lg.jp/shokotaisaku/machi/kotsu/bus/documents/komibasumiyawakasen.pdf"
+  }
+}
