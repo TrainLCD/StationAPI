@@ -1,0 +1,14 @@
+{
+  "name": "富山市 婦中コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/toyamacity/feeds/fuchucommunitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=toyamacity*fuchucommunitybus",
+  "license": "CC0 1.0",
+  "company_cd": 1411,
+  "company": {
+    "name": "婦中コミュニティバス運営委員会",
+    "name_full": "婦中コミュニティバス運営委員会",
+    "kana": "フチュウコミュニティバスウンエイイインカイ",
+    "english": "Fuchu Community Bus Operating Committee",
+    "url": "https://www.city.toyama.lg.jp/shisei/machizukuri/1015396/1010291/1015788/1010292/1006317.html"
+  }
+}
