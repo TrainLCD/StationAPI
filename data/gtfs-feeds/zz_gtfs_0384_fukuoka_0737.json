@@ -1,0 +1,14 @@
+{
+  "name": "北九州市 おでかけ交通・八幡東区大蔵地区",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitakyushucity/feeds/okura/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitakyushucity*okura",
+  "license": "CC BY 4.0",
+  "company_cd": 1013,
+  "company": {
+    "name": "南国興業",
+    "name_full": "南国興業株式会社",
+    "kana": "ナンゴクコウギョウ",
+    "english": "Nangoku Kogyo",
+    "url": "https://www.city.kitakyushu.lg.jp/contents/08000008.html"
+  }
+}

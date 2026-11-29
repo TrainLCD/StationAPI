@@ -1,0 +1,14 @@
+{
+  "name": "安平町循環バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/7f011237-1284-4063-8c55-ba4945031793/download/abiracho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/7f011237-1284-4063-8c55-ba4945031793",
+  "license": "CC BY 4.0",
+  "company_cd": 1063,
+  "company": {
+    "name": "安平町コミュニティ",
+    "name_full": "安平町コミュニティ",
+    "kana": "アビラチョウコミュニティ",
+    "english": "Abira Town Community Bus",
+    "url": "https://www.town.abira.lg.jp/chiikishinko/kokyo-kotsu"
+  }
+}
