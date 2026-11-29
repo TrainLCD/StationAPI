@@ -1040,7 +1040,14 @@ fn trip_variations_to_types(
             .split_once(':')
             .is_some_and(|(feed_id, _)| {
                 super::registered::is_registered(feed_id)
-                    || matches!(feed_id, "hokkaido_chuo" | "hokkaido_express" | "jotetsu")
+                    || matches!(
+                        feed_id,
+                        "hokkaido_chuo"
+                            | "hokkaido_express"
+                            | "jotetsu"
+                            | "ward_chiyoda"
+                            | "ward_tokyo_bunkyo"
+                    )
             });
         let visits = times.iter().filter_map(|time| {
             let parent = parent_of.get(time.stop_id.as_str()).copied()?;
