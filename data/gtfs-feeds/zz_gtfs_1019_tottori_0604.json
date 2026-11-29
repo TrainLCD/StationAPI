@@ -1,0 +1,14 @@
+{
+  "name": "若桜町営バス(おにっこバス)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/5.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1544,
+  "company": {
+    "name": "若桜町",
+    "name_full": "若桜町",
+    "kana": "ワカサチョウ",
+    "english": "Wakasa Town",
+    "url": "https://www.town.wakasa.tottori.jp/kurashi_tetsuzuki/doro_kotsuu/2/2/1116.html"
+  }
+}

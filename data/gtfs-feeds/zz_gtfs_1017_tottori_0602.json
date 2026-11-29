@@ -1,0 +1,14 @@
+{
+  "name": "八頭町営バス(やずバス)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/6.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1542,
+  "company": {
+    "name": "八頭町",
+    "name_full": "八頭町",
+    "kana": "ヤズチョウ",
+    "english": "Yazu Town",
+    "url": "http://www.town.yazu.tottori.jp/2037.htm"
+  }
+}
