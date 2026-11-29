@@ -10,5 +10,8 @@
     "kana": "カコガワシ",
     "english": "Kakogawa City",
     "url": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/tosi_kekaku/tosikekakuka/kotsuseisaku/communitykoutuu/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "201_0": 28
   }
 }
