@@ -1,0 +1,14 @@
+{
+  "name": "富山市 呉羽いきいきバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/toyamacity/feeds/kurehaikiikibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=toyamacity*kurehaikiikibus",
+  "license": "CC0 1.0",
+  "company_cd": 1409,
+  "company": {
+    "name": "まちづくり公社呉羽",
+    "name_full": "有限会社まちづくり公社呉羽",
+    "kana": "マチヅクリコウシャクレハ",
+    "english": "Machizukuri Kosha Kureha",
+    "url": "https://www.shokoren-toyama.or.jp/~kureha/bus/"
+  }
+}
