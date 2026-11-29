@@ -1,0 +1,14 @@
+{
+  "name": "瀬戸内市 長船だがし線",
+  "url": "https://api.gtfs-data.jp/v2/organizations/setouchicity/feeds/setouchicitykankobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=setouchicity*setouchicitykankobus",
+  "license": "CC0 1.0",
+  "company_cd": 1228,
+  "company": {
+    "name": "瀬戸内市",
+    "name_full": "瀬戸内市",
+    "kana": "セトウチシ",
+    "english": "Setouchi City",
+    "url": "https://www.city.setouchi.lg.jp/uploaded/attachment/127865.pdf"
+  }
+}
