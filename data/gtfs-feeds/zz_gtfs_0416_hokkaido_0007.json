@@ -1,0 +1,14 @@
+{
+  "name": "道南バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a70d369c-405c-4c25-996c-c70aa53682bc/download/dounan_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/a70d369c-405c-4c25-996c-c70aa53682bc",
+  "license": "HODAカタログはCC BY 4.0、配布ZIPはODPT基本ライセンス（適用関係確認中）",
+  "company_cd": 1045,
+  "company": {
+    "name": "道南バス",
+    "name_full": "道南バス株式会社",
+    "kana": "ドウナンバス",
+    "english": "Donan Bus",
+    "url": "https://www.donanbus.co.jp/"
+  }
+}
