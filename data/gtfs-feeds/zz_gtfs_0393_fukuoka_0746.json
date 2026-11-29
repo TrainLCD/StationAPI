@@ -1,0 +1,14 @@
+{
+  "name": "岡垣町コミュニティバスふれあい",
+  "url": "https://data.bodik.jp/dataset/9958a118-d383-4d00-8812-1d1efa527dc8/resource/64acdcd5-4833-4b0b-927d-83e0e21ef52f/download",
+  "source": "https://data.bodik.jp/dataset/403831_rosen_jikoku_r071001",
+  "license": "CC BY 4.0",
+  "company_cd": 1022,
+  "company": {
+    "name": "岡垣町",
+    "name_full": "岡垣町",
+    "kana": "オカガキマチ",
+    "english": "Okagaki Town",
+    "url": "http://www.town.okagaki.lg.jp/s029/010/050/070/20150710093311.html"
+  }
+}
