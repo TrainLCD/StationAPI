@@ -1,0 +1,14 @@
+{
+  "name": "森町営バス",
+  "url": "https://opendata.pref.shizuoka.jp/dataset/12727/resource/105440/gtfs_shizuoka_morimachi_com20260401_20260312.zip",
+  "source": "https://opendata.pref.shizuoka.jp/dataset/12727.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1096,
+  "company": {
+    "name": "森町コミュニティ［静岡］",
+    "name_full": "森町コミュニティ［静岡］",
+    "kana": "モリマチコミュニティ",
+    "english": "Mori Town Community Bus",
+    "url": "http://www.town.morimachi.shizuoka.jp/"
+  }
+}
