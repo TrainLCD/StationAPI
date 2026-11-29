@@ -1,0 +1,14 @@
+{
+  "name": "札幌ばんけいバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/889906b8-eb1a-41c3-a7b3-75cd69aa891f/download/bankei_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/889906b8-eb1a-41c3-a7b3-75cd69aa891f",
+  "license": "CC BY 4.0",
+  "company_cd": 1044,
+  "company": {
+    "name": "札幌ばんけい",
+    "name_full": "札幌ばんけい",
+    "kana": "サッポロバンケイ",
+    "english": "Sapporo Bankei",
+    "url": "https://www.bankei.co.jp/access/"
+  }
+}
