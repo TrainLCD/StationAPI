@@ -1,0 +1,14 @@
+{
+  "name": "坂井市コミュニティバス ぐるっと坂井",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/sakaisi_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1470,
+  "company": {
+    "name": "坂井市",
+    "name_full": "坂井市",
+    "kana": "サカイシ",
+    "english": "Sakai City",
+    "url": "https://www.city.fukui-sakai.lg.jp/"
+  }
+}
