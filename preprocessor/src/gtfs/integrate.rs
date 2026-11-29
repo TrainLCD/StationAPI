@@ -1047,6 +1047,7 @@ fn trip_variations_to_types(
                             | "jotetsu"
                             | "ward_chiyoda"
                             | "ward_tokyo_bunkyo"
+                            | "ward_minato"
                     )
             });
         let visits = times.iter().filter_map(|time| {
