@@ -1,0 +1,14 @@
+{
+  "name": "猪名川町 ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/inagawatown/feeds/fureaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=inagawatown*fureaibus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 944,
+  "company": {
+    "name": "猪名川町",
+    "name_full": "猪名川町",
+    "kana": "イナガワチョウ",
+    "english": "Inagawa Town",
+    "url": "https://www.town.inagawa.lg.jp/soshiki/1024/koukyoukotsu/hureaibus/jikoku_rosen_untin.html"
+  }
+}
