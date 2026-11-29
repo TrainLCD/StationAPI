@@ -1,0 +1,23 @@
+{
+  "name": "姫路市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/himejicity/feeds/ieshima-boze-yukihiko/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=himejicity*ieshima-boze-yukihiko",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 955,
+  "company": {
+    "name": "姫路市",
+    "name_full": "姫路市",
+    "kana": "ヒメジシ",
+    "english": "Himeji City",
+    "url": "https://www.city.himeji.lg.jp/sangyo/0000004453.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "1_0": 28,
+    "21_1": 28,
+    "21_2": 28,
+    "25_1": 28,
+    "25_2": 28,
+    "28_1": 28,
+    "28_2": 28
+  }
+}
