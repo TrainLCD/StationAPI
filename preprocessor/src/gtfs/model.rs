@@ -186,6 +186,10 @@ impl GtfsData {
         }
     }
 
+    pub fn has_trip(&self, trip_id: &str) -> bool {
+        self.trip_ids.contains(trip_id)
+    }
+
     /// 参照先の route が無い trip は取り込まない (外部キー相当)。
     pub fn push_trip(&mut self, trip: Trip) {
         if !self.route_ids.contains(&trip.route_id) {
