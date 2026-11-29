@@ -1,0 +1,14 @@
+{
+  "name": "くしろバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/dd2557d2-39f9-4e03-8703-117c64eaabe2/download/kushiro_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/dd2557d2-39f9-4e03-8703-117c64eaabe2",
+  "license": "CC BY 4.0",
+  "company_cd": 1051,
+  "company": {
+    "name": "くしろバス",
+    "name_full": "くしろバス",
+    "kana": "クシロバス",
+    "english": "Kushiro Bus",
+    "url": "http://www.kushirobus.jp/index.html"
+  }
+}
