@@ -1,0 +1,14 @@
+{
+  "name": "上川町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/59c9f350-2419-46ce-9bab-4e86e21f396b/download/hokkaido_kamikawacho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/59c9f350-2419-46ce-9bab-4e86e21f396b",
+  "license": "CC BY 4.0",
+  "company_cd": 1060,
+  "company": {
+    "name": "上川町コミュニティ",
+    "name_full": "上川町コミュニティ",
+    "kana": "カミカワチョウコミュニティ",
+    "english": "Kamikawa Town Community Bus",
+    "url": "https://www.town.hokkaido-kamikawa.lg.jp/section/kikakusoumu/chs812000000091t.html"
+  }
+}
