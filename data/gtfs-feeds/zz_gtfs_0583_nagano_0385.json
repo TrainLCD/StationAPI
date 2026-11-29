@@ -1,0 +1,14 @@
+{
+  "name": "まつかわフルーツバス(南信州公共交通システム)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-Matsukawa-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-Matsukawa-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1175,
+  "company": {
+    "name": "松川町",
+    "name_full": "松川町",
+    "kana": "マツカワマチ",
+    "english": "Matsukawa Town",
+    "url": "https://www.town.matsukawa.lg.jp/soshikikarasagasu/machizukuriseisakuka/kikakutyouseikakari/linear_kokyokotsukakari/communitybus/657.html"
+  }
+}
