@@ -70,7 +70,14 @@ fn ring_location(ring: &[[f64; 2]], lon: f64, lat: f64) -> Location {
     }
 }
 
+pub(super) fn is_legacy_kanto_stop(stop_id: &str) -> bool {
+    stop_id.starts_with("seibu:") || stop_id.starts_with("tokyu_json:")
+}
+
 pub(super) fn uses_coordinates(stop_id: &str) -> bool {
+    if is_legacy_kanto_stop(stop_id) {
+        return true;
+    }
     stop_id
         .strip_prefix("zz_gtfs_")
         .and_then(|id| id.split_once('_'))
@@ -154,6 +161,8 @@ mod tests {
         assert!(uses_coordinates("zz_gtfs_0520_miyagi_0094:s1"));
         assert!(uses_coordinates("zz_gtfs_0858_toyama_0296:s1"));
         assert!(uses_coordinates("zz_gtfs_0889_akita_0102:s1"));
+        assert!(uses_coordinates("tokyu_json:s1"));
+        assert!(uses_coordinates("seibu:s1"));
         assert!(!uses_coordinates("tokyu:s1"));
         assert!(uses_coordinates("zz_gtfs_0262_osaka_0535_limonbus:1001_05"));
     }
@@ -166,6 +175,8 @@ mod tests {
         assert_eq!(index.code_at(138.63519, 36.34237), Some(20)); // 軽井沢駅
         assert_eq!(index.code_at(139.622, 35.466), Some(14)); // 横浜駅
         assert_eq!(index.code_at(139.446, 35.543), Some(13)); // 町田駅（県境を越える路線）
+        assert_eq!(index.code_at(139.507542, 35.602955), Some(14)); // 新百合ヶ丘駅
+        assert_eq!(index.code_at(139.61251, 35.787768), Some(11)); // 和光市駅南口
         assert_eq!(index.code_at(0.0, 0.0), None);
     }
 
