@@ -1,0 +1,14 @@
+{
+  "name": "三笠市コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/b529697a-82c2-4f78-b6b1-19fce6c9c3dc/download/mikasashi_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/b529697a-82c2-4f78-b6b1-19fce6c9c3dc",
+  "license": "CC BY 4.0",
+  "company_cd": 1059,
+  "company": {
+    "name": "三笠市コミュニティ",
+    "name_full": "三笠市コミュニティ",
+    "kana": "ミカサシコミュニティ",
+    "english": "Mikasa City Community Bus",
+    "url": "https://www.city.mikasa.hokkaido.jp/hotnews/detail_sp/00001690.html"
+  }
+}
