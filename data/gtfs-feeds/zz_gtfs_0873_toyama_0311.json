@@ -1,0 +1,14 @@
+{
+  "name": "入善町営バス「のらんマイ・カー」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nyuzentown/feeds/noranmaicar/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nyuzentown*noranmaicar",
+  "license": "CC0 1.0",
+  "company_cd": 1416,
+  "company": {
+    "name": "入善町",
+    "name_full": "入善町",
+    "kana": "ニュウゼンマチ",
+    "english": "Nyuzen Town",
+    "url": "https://www.town.nyuzen.toyama.jp/gyosei/machizukuri/doro_kotsu/2/2/1916.html"
+  }
+}
