@@ -1,0 +1,14 @@
+{
+  "name": "喜茂別町営バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/7727a55e-856d-4a49-aaa4-4ae4a605ba47/download/kimobetsucho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/7727a55e-856d-4a49-aaa4-4ae4a605ba47",
+  "license": "CC BY 4.0",
+  "company_cd": 1074,
+  "company": {
+    "name": "喜茂別町コミュニティ",
+    "name_full": "喜茂別町コミュニティ",
+    "kana": "キモベツチョウコミュニティ",
+    "english": "Kimobetsu Town Community Bus",
+    "url": "https://www.town.kimobetsu.hokkaido.jp/life/detail.php?content=98"
+  }
+}
