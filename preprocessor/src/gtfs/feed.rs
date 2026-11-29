@@ -227,9 +227,25 @@ pub fn download(feed: &GtfsFeed) -> Result<()> {
     }
 }
 
-fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
-    info!("{} の GTFS を取得する", feed.name);
-
+fn download_bytes(feed: &GtfsFeed) -> Result<Vec<u8>> {
+    // 山口県の配布元は rustls がサポートしない TLS 1.2 の暗号スイートを使用する。
+    if feed.url.starts_with("https://yamaguchi-opendata.jp/") {
+        let output = std::process::Command::new("curl")
+            .args([
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--location",
+                "--proto",
+                "=https",
+                feed.url,
+            ])
+            .output()?;
+        if !output.status.success() {
+            bail!("{} の取得に失敗: curl {}", feed.name, output.status);
+        }
+        return Ok(output.stdout);
+    }
     // `without_url()` で URL を落とす。付けたままだと acl:consumerKey が
     // エラーメッセージ経由でログへ出る。
     let url = download_url(feed)?;
@@ -249,7 +265,13 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
     if !response.status().is_success() {
         bail!("{} の取得に失敗: HTTP {}", feed.name, response.status());
     }
-    let bytes = response.bytes().map_err(|e| e.without_url())?;
+    Ok(response.bytes().map_err(|e| e.without_url())?.to_vec())
+}
+
+fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
+    info!("{} の GTFS を取得する", feed.name);
+
+    let bytes = download_bytes(feed)?;
 
     fs::create_dir_all(path)?;
     let mut archive = ZipArchive::new(Cursor::new(bytes))?;
