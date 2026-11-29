@@ -1,0 +1,18 @@
+{
+  "name": "糸魚川バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/itoigawabus/feeds/itoigawabus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=itoigawabus*itoigawabus",
+  "license": "CC BY 4.0",
+  "company_cd": 1142,
+  "company": {
+    "name": "糸魚川バス",
+    "name_full": "糸魚川バス株式会社",
+    "kana": "イトイガワバス",
+    "english": "Itoigawa Bus",
+    "url": "https://www.marukei-g.com/publics/index/25/"
+  },
+  "stop_prefecture_fallbacks": {
+    "01057_01": 15,
+    "01057_02": 15
+  }
+}

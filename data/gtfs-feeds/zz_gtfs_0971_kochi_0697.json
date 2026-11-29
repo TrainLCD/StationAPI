@@ -1,0 +1,14 @@
+{
+  "name": "安田町 やすら号(東谷線、東島線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yasudatown/feeds/GTFS-Yasudatown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yasudatown*GTFS-Yasudatown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1506,
+  "company": {
+    "name": "安田町",
+    "name_full": "安田町",
+    "kana": "ヤスダチョウ",
+    "english": "Yasuda Town",
+    "url": "https://www.town.yasuda.kochi.jp/life/dtl.php?hdnKey=1576"
+  }
+}
