@@ -1,0 +1,14 @@
+{
+  "name": "明石市 たこバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/akashicity/feeds/tacobustacobusmini/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=akashicity*tacobustacobusmini",
+  "license": "CC BY 4.0",
+  "company_cd": 950,
+  "company": {
+    "name": "明石市",
+    "name_full": "明石市",
+    "kana": "アカシシ",
+    "english": "Akashi City",
+    "url": "https://www.city.akashi.lg.jp/doboku/kousei_ka/machizukuri/kotsu/kokyo/taco-bus/rosenzu/index.html#rosenzu"
+  }
+}
