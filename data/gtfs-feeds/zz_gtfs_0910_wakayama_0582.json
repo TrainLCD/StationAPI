@@ -1,0 +1,14 @@
+{
+  "name": "熊野御坊南海バス(熊野エリア)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kumanogobobus/feeds/kumanogobobus_kumano/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kumanogobobus*kumanogobobus_kumano",
+  "license": "CC BY 4.0",
+  "company_cd": 1445,
+  "company": {
+    "name": "熊野御坊南海バス",
+    "name_full": "熊野御坊南海バス株式会社",
+    "kana": "クマノゴボウナンカイバス",
+    "english": "Kumano Gobo Nankai Bus",
+    "url": "https://kumanogobobus.nankai-nanki.jp/local/kumano/"
+  }
+}
