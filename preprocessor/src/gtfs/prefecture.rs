@@ -86,6 +86,7 @@ pub(super) fn uses_coordinates(stop_id: &str) -> bool {
                 || namespace.starts_with("toyama_")
                 || namespace.starts_with("hokkaido_")
                 || namespace.starts_with("miyagi_")
+                || namespace.starts_with("akita_")
         })
 }
 
@@ -152,6 +153,7 @@ mod tests {
         assert!(uses_coordinates("zz_gtfs_0413_hokkaido_0004:s1"));
         assert!(uses_coordinates("zz_gtfs_0520_miyagi_0094:s1"));
         assert!(uses_coordinates("zz_gtfs_0858_toyama_0296:s1"));
+        assert!(uses_coordinates("zz_gtfs_0889_akita_0102:s1"));
         assert!(!uses_coordinates("tokyu:s1"));
         assert!(uses_coordinates("zz_gtfs_0262_osaka_0535_limonbus:1001_05"));
     }
