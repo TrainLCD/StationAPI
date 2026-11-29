@@ -1,0 +1,14 @@
+{
+  "name": "京都バス",
+  "url": "https://api.odpt.org/api/v4/files/odpt/KyotoBus/AllLines.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/kyoto_bus_all_lines",
+  "license": "公共交通オープンデータ基本ライセンス",
+  "company_cd": 1114,
+  "company": {
+    "name": "京都バス",
+    "name_full": "京都バス株式会社",
+    "kana": "キョウトバス",
+    "english": "Kyoto Bus",
+    "url": "https://www.kyotobus.jp/"
+  }
+}
