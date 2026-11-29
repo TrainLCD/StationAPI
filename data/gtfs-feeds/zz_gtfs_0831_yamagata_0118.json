@@ -1,0 +1,14 @@
+{
+  "name": "上山市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kaminoyamacity/feeds/KaminoyamaCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kaminoyamacity*KaminoyamaCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1380,
+  "company": {
+    "name": "上山市",
+    "name_full": "上山市",
+    "kana": "カミノヤマシ",
+    "english": "Kaminoyama City",
+    "url": "https://www.city.kaminoyama.yamagata.jp/soshiki/3/shieibasu.html"
+  }
+}
