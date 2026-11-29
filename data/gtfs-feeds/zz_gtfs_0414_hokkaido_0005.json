@@ -1,0 +1,14 @@
+{
+  "name": "あつまバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/40e699d6-03c7-4191-b328-5e9c13841ab2/download/atsuma_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/40e699d6-03c7-4191-b328-5e9c13841ab2",
+  "license": "CC BY 4.0",
+  "company_cd": 1043,
+  "company": {
+    "name": "あつまバス",
+    "name_full": "あつまバス株式会社",
+    "kana": "アツマバス",
+    "english": "Atsuma Bus",
+    "url": "https://www.atsumabus.com/"
+  }
+}
