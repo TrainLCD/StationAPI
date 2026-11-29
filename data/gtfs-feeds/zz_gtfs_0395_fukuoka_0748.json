@@ -1,0 +1,14 @@
+{
+  "name": "築上町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/chikujotown/feeds/ChikujoTownCommunityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=chikujotown*ChikujoTownCommunityBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1024,
+  "company": {
+    "name": "築上町",
+    "name_full": "築上町",
+    "kana": "チクジョウマチ",
+    "english": "Chikujomachi",
+    "url": "https://www.town.chikujo.fukuoka.jp/s007/010/090/010/100/070/cbus-top.html"
+  }
+}
