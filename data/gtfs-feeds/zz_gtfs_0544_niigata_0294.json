@@ -1,0 +1,14 @@
+{
+  "name": "加茂市営バス かもんバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kamocity/feeds/kamonbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kamocity*kamonbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1147,
+  "company": {
+    "name": "加茂市",
+    "name_full": "加茂市",
+    "kana": "カモシ",
+    "english": "Kamo City",
+    "url": "https://www.city.kamo.niigata.jp/docs/66618.html"
+  }
+}
