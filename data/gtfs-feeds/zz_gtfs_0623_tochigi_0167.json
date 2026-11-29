@@ -1,0 +1,14 @@
+{
+  "name": "大田原市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/otawaracity/feeds/Ohtawaracitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=otawaracity*Ohtawaracitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1209,
+  "company": {
+    "name": "大田原市",
+    "name_full": "大田原市",
+    "kana": "オオタワラシ",
+    "english": "Otawara City",
+    "url": "https://www.city.ohtawara.tochigi.jp/docs/2024010500020/"
+  }
+}
