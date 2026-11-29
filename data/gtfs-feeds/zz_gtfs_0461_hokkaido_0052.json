@@ -1,0 +1,14 @@
+{
+  "name": "興部町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/9f741a86-60e2-42b2-89d8-384be8bf50ba/download/okoppecho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/9f741a86-60e2-42b2-89d8-384be8bf50ba",
+  "license": "CC BY 4.0",
+  "company_cd": 1079,
+  "company": {
+    "name": "興部町コミュニティ",
+    "name_full": "興部町コミュニティ",
+    "kana": "オコッペチョウコミュニティ",
+    "english": "Okoppe Town Community Bus",
+    "url": "https://www.town.okoppe.lg.jp/cms/section/kikaku/nbm3tm0000001an1.html"
+  }
+}
