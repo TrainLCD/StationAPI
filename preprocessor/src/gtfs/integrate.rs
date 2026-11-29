@@ -1035,20 +1035,18 @@ fn trip_variations_to_types(
         // 読まれるため、並べてから入れること。
         let empty = Vec::new();
         let times = stop_times_by_trip.get(variation.trip_id).unwrap_or(&empty);
-        let mut first_seq: HashMap<&str, i32> = HashMap::new();
+        let registered = variation
+            .route_id
+            .split_once(':')
+            .is_some_and(|(feed_id, _)| super::registered::is_registered(feed_id));
+        let mut seen = HashSet::new();
         for time in times {
             let Some(parent) = parent_of.get(time.stop_id.as_str()).copied() else {
                 continue;
             };
-            first_seq
-                .entry(parent)
-                .and_modify(|seq| *seq = (*seq).min(time.stop_sequence))
-                .or_insert(time.stop_sequence);
-        }
-        let mut stops: Vec<(&str, i32)> = first_seq.into_iter().collect();
-        stops.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(b.0)));
-
-        for (parent, _) in &stops {
+            if !registered && !seen.insert(parent) {
+                continue;
+            }
             // 駅として書き出していない停留所は停車駅にできない。
             // ここで新たに ID を振ると、存在しない駅を指す行ができる。
             let Some(station_cd) = codes.existing_station_cd(parent, variation.route_id) else {
