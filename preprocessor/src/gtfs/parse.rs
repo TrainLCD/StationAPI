@@ -485,6 +485,16 @@ fn load_stop_times(
             !strict_stop_references || stop_sequence.is_some_and(|sequence| sequence >= 0),
             "stop_times.txt の stop_sequence が不正"
         );
+        // 網走バスの10月改正版には、trips.txtから削除された季節便の停車時刻だけが残る。
+        if feed.id == "zz_gtfs_0437_hokkaido_0028"
+            && matches!(
+                trip_id,
+                "1001+７月２４日～１０月３１日運行+1" | "1002+７月２４日～１０月３１日運行+1"
+            )
+            && !data.has_trip(&scoped_id(feed, trip_id))
+        {
+            continue;
+        }
         let result = data.push_stop_time(StopTime {
             trip_id: scoped_id(feed, trip_id),
             stop_id: scoped_id(feed, stop_id),
