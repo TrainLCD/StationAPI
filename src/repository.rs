@@ -1410,7 +1410,7 @@ mod tests {
         };
         let group = |name: &str| {
             index::stations_by_line(line.line_cd)
-                .find(|station| station.name == name)
+                .find(|station| station.name() == name)
                 .unwrap()
                 .station_g_cd as u32
         };
@@ -1443,7 +1443,7 @@ mod tests {
             return;
         };
         let boarding_pole = index::stations_by_line(line.line_cd)
-            .find(|stop| stop.name == "大曽根" && stop.lat == 35.191716)
+            .find(|stop| stop.name() == "大曽根" && stop.lat == 35.191716)
             .unwrap();
         let interactor = crate::interactor();
         let types =
@@ -1463,10 +1463,10 @@ mod tests {
         let stops: Vec<_> = index::sst_by_group(inbound.line_group_cd.unwrap())
             .map(|row| index::station_by_cd(row.station_cd).unwrap())
             .collect();
-        assert_eq!(stops.first().unwrap().name, "高蔵寺");
-        assert!(stops.iter().any(|stop| stop.name == "小幡緑地"));
+        assert_eq!(stops.first().unwrap().name(), "高蔵寺");
+        assert!(stops.iter().any(|stop| stop.name() == "小幡緑地"));
         let last = stops.last().unwrap();
-        assert_eq!(last.name, "大曽根");
+        assert_eq!(last.name(), "大曽根");
         assert_ne!(last.station_cd, boarding_pole.station_cd);
         assert_eq!(last.station_g_cd, boarding_pole.station_g_cd);
     }

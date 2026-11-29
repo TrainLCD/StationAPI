@@ -85,13 +85,7 @@ fn main() {
             staged.len()
         );
     }
-    // 駅・停留所 CSV は最大のテーブル。Worker には圧縮したバイト列だけを含める。
-    let mut stations = fs::File::open(out_dir.join("stations.csv")).expect("open stations.csv");
-    let output =
-        fs::File::create(out_dir.join("stations.csv.zlib")).expect("create stations.csv.zlib");
-    let mut encoder = flate2::write::ZlibEncoder::new(output, flate2::Compression::default());
-    std::io::copy(&mut stations, &mut encoder).expect("compress stations.csv");
-    encoder.finish().expect("finish stations.csv.zlib");
+    pack_stations(&out_dir).expect("pack station index");
 
     // どちらのデータを埋め込んだか。所要時間のベンチマーク (src/travel_times.rs) の
     // 記録は生成データで作るので、data/*.csv のときは記録と比べない
@@ -217,4 +211,63 @@ fn write_connections(out_dir: &Path) {
     }
     fs::write(out_dir.join("connections.bin"), &out).expect("connections.bin を書けない");
     println!("cargo:warning=connections.bin: {} 行", rows.len());
+}
+
+/// Keep one UTF-8 copy of each station string across all routes and languages.
+/// ID zero denotes the empty string, including absent optional columns.
+fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    use std::borrow::Cow;
+    use std::collections::HashMap;
+
+    let mut input = csv::Reader::from_path(out.join("stations.csv"))?;
+    let headers = input.headers()?.clone();
+    let encoder = flate2::write::ZlibEncoder::new(
+        fs::File::create(out.join("stations.csv.zlib"))?,
+        flate2::Compression::default(),
+    );
+    let mut records = csv::Writer::from_writer(encoder);
+    records.write_record(&headers)?;
+    let mut ids = HashMap::from([(String::new(), 0u32)]);
+    let mut strings = String::new();
+    let mut ends = vec![0u32];
+    let mut count = 0usize;
+    for record in input.records().flatten() {
+        for (header, value) in headers.iter().zip(record.iter()) {
+            let value: Cow<'_, str> = match header.trim() {
+                "station_name" | "station_name_k" | "post" | "address" | "open_ymd"
+                | "close_ymd" => value.into(),
+                "station_name_rn" => value.trim().to_lowercase().into(),
+                "station_name_r" | "station_name_zh" | "station_name_ko" | "station_number1"
+                | "station_number2" | "station_number3" | "station_number4"
+                | "three_letter_code" | "platform_code" => value.trim().into(),
+                _ => {
+                    records.write_field(value)?;
+                    continue;
+                }
+            };
+            let id = match ids.get(value.as_ref()) {
+                Some(&id) => id,
+                None => {
+                    let id = u32::try_from(ends.len())?;
+                    strings.push_str(&value);
+                    ends.push(u32::try_from(strings.len())?);
+                    ids.insert(value.into_owned(), id);
+                    id
+                }
+            };
+            records.write_field(id.to_string())?;
+        }
+        records.write_record(None::<&[u8]>)?;
+        count += 1;
+    }
+    records.into_inner()?.finish()?;
+    fs::write(out.join("stations.strings"), strings)?;
+    fs::write(
+        out.join("stations.ends"),
+        ends.into_iter()
+            .flat_map(u32::to_le_bytes)
+            .collect::<Vec<_>>(),
+    )?;
+    println!("cargo:rustc-env=STATION_RECORD_COUNT={count}");
+    Ok(())
 }
