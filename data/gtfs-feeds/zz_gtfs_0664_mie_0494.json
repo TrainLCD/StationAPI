@@ -1,0 +1,14 @@
+{
+  "name": "多気町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/takitown/feeds/choeibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=takitown*choeibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1239,
+  "company": {
+    "name": "多気町",
+    "name_full": "多気町",
+    "kana": "タキチョウ",
+    "english": "Taki Town",
+    "url": "https://www.town.taki.mie.jp/life/soshiki/kankyo/1/index.html"
+  }
+}

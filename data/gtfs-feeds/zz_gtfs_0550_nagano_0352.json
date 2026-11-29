@@ -1,0 +1,15 @@
+{
+  "name": "長電バス飯綱営業所管内",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-iizuna/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagadenbus*nagadenbus-iizuna",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1149,
+  "company": {
+    "name": "長電バス",
+    "name_full": "長電バス株式会社",
+    "kana": "ナガデンバス",
+    "english": "Nagaden Bus",
+    "url": "https://www.nagadenbus.co.jp/"
+  }
+}
