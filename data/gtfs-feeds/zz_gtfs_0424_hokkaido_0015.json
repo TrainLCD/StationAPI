@@ -1,0 +1,10 @@
+{
+  "name": "宗谷バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/04e3efd7-29fd-4295-ab8d-d27933f94bbc/download/soya_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/04e3efd7-29fd-4295-ab8d-d27933f94bbc",
+  "license": "CC BY 4.0",
+  "company_cd": 260,
+  "stop_prefecture_fallbacks": {
+    "S011000017000100": 1
+  }
+}
