@@ -1,0 +1,14 @@
+{
+  "name": "上郡町 愛のり号",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kamigoritown/feeds/ainorigo/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kamigoritown*ainorigo",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 961,
+  "company": {
+    "name": "上郡町",
+    "name_full": "上郡町",
+    "kana": "カミゴオリチョウ",
+    "english": "Kamigori town",
+    "url": "https://www.town.kamigori.hyogo.jp/soshiki/chiiki/gyomuannai/16/2_1/6140.html"
+  }
+}

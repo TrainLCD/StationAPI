@@ -1,0 +1,17 @@
+{
+  "name": "加古川市 かこバス・かこバスミニ",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kakogawacity/feeds/kakobuskakobusmini/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kakogawacity*kakobuskakobusmini",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 949,
+  "company": {
+    "name": "加古川市",
+    "name_full": "加古川市",
+    "kana": "カコガワシ",
+    "english": "Kakogawa City",
+    "url": "https://www.city.kakogawa.lg.jp/soshikikarasagasu/tosi_kekaku/tosikekakuka/kotsuseisaku/communitykoutuu/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "201_0": 28
+  }
+}
