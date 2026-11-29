@@ -1,0 +1,14 @@
+{
+  "name": "芽室町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/2a15bf71-a472-4e7b-9722-1e304ba8e400/download/memurocho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/2a15bf71-a472-4e7b-9722-1e304ba8e400",
+  "license": "CC BY 4.0",
+  "company_cd": 1084,
+  "company": {
+    "name": "芽室町コミュニティ",
+    "name_full": "芽室町コミュニティ",
+    "kana": "メムロチョウコミュニティ",
+    "english": "Memuro Town Community Bus",
+    "url": "https://www.memuro.net/administration/soshiki/seisaku/kotsu/"
+  }
+}

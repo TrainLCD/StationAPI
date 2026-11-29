@@ -1,0 +1,14 @@
+{
+  "name": "鞍手町「すまいるバス」みやわか線",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kuratetown/feeds/KurateTownSmileBusMiyawakaLine/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kuratetown*KurateTownSmileBusMiyawakaLine",
+  "license": "CC BY 4.0",
+  "company_cd": 1036,
+  "company": {
+    "name": "鞍手町",
+    "name_full": "鞍手町",
+    "kana": "クラテマチ",
+    "english": "Kurate Town",
+    "url": "https://www.town.kurate.lg.jp/koutuu/smilebus/syousai-20260401.html"
+  }
+}
