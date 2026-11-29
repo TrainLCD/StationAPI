@@ -140,3 +140,6 @@ make deploy-production  # production -> stationapi
 The data lives inside the WASM binary, so **a data change needs a rebuild and a
 redeploy**; it is not picked up at runtime.
 
+### Bus data credits
+
+久米島町営バスのデータは、久米島町が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布するGTFSを使用しています。StationAPI は原本を停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
