@@ -1,0 +1,14 @@
+{
+  "name": "中央交通（宮古島営業所）",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/7360001012745",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1279,
+  "company": {
+    "name": "中央交通",
+    "name_full": "中央交通株式会社",
+    "kana": "チュウオウコウツウ",
+    "english": "Chuo Kotsu",
+    "url": "http://ck-okinawa.com"
+  }
+}
