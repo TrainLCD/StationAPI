@@ -1,0 +1,15 @@
+{
+  "name": "つくば市「つくバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsukubacity/feeds/TSUKUBUS/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsukubacity*TSUKUBUS",
+  "license": "CC BY 4.0",
+  "company_cd": 1103,
+  "company": {
+    "name": "つくバス",
+    "name_full": "つくバス",
+    "kana": "ツクバス",
+    "english": "Tsuku Bus",
+    "url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/toshikeikakubusogokotsuseisakuka/gyomuannai/2/1/index.html"
+  },
+  "normalization": "tsukuba_csv"
+}
