@@ -1,0 +1,14 @@
+{
+  "name": "士幌町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/3c8f82fe-c997-45c8-9307-c904b206a450/download/shihorocho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/3c8f82fe-c997-45c8-9307-c904b206a450",
+  "license": "CC BY 4.0",
+  "company_cd": 1081,
+  "company": {
+    "name": "士幌町コミュニティ",
+    "name_full": "士幌町コミュニティ",
+    "kana": "シホロチョウコミュニティ",
+    "english": "Shihoro Town Community Bus",
+    "url": "https://www.shihoro.jp/life/category/?category=58"
+  }
+}
