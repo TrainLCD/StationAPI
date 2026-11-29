@@ -1,0 +1,14 @@
+{
+  "name": "大樹町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/aa50ca49-dc3b-4c34-89ca-79749aeaaa21/download/taikicho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/aa50ca49-dc3b-4c34-89ca-79749aeaaa21",
+  "license": "CC BY 4.0",
+  "company_cd": 1082,
+  "company": {
+    "name": "大樹町コミュニティ",
+    "name_full": "大樹町コミュニティ",
+    "kana": "タイキチョウコミュニティ",
+    "english": "Taiki Town Community Bus",
+    "url": "https://www.town.taiki.hokkaido.jp/soshiki/kikaku/kikaku/fureai-bus.html"
+  }
+}
