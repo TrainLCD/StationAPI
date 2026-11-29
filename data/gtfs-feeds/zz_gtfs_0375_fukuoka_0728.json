@@ -1,0 +1,14 @@
+{
+  "name": "太宰府市コミュニティバス「まほろば号」地域サポートカー",
+  "url": "https://api.gtfs-data.jp/v2/organizations/dazaifucity/feeds/DazaifuCityCommunityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=dazaifucity*DazaifuCityCommunityBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1004,
+  "company": {
+    "name": "太宰府市",
+    "name_full": "太宰府市",
+    "kana": "ダザイフシ",
+    "english": "Dazaifu City",
+    "url": "https://www.city.dazaifu.lg.jp/site/communitybus/list107-302.html"
+  }
+}
