@@ -1,0 +1,14 @@
+{
+  "name": "七ヶ浜町民バス「ぐるりんこ」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shichigahamatown/feeds/Gururinko/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shichigahamatown*Gururinko",
+  "license": "CC BY 4.0",
+  "company_cd": 1134,
+  "company": {
+    "name": "七ヶ浜町",
+    "name_full": "七ヶ浜町",
+    "kana": "シチガハママチ",
+    "english": "Shichigahama Town",
+    "url": "https://www.shichigahama.com/access/gururinko/"
+  }
+}
