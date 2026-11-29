@@ -1,0 +1,14 @@
+{
+  "name": "勝山市コミュニティバス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/gtfs_katsuyamashi.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1469,
+  "company": {
+    "name": "勝山市",
+    "name_full": "勝山市",
+    "kana": "カツヤマシ",
+    "english": "Katsuyama City",
+    "url": "https://www.city.katsuyama.fukui.jp/site/koukyou-koutsu/704.html"
+  }
+}
