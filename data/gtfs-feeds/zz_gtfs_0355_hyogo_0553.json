@@ -1,0 +1,14 @@
+{
+  "name": "小野市コミュニティバス(らんらんバス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hyogo-ono/feeds/ranranbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hyogo-ono*ranranbus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 953,
+  "company": {
+    "name": "小野市",
+    "name_full": "小野市",
+    "kana": "オノシ",
+    "english": "Ono City",
+    "url": "https://www.city.ono.hyogo.jp/soshikikarasagasu/sogoseisakubu_kotsuseisakugroup/gyomuannai/3/1/1831.html"
+  }
+}
