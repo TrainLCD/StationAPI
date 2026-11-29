@@ -1,0 +1,14 @@
+{
+  "name": "鹿角市",
+  "url": "https://www.akita-bus.or.jp/~akita-gtfs/gtfs-kazunoshi20261001.zip",
+  "source": "https://www.akita-bus.or.jp/pages/44/",
+  "license": "CC BY 4.0",
+  "company_cd": 1434,
+  "company": {
+    "name": "鹿角市路線バス（十和田タクシー）",
+    "name_full": "鹿角市路線バス（十和田タクシー）",
+    "kana": "カヅノシロセンバス（トワダタクシー）",
+    "english": "Kazuno City Bus (Towada Taxi)",
+    "url": "https://www.city.kazuno.akita.jp/"
+  }
+}
