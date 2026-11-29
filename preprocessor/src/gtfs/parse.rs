@@ -534,6 +534,24 @@ fn load_field_translations(dir: &Path, table: &str, field: &str) -> Result<Trans
     let mut rdr = csv::ReaderBuilder::new().from_path(&path)?;
     let headers = rdr.headers()?.clone();
     let column = |name: &str| headers.iter().position(|h| h == name);
+    // 旧形式はテーブル名を持たず、原文そのものを trans_id として参照する。
+    if column("table_name").is_none() && column("field_name").is_none() {
+        if let (Some(key), Some(lang), Some(text)) =
+            (column("trans_id"), column("lang"), column("translation"))
+        {
+            for row in rdr.records() {
+                let row = row?;
+                if let (Some(key), Some(lang), Some(text)) =
+                    (row.get(key), row.get(lang), row.get(text))
+                {
+                    if !key.is_empty() {
+                        set_language(&mut translations, key, lang, text, true);
+                    }
+                }
+            }
+            return Ok(translations);
+        }
+    }
     let (Some(table_idx), Some(field_idx), Some(lang_idx), Some(text_idx)) = (
         column("table_name"),
         column("field_name"),
@@ -902,6 +920,20 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("translations.txt"), contents).unwrap();
         dir
+    }
+
+    #[test]
+    fn legacy_translations_resolve_by_original_name() {
+        let dir = write_translations(
+            "stationapi_pp_translations_legacy",
+            "trans_id,lang,translation\nライフポート,en,Life-port\n",
+        );
+        let translations = load_translations(&dir).unwrap();
+        assert_eq!(
+            translations["ライフポート"].en.as_deref(),
+            Some("Life-port")
+        );
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
