@@ -1,0 +1,17 @@
+{
+  "name": "赤穂市 市内循環バス「ゆらのすけ」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/akocity/feeds/yuranosuke/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=akocity*yuranosuke",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 960,
+  "company": {
+    "name": "赤穂市",
+    "name_full": "赤穂市",
+    "kana": "アコウシ",
+    "english": "Ako city",
+    "url": "https://www.city.ako.lg.jp/koushitsu/kikaku/yuranosuke.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "92_0": 28
+  }
+}
