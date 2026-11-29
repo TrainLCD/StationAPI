@@ -1,0 +1,14 @@
+{
+  "name": "加越能バス 氷見市街地周遊バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kaetsunou/feeds/kaetsunouhimi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kaetsunou*kaetsunouhimi",
+  "license": "CC0 1.0",
+  "company_cd": 1407,
+  "company": {
+    "name": "加越能バス",
+    "name_full": "加越能バス株式会社",
+    "kana": "カエツノウバス",
+    "english": "Kaetsuno Bus",
+    "url": "https://www.kaetsunou.co.jp/"
+  }
+}
