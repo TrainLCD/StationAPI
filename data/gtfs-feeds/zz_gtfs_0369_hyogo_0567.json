@@ -1,0 +1,25 @@
+{
+  "name": "南あわじ市コミュニティバス らん・らんバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamiawajicity/feeds/lanrunbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamiawajicity*lanrunbus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 967,
+  "company": {
+    "name": "南あわじ市",
+    "name_full": "南あわじ市",
+    "kana": "ミナミアワジシ",
+    "english": "Minamiawaji City",
+    "url": "https://www.city.minamiawaji.hyogo.jp/soshiki/kyoudou/ranranbus.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "203_01": 28,
+    "204_01": 28,
+    "206_01": 28,
+    "208_01": 28,
+    "210_01": 28,
+    "210_02": 28,
+    "219_01": 28,
+    "219_02": 28,
+    "661_01": 28
+  }
+}
