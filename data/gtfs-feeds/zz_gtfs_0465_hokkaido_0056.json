@@ -1,0 +1,14 @@
+{
+  "name": "白老町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/120a024f-c2b5-4183-aa90-802398e010fd/download/shiraoicho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/120a024f-c2b5-4183-aa90-802398e010fd",
+  "license": "CC BY 4.0",
+  "company_cd": 1083,
+  "company": {
+    "name": "白老町コミュニティ",
+    "name_full": "白老町コミュニティ",
+    "kana": "シラオイチョウコミュニティ",
+    "english": "Shiraoi Town Community Bus",
+    "url": "https://www.town.shiraoi.hokkaido.jp/docs/6494.html"
+  }
+}
