@@ -1,0 +1,14 @@
+{
+  "name": "鈴鹿市コミュニティバス「C-BUS」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/suzukacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=suzukacity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1244,
+  "company": {
+    "name": "鈴鹿市",
+    "name_full": "鈴鹿市",
+    "kana": "スズカシ",
+    "english": "Suzuka City",
+    "url": "https://www.city.suzuka.lg.jp/shisei/cityprofile/1004196/1009619.html"
+  }
+}
