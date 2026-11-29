@@ -1,0 +1,14 @@
+{
+  "name": "空知交通",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/9a28fbf9-69fe-4a5c-8d26-b12fc2440074/download/sorachi_kotsu.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/9a28fbf9-69fe-4a5c-8d26-b12fc2440074",
+  "license": "CC BY 4.0",
+  "company_cd": 1058,
+  "company": {
+    "name": "空知交通",
+    "name_full": "空知交通",
+    "kana": "ソラチコウツウ",
+    "english": "Sorachi Kotsu",
+    "url": "http://kirakirabus.sorachi-kotsu.com/"
+  }
+}
