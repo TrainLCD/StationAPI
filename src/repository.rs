@@ -1224,7 +1224,7 @@ impl TrainTypeRepository for MemTrainTypeRepository {
     async fn get_by_station_id(&self, station_id: u32) -> Result<Vec<TrainType>, DomainError> {
         let types_at = |id| {
             index::sst_by_station(id)
-                .filter(|sst| sst_is_stop(sst))
+                .filter(sst_is_stop)
                 .filter_map(|sst| {
                     index::type_by_cd(sst.type_cd).map(|ty| build_train_type(&sst, ty))
                 })
@@ -1268,7 +1268,7 @@ impl TrainTypeRepository for MemTrainTypeRepository {
         let mut out: Vec<TrainType> = targets
             .into_iter()
             .flat_map(|id| index::sst_by_group(id as i32))
-            .filter(|sst| sst_is_stop(sst))
+            .filter(sst_is_stop)
             .filter_map(|sst| index::type_by_cd(sst.type_cd).map(|ty| build_train_type(&sst, ty)))
             .collect();
         out.sort_by_key(|t| t.id.unwrap_or(0));

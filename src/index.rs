@@ -324,35 +324,34 @@ fn build_stations() -> Vec<StationRecord> {
     out
 }
 
-/// station_cd -> stations() の添字
-static STATION_BY_CD: OnceLock<HashMap<i32, usize>> = OnceLock::new();
-/// station_g_cd -> stations() の添字リスト
-static STATION_BY_GROUP: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
+/// Sorted row numbers avoid one allocation per station group. The secondary
+/// row number preserves source order for stations sharing a key.
+fn station_rows(
+    storage: &'static OnceLock<Vec<u32>>,
+    key: fn(&StationRecord) -> i32,
+    target: i32,
+) -> impl DoubleEndedIterator<Item = &'static StationRecord> {
+    let records = stations();
+    let rows = storage.get_or_init(|| {
+        let mut rows: Vec<_> = (0..u32::try_from(records.len()).unwrap()).collect();
+        rows.sort_unstable_by_key(|&i| (key(&records[i as usize]), i));
+        rows
+    });
+    let start = rows.partition_point(|&i| key(&records[i as usize]) < target);
+    let len = rows[start..].partition_point(|&i| key(&records[i as usize]) == target);
+    rows[start..start + len]
+        .iter()
+        .map(|&i| &records[i as usize])
+}
 
 pub fn station_by_cd(station_cd: i32) -> Option<&'static StationRecord> {
-    let idx = STATION_BY_CD.get_or_init(|| {
-        stations()
-            .iter()
-            .enumerate()
-            .map(|(i, s)| (s.station_cd, i))
-            .collect()
-    });
-    idx.get(&station_cd).map(|&i| &stations()[i])
+    static BY_CD: OnceLock<Vec<u32>> = OnceLock::new();
+    station_rows(&BY_CD, |s| s.station_cd, station_cd).next_back()
 }
 
 pub fn stations_by_group(station_g_cd: i32) -> impl Iterator<Item = &'static StationRecord> {
-    let idx = STATION_BY_GROUP.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(10_000);
-        for (i, s) in stations().iter().enumerate() {
-            map.entry(s.station_g_cd).or_default().push(i);
-        }
-        map
-    });
-    idx.get(&station_g_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &stations()[i])
+    static BY_GROUP: OnceLock<Vec<u32>> = OnceLock::new();
+    station_rows(&BY_GROUP, |s| s.station_g_cd, station_g_cd)
 }
 
 // ---------------------------------------------------------------- 路線
@@ -1127,22 +1126,9 @@ pub fn line_name_rn(line_cd: i32) -> Option<&'static str> {
         .map(String::as_str)
 }
 
-/// line_cd -> stations() の添字リスト
-static STATION_BY_LINE: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
-
 pub fn stations_by_line(line_cd: i32) -> impl Iterator<Item = &'static StationRecord> {
-    let idx = STATION_BY_LINE.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(1_024);
-        for (i, s) in stations().iter().enumerate() {
-            map.entry(s.line_cd).or_default().push(i);
-        }
-        map
-    });
-    idx.get(&line_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &stations()[i])
+    static BY_LINE: OnceLock<Vec<u32>> = OnceLock::new();
+    station_rows(&BY_LINE, |s| s.line_cd, line_cd)
 }
 
 // ---------------------------------------------------------------- 路線名の別名

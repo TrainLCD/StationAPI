@@ -250,7 +250,8 @@ fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let mut strings = String::new();
     let mut ends = vec![0u32];
     let mut count = 0usize;
-    for record in input.records().flatten() {
+    for record in input.records() {
+        let record = record?;
         for (header, value) in headers.iter().zip(record.iter()) {
             let value: Cow<'_, str> = match header.trim() {
                 "station_name" | "station_name_k" | "post" | "address" | "open_ymd"
