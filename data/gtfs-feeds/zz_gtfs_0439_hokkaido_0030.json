@@ -1,0 +1,14 @@
+{
+  "name": "当別ふれあいバス(当別町)",
+  "url": "https://www.town.tobetsu.hokkaido.jp/img/bus_gtfs.zip",
+  "source": "https://www.town.tobetsu.hokkaido.jp/site/fureai-bus/33942.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1055,
+  "company": {
+    "name": "当別町地域公共交通活性化協議会",
+    "name_full": "当別町地域公共交通活性化協議会",
+    "kana": "トウベツチョウチイキコウキョウコウツウカッセイカキョウギカイ",
+    "english": "Tobetsu Town Regional Public Transportation Council",
+    "url": "https://www.town.tobetsu.hokkaido.jp/site/fureai-bus/"
+  }
+}
