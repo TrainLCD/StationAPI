@@ -1,0 +1,20 @@
+{
+  "name": "石巻市住民バス・市民バス",
+  "url": "https://miyagi.dataeye.jp/resource_download/32660",
+  "source": "https://miyagi.dataeye.jp/datasets/231",
+  "license": "CC BY 2.1",
+  "company_cd": 1137,
+  "company": {
+    "name": "石巻市",
+    "name_full": "石巻市",
+    "kana": "イシノマキシ",
+    "english": "Ishinomaki City",
+    "url": "https://www.city.ishinomaki.lg.jp/cont/10053500/bus/20130322165030.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "258_01": 4,
+    "266_01": 4,
+    "268_01": 4,
+    "8_01": 4
+  }
+}
