@@ -1,0 +1,14 @@
+{
+  "name": "占冠村コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/03149b61-87e4-4b7c-b324-8421889a691f/download/shimukappumura_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/03149b61-87e4-4b7c-b324-8421889a691f",
+  "license": "CC BY 4.0",
+  "company_cd": 1068,
+  "company": {
+    "name": "占冠村",
+    "name_full": "占冠村",
+    "kana": "シムカップムラ",
+    "english": "Shimukappu Village",
+    "url": "https://www.vill.shimukappu.lg.jp/shimukappu/section/kensetsu/nmudtq0000002zab.html?cp=nmudtq0000001o9t&cs=c2"
+  }
+}
