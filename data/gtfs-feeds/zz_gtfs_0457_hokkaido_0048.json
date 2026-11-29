@@ -1,0 +1,14 @@
+{
+  "name": "岩内町コミュニティ",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a3be17ab-40ab-4b7d-9051-03562baf2ed4/download/iwanaicho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/a3be17ab-40ab-4b7d-9051-03562baf2ed4",
+  "license": "CC BY 4.0",
+  "company_cd": 1075,
+  "company": {
+    "name": "岩内町コミュニティ",
+    "name_full": "岩内町コミュニティ",
+    "kana": "イワナイチョウコミュニティ",
+    "english": "Iwanai Town Community Bus",
+    "url": "https://www.town.iwanai.hokkaido.jp/?page_id=32643"
+  }
+}
