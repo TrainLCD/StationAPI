@@ -1,0 +1,19 @@
+{
+  "name": "洲本市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sumotocity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sumotocity*communitybus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 966,
+  "company": {
+    "name": "洲本市",
+    "name_full": "洲本市コミュニティバス",
+    "kana": "スモトシ",
+    "english": "Sumoto City",
+    "url": "https://www.city.sumoto.lg.jp/soshiki/7/1505.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "44_1": 28,
+    "46_1": 28,
+    "50_1": 28
+  }
+}
