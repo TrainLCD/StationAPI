@@ -1,0 +1,14 @@
+{
+  "name": "富谷市民バス",
+  "url": "https://miyagi.dataeye.jp/resource_download/32585",
+  "source": "https://miyagi.dataeye.jp/datasets/1099",
+  "license": "CC BY 4.0",
+  "company_cd": 1136,
+  "company": {
+    "name": "富谷市民バス",
+    "name_full": "富谷市民バス",
+    "kana": "トミヤシミンバス",
+    "english": "Tomiya City Bus",
+    "url": "https://www.tomiya-city.miyagi.jp/kurashi/douro-koutsu/bus/bus13.html"
+  }
+}
