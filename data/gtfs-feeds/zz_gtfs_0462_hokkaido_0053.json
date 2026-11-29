@@ -1,0 +1,14 @@
+{
+  "name": "遠軽町公営バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/cc6d76a4-3576-480e-a073-ef1bfa62eafa/download/engarucho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/cc6d76a4-3576-480e-a073-ef1bfa62eafa",
+  "license": "CC BY 4.0",
+  "company_cd": 1080,
+  "company": {
+    "name": "遠軽町コミュニティ",
+    "name_full": "遠軽町コミュニティ",
+    "kana": "エンガルチョウコミュニティ",
+    "english": "Engaru Town Community Bus",
+    "url": "https://engaru.jp/life/page.php?id=105"
+  }
+}
