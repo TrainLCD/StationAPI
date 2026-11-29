@@ -29,7 +29,7 @@ fn load_gtfs_feed(data: &mut GtfsData, feed: &GtfsFeed) {
 
 /// フィードを一時データに読み込み、全路線に停車順がある場合にだけ返す。
 fn read_complete_feed(feed: &GtfsFeed, prepare: impl FnOnce(&mut GtfsData)) -> Option<GtfsData> {
-    read_complete_feed_prepared(feed, || Ok(()), prepare)
+    read_complete_feed_prepared(feed, || feed::download(feed), prepare)
 }
 
 fn read_complete_feed_prepared(
@@ -38,8 +38,7 @@ fn read_complete_feed_prepared(
     prepare: impl FnOnce(&mut GtfsData),
 ) -> Option<GtfsData> {
     let mut data = GtfsData::default();
-    if let Err(error) = feed::download(feed)
-        .and_then(|()| prepare_files())
+    if let Err(error) = prepare_files()
         .and_then(|()| parse::load_feed(&mut data, feed, true))
         .and_then(|()| {
             prepare(&mut data);

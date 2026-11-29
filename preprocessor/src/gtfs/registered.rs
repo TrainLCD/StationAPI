@@ -23,6 +23,8 @@ struct Registration {
     source: String,
     license: String,
     #[serde(default)]
+    bundled_archive: bool,
+    #[serde(default)]
     excluded_route_ids: Vec<String>,
     #[serde(default)]
     stop_prefecture_fallbacks: BTreeMap<String, i32>,
@@ -101,18 +103,29 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
         "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
     );
     let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
+    let valid_url = |url: &str| {
+        url.starts_with("https://") || (registration.bundled_archive && url.starts_with("http://"))
+    };
     ensure!(
-        registration.url.starts_with("https://")
-            && registration.source.starts_with("https://")
+        valid_url(&registration.url)
+            && valid_url(&registration.source)
             && !registration.license.trim().is_empty(),
-        "HTTPS の配布先・出典とライセンスが必要"
+        "配布先・出典・ライセンスが必要（ネットワーク取得はHTTPSのみ）"
     );
     validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
-    let cache = format!("data/gtfs-cache/{id}");
+    // 同梱原本はビルドごとに展開し、版の異なる取得キャッシュと混在させない。
+    let temporary = registration
+        .bundled_archive
+        .then(tempfile::tempdir)
+        .transpose()?;
+    let cache = temporary.as_ref().map_or_else(
+        || std::path::PathBuf::from("data/gtfs-cache").join(id),
+        |directory| directory.path().to_owned(),
+    );
     let feed = feed::GtfsFeed {
         id,
         name: &registration.name,
-        path: &cache,
+        path: cache.to_str().context("GTFS 展開先が UTF-8 ではない")?,
         url: &registration.url,
         requires_consumer_key: registration.url.starts_with(ODPT_AUTH_PREFIX),
     };
@@ -120,9 +133,17 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
     let Some(mut feed_data) = read_complete_feed_prepared(
         &feed,
         || {
+            if registration.bundled_archive {
+                let path = Path::new("data/gtfs-archives").join(format!("{id}.zip"));
+                let file = fs::File::open(&path)
+                    .with_context(|| format!("同梱原本 {}", path.display()))?;
+                feed::extract_archive(file, &cache)?;
+            } else {
+                feed::download(&feed)?;
+            }
             registration
                 .normalization
-                .map_or(Ok(()), |profile| profile.prepare(Path::new(&cache)))
+                .map_or(Ok(()), |profile| profile.prepare(&cache))
         },
         |data| {
             if !registration.excluded_route_ids.is_empty() {
