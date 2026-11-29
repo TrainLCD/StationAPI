@@ -88,9 +88,18 @@ pub struct BusCodes {
 
 impl Default for BusCodes {
     fn default() -> Self {
+        let mut line = Allocator::new("line_cd", 100_000_000, 10_000_000);
+        // staging で公開済みの衝突ペア。片方だけ取り込むビルドでも同じ ID を保つ。
+        for (route, code) in [
+            ("jotetsu:R010800837", 106_094_082),
+            ("zz_gtfs_0404_fukuoka_0757:60", 106_094_083),
+        ] {
+            line.by_input.insert(route.to_owned(), code);
+            line.used.insert(code);
+        }
         BusCodes {
             // 既存の鉄道データと重ならない値域
-            line: Allocator::new("line_cd", 100_000_000, 10_000_000),
+            line,
             station: Allocator::new("station_cd", 200_000_000, 100_000_000),
             train_type: Allocator::new("type_cd", 100_000_000, 100_000_000),
             line_group: Allocator::new("line_group_cd", 100_000_000, 100_000_000),
@@ -188,6 +197,18 @@ pub fn hiragana_to_katakana(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn published_line_codes_survive_feed_selection_and_order() {
+        let jotetsu = ("jotetsu:R010800837", 106_094_082);
+        let tagawa = ("zz_gtfs_0404_fukuoka_0757:60", 106_094_083);
+        for pair in [[jotetsu, tagawa], [tagawa, jotetsu]] {
+            let mut codes = BusCodes::default();
+            for (route, expected) in pair {
+                assert_eq!(codes.line_cd(route).unwrap(), expected);
+            }
+        }
+    }
 
     #[test]
     fn hash_is_stable() {
