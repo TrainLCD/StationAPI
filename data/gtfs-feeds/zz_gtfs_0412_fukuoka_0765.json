@@ -1,0 +1,14 @@
+{
+  "name": "筑後市「羽犬塚駅周辺循環バス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/chikugocity/feeds/HainuzukaStationAreaLoopBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=chikugocity*HainuzukaStationAreaLoopBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1041,
+  "company": {
+    "name": "筑後市",
+    "name_full": "筑後市",
+    "kana": "チクゴシ",
+    "english": "Chikugo shi",
+    "url": "https://www.city.chikugo.lg.jp/shimin/_2299/_24191/_30518.html"
+  }
+}
