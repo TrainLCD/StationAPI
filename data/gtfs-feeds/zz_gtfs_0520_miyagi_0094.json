@@ -1,0 +1,7 @@
+{
+  "name": "仙台市営バス",
+  "url": "https://api-public.odpt.org/api/v4/files/odpt/SendaiMunicipal/bus_realtime_information.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/sendai_municipal_bus_realtime_information",
+  "license": "CC BY 4.0",
+  "company_cd": 115
+}
