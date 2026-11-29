@@ -1,7 +1,7 @@
 {
   "name": "恵那市自主運行バス",
   "url": "https://api.gtfs-data.jp/v2/organizations/enacity/feeds/communitybus/files/feed.zip",
-  "source": "https://www.rosenzu.com/~gtfs/ena/",
+  "source": "https://www.city.ena.lg.jp/kurashi_tetsuzuki/kotsu_chushajo/kokyokotsukikan/4549.html",
   "license": "CC BY 4.0",
   "company_cd": 1204,
   "company": {
