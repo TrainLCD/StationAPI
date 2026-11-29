@@ -1,0 +1,14 @@
+{
+  "name": "北海道拓殖バス(一般路線バス・コミュニティバス)",
+  "url": "https://api.odpt.org/api/v4/files/odpt/HokkaidoTakushokuBus/Takusyoku_regular_line.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/hokkaido_takushoku_bus_takusyoku_regular_line",
+  "license": "公共交通オープンデータ基本ライセンス",
+  "company_cd": 1109,
+  "company": {
+    "name": "北海道拓殖バス",
+    "name_full": "北海道拓殖バス株式会社",
+    "kana": "ホッカイドウタクショクバス",
+    "english": "Hokkaido Takushoku Bus",
+    "url": "https://ckan.odpt.org/organization/hokkaido_takushoku_bus"
+  }
+}
