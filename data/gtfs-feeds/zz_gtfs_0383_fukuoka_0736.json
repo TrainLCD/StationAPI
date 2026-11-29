@@ -1,0 +1,14 @@
+{
+  "name": "須恵町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/suetown/feeds/SueTownCommunityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=suetown*SueTownCommunityBus",
+  "license": "CC BY 4.0",
+  "company_cd": 1012,
+  "company": {
+    "name": "須恵町",
+    "name_full": "須恵町",
+    "kana": "スエマチ",
+    "english": "Sue Town",
+    "url": "https://www.town.sue.fukuoka.jp/kurashi_tetsuzuki/kokyokotu/"
+  }
+}
