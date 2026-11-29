@@ -1,0 +1,14 @@
+{
+  "name": "下川町コミュニティバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/fc98f52c-5dd9-4c55-b089-288eeba92044/download/shimokawacho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/fc98f52c-5dd9-4c55-b089-288eeba92044",
+  "license": "CC BY 4.0",
+  "company_cd": 1061,
+  "company": {
+    "name": "下川町コミュニティ",
+    "name_full": "下川町コミュニティ",
+    "kana": "シモカワチョウコミュニティ",
+    "english": "Shimokawa Town Community Bus",
+    "url": "https://www.town.shimokawa.hokkaido.jp/shoukai/2020/01/post-12.html"
+  }
+}
