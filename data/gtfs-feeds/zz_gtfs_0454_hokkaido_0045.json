@@ -1,0 +1,21 @@
+{
+  "name": "しおかぜライン(岩宇地域)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/gan-wu/feeds/shiokazeline/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=gan-wu*shiokazeline",
+  "license": "CC BY 4.0",
+  "company_cd": 1070,
+  "company": {
+    "name": "岩宇地域公共交通活性化協議会",
+    "name_full": "岩宇地域公共交通活性化協議会",
+    "kana": "ガンウチイキコウキョウコウツウカッセイカキョウギカイ",
+    "english": "Ganu Regional Public Transportation Council",
+    "url": "https://www.town.kyowa.hokkaido.jp/life/?category=18"
+  },
+  "stop_prefecture_fallbacks": {
+    "52_02": 1,
+    "48_01": 1,
+    "52_01": 1,
+    "51_01": 1,
+    "38_01": 1
+  }
+}
