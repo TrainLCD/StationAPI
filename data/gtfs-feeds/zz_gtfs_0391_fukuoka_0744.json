@@ -1,0 +1,14 @@
+{
+  "name": "北九州市 おでかけ交通・門司区恒見・喜多久地区",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitakyushucity/feeds/tsunemi-kitaku/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitakyushucity*tsunemi-kitaku",
+  "license": "CC BY 4.0",
+  "company_cd": 1020,
+  "company": {
+    "name": "北九州第一交通",
+    "name_full": "北九州第一交通株式会社",
+    "kana": "キタキュウシュウダイイチコウツウ",
+    "english": "Kitakyushu Daiichi Kotsu",
+    "url": "https://www.city.kitakyushu.lg.jp/contents/08000010.html"
+  }
+}
