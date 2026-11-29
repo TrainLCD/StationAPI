@@ -1,0 +1,14 @@
+{
+  "name": "八重瀬町バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yaesetown/feeds/yaese-town-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yaesetown*yaese-town-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1270,
+  "company": {
+    "name": "八重瀬町",
+    "name_full": "八重瀬町役場",
+    "kana": "ヤエセチョウ",
+    "english": "Yaese Town",
+    "url": "https://www.nantoku.org/access/bus/"
+  }
+}
