@@ -1,0 +1,14 @@
+{
+  "name": "高岡市公営バス(福岡地域)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/takaokacity/feeds/koueibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=takaokacity*koueibus",
+  "license": "CC0 1.0",
+  "company_cd": 1422,
+  "company": {
+    "name": "高岡市",
+    "name_full": "高岡市",
+    "kana": "タカオカシ",
+    "english": "Takaoka City",
+    "url": "https://www.city.takaoka.toyama.jp/gyosei/kurashi_tetsuzuki/doro_kotsuu/1/5581.html"
+  }
+}
