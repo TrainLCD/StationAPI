@@ -658,11 +658,8 @@ fn stops_to_stations(
             prefectures
                 .as_ref()
                 .and_then(|index| index.code_at(stop.stop_lon, stop.stop_lat))
-                // 海洋文化センター前は県境ポリゴンの海岸線外。国土地理院の住所は加古川市別府町港町。
-                .unwrap_or(match stop.stop_id.as_str() {
-                    "zz_gtfs_0351_hyogo_0549:201_0" => 28,
-                    _ => 0,
-                })
+                .or(stop.prefecture_fallback)
+                .unwrap_or(0)
         } else if stop.stop_id.starts_with("hokkaido_chuo:")
             || stop.stop_id.starts_with("hokkaido_express:")
             || stop.stop_id.starts_with("jotetsu:")
@@ -1326,6 +1323,7 @@ mod tests {
         gtfs.stops = [("a", Some("1")), ("b", Some("2")), ("c", None)]
             .into_iter()
             .map(|(id, code)| Stop {
+                prefecture_fallback: None,
                 stop_id: id.into(),
                 stop_name: "新橋駅前".into(),
                 stop_name_k: None,
