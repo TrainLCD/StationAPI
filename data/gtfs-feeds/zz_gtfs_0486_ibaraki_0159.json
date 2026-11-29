@@ -1,0 +1,14 @@
+{
+  "name": "行方市営路線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/namegatacity/feeds/bus-namegata-ibaraki-jp/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=namegatacity*bus-namegata-ibaraki-jp",
+  "license": "CC BY 4.0",
+  "company_cd": 1099,
+  "company": {
+    "name": "行方市",
+    "name_full": "行方市",
+    "kana": "ナメガタシ",
+    "english": "Namegata City",
+    "url": "https://www.city.namegata.ibaraki.jp/page/page013982.html"
+  }
+}
