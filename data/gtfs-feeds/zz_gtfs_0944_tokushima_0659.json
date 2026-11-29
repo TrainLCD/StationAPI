@@ -1,0 +1,14 @@
+{
+  "name": "三好市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tokushima-miyoshicity/feeds/miyoshicitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tokushima-miyoshicity*miyoshicitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1484,
+  "company": {
+    "name": "三好市",
+    "name_full": "三好市",
+    "kana": "ミヨシシ",
+    "english": "Miyoshi City",
+    "url": "https://www.miyoshi.i-tokushima.jp/kurashi/kotsu/shiei-bus/"
+  }
+}
