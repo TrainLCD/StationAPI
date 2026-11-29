@@ -1,0 +1,14 @@
+{
+  "name": "敦賀市コミュニティバス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/tsuruga_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1477,
+  "company": {
+    "name": "敦賀市",
+    "name_full": "敦賀市",
+    "kana": "ツルガシ",
+    "english": "Tsuruga City",
+    "url": "http://www.city.tsuruga.lg.jp/communitybus/"
+  }
+}

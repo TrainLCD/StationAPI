@@ -1,0 +1,17 @@
+{
+  "name": "八千代バス・タクシー",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/5360001014132",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1277,
+  "company": {
+    "name": "八千代バス・タクシー",
+    "name_full": "株式会社八千代バス・タクシー",
+    "kana": "ヤチヨバスタクシー",
+    "english": "Yachiyo Bus Taxi",
+    "url": "http://yachiyo-bus-taxi.jp/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "S1820": 47
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "御嵩町 ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/mitaketown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=mitaketown",
+  "license": "CC BY 4.0",
+  "company_cd": 1198,
+  "company": {
+    "name": "御嵩町",
+    "name_full": "御嵩町",
+    "kana": "ミタケチョウ",
+    "english": "Mitake Town",
+    "url": "https://www.town.mitake.lg.jp/portal/life-process/land-park-road-traffic/traffic/post0009749/"
+  }
+}
