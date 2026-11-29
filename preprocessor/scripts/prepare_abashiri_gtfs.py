@@ -12,7 +12,11 @@ from zoneinfo import ZoneInfo
 def prepare(data, service_date):
     cache = data / "gtfs-cache" / "zz_gtfs_0437_hokkaido_0028"
     if cache.exists():
-        return
+        with (cache / "feed_info.txt").open(encoding="utf-8-sig", newline="") as raw:
+            cached, = csv.DictReader(raw)
+        if cached["feed_start_date"] <= service_date <= cached["feed_end_date"]:
+            return
+        shutil.rmtree(cache)
     for path in sorted((data / "gtfs-archives" / "abashiri").glob("*.zip"), reverse=True):
         with ZipFile(path) as archive:
             with archive.open("feed_info.txt") as raw:
