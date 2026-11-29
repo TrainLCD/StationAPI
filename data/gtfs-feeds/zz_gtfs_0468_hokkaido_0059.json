@@ -1,0 +1,14 @@
+{
+  "name": "別海町地域生活バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/469a1a00-020d-49f7-b5c1-e52dc9a6961e/download/betsukaicho_com.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/469a1a00-020d-49f7-b5c1-e52dc9a6961e",
+  "license": "CC BY 4.0",
+  "company_cd": 1086,
+  "company": {
+    "name": "別海町コミュニティ",
+    "name_full": "別海町コミュニティ",
+    "kana": "ベツカイチョウコミュニティ",
+    "english": "Betsukai Town Community Bus",
+    "url": "https://betsukai.jp/kurashi/traffic/bus/"
+  }
+}
