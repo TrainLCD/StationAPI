@@ -127,15 +127,9 @@ runs:
         kill %1 || true
         python3 scripts/compare_schema.py schema/public.graphql /tmp/generated.graphql
 
-    - name: Report bundle size
+    - name: Check uncompressed Worker upload size
       shell: bash
       run: |
-        raw=$(stat -c%s build/index_bg.wasm)
-        gz=$(gzip -9 -c build/index_bg.wasm | wc -c)
-        echo "wasm raw: $((raw / 1024)) KiB"
-        echo "wasm gzip: $((gz / 1024)) KiB (Workers upper limit is 10 MiB)"
-        # 上限を超える前に気付けるよう、8 MiB を閾値にする
-        if [ "$gz" -gt $((8 * 1024 * 1024)) ]; then
-          echo "::error::gzip size exceeds 8 MiB"
-          exit 1
-        fi
+        bundle="$RUNNER_TEMP/stationapi-worker.bundle"
+        npx --yes "wrangler@${{ inputs.wrangler-version }}" deploy --env="" --dry-run --outfile "$bundle"
+        node scripts/check_worker_size.mjs "$bundle"
