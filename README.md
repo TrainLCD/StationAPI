@@ -27,6 +27,7 @@ This project includes a comprehensive dataset of Japanese railway information in
 
 ## Data Sources
 
+- とかしき観光バスのGTFSは、とかしき観光バス合同会社が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布しています。StationAPI は停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
 - Track lengths between adjacent stations (`Station.trackDistanceFromPrevious`) are
   derived from the MLIT National Land Numerical Information railway data (N02),
   licensed under CC BY 4.0:
