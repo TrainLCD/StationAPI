@@ -1,0 +1,17 @@
+{
+  "name": "徳島バス南部",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tokubus-nanbu/feeds/tokushimabusnanbu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tokubus-nanbu*tokushimabusnanbu",
+  "license": "CC BY 4.0",
+  "company_cd": 1481,
+  "company": {
+    "name": "徳島バス南部",
+    "name_full": "徳島バス南部",
+    "kana": "トクシマバスナンブ",
+    "english": "Tokushima Bus Nanbu",
+    "url": "https://nanbu.tokubus.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "157_01": 36
+  }
+}
