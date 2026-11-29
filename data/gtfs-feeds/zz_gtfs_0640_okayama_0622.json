@@ -1,0 +1,14 @@
+{
+  "name": "勝央町ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shootown/feeds/shoochofureaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shootown*shoochofureaibus",
+  "license": "CC0 1.0",
+  "company_cd": 1224,
+  "company": {
+    "name": "勝央町",
+    "name_full": "勝央町",
+    "kana": "ショウオウチョウ",
+    "english": "Shoo Town",
+    "url": "https://www.town.shoo.lg.jp/soshiki/16/1266.html"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "国東観光バス",
+  "url": "https://data.bodik.jp/dataset/53ed44a0-0507-4002-aa9e-c4421d290dd4/resource/5469eca7-e04b-4fba-8cdd-208a4538a7e9/download/gtfs05_kunisakikanko.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs05_kunisakikanko",
+  "license": "CC BY 4.0",
+  "company_cd": 1364,
+  "company": {
+    "name": "国東観光バス",
+    "name_full": "国東観光バス",
+    "kana": "クニサキカンコウバス",
+    "english": "Kunisaki Kanko Bus",
+    "url": "https://www.oitakotsu.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "651 1": 44,
+    "650 0": 44,
+    "650 1": 44
+  }
+}
