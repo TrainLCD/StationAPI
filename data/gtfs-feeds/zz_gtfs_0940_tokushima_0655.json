@@ -1,0 +1,23 @@
+{
+  "name": "徳島バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tokubus/feeds/tokushimabus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tokubus*tokushimabus",
+  "license": "CC BY 4.0",
+  "company_cd": 1480,
+  "company": {
+    "name": "徳島バス",
+    "name_full": "徳島バス",
+    "kana": "トクシマバス",
+    "english": "Tokushima Bus",
+    "url": "https://www.tokubus.co.jp/routebus/"
+  },
+  "stop_prefecture_fallbacks": {
+    "1146_1": 36,
+    "901_1": 36,
+    "142_2": 36,
+    "1180_1": 39,
+    "117_1": 36,
+    "1245_1": 36,
+    "871_1": 36
+  }
+}

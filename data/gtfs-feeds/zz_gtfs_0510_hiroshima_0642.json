@@ -1,0 +1,14 @@
+{
+  "name": "備北交通",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/12/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "company_cd": 1122,
+  "company": {
+    "name": "備北交通",
+    "name_full": "備北交通",
+    "kana": "ビホクコウツウ",
+    "english": "Bihoku Kotsu",
+    "url": "http://bihoku.co.jp/about/local-bus/"
+  }
+}

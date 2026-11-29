@@ -1,0 +1,14 @@
+{
+  "name": "立山町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tateyamatown/feeds/tateyama/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tateyamatown*tateyama",
+  "license": "CC0 1.0",
+  "company_cd": 1418,
+  "company": {
+    "name": "立山町",
+    "name_full": "富山県立山町",
+    "kana": "タテヤママチ",
+    "english": "Tateyama Town",
+    "url": "https://www.town.tateyama.toyama.jp/soshikikarasagasu/juminka/kankyo_anzenkakari/7/1/756.html"
+  }
+}
