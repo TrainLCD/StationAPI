@@ -1,0 +1,14 @@
+{
+  "name": "なんバス(南砺市営バス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nantocity/feeds/nanbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nantocity*nanbus",
+  "license": "CC0 1.0",
+  "company_cd": 1419,
+  "company": {
+    "name": "南砺市",
+    "name_full": "富山県南砺市",
+    "kana": "ナントシ",
+    "english": "Nanto City",
+    "url": "https://www.city.nanto.toyama.jp/cms-sypher/www/info/detail.jsp?id=736"
+  }
+}
