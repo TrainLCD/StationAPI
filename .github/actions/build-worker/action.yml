@@ -117,7 +117,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: ~/.cargo/bin/worker-build
-        key: worker-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-${{ inputs.worker-build-version }}
+        key: worker-build-${{ github.ref }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-${{ inputs.worker-build-version }}
 
     - name: Install worker-build
       if: steps.worker-build-cache.outputs.cache-hit != 'true'
