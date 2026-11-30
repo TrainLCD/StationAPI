@@ -1375,6 +1375,42 @@ mod tests {
         assert_eq!(on_tokyo_line, vec![TOKYO as i32]);
     }
 
+    #[test]
+    fn line_list_station_summaries_match_enriched_stations() {
+        let schema = crate::graphql::build_schema(crate::interactor());
+        // 実データにバスがある場合は鉄道と同じ問い合わせに含める。
+        let bus = index::lines()
+            .iter()
+            .find(|line| line.transport_type == TransportType::Bus && line.e_status == 0);
+        let bus_id = bus.map_or(0, |line| line.line_cd);
+        for filter in ["RailAndBus", "Rail", "Bus"] {
+            let query = format!(
+                r#"
+                fragment Summary on Station {{
+                    id groupId name nameRoman nameRomanIpa nameChinese nameKorean route: line {{ id }}
+                }}
+                {{
+                    light: lineListStations(lineIds: [1002, {bus_id}, 0, 1004, 1002], transportType: {filter}) {{ ...Summary }}
+                    full: lineListStations(lineIds: [1002, {bus_id}, 0, 1004, 1002], transportType: {filter}) {{
+                        ...Summary route: line {{ company {{ id }} }}
+                    }}
+                }}"#
+            );
+            let response = block_on(schema.execute(query));
+            assert!(response.errors.is_empty(), "{:?}", response.errors);
+            let mut data = response.data.into_json().unwrap();
+            let full = data["full"].as_array_mut().unwrap();
+            if filter != "Bus" || bus.is_some() {
+                assert!(!full.is_empty());
+            }
+            for station in full {
+                let route = station["route"].as_object_mut().unwrap();
+                assert!(route.remove("company").is_some());
+            }
+            assert_eq!(data["light"], data["full"]);
+        }
+    }
+
     /// C−758の名古屋駅を、出発時ののりばの順に返す。
     #[test]
     #[ignore = "requires generated bus data; run by build_worker.yml"]
