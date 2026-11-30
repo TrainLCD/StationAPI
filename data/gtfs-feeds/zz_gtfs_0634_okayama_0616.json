@@ -1,0 +1,14 @@
+{
+  "name": "中鉄バス",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/chutetsu/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/ryobi/view/opendata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1219,
+  "company": {
+    "name": "中鉄バス",
+    "name_full": "中鉄バス株式会社",
+    "kana": "チュウテツバス",
+    "english": "Chutetsu Bus",
+    "url": "http://www.chutetsu-bus.co.jp"
+  }
+}
