@@ -37,6 +37,7 @@ struct Allocator {
     span: i32,
     by_input: HashMap<String, i32>,
     used: HashSet<i32>,
+    reservations: HashMap<String, i32>,
     collisions: usize,
 }
 
@@ -48,6 +49,7 @@ impl Allocator {
             span,
             by_input: HashMap::new(),
             used: HashSet::new(),
+            reservations: HashMap::new(),
             collisions: 0,
         }
     }
@@ -55,6 +57,10 @@ impl Allocator {
     fn allocate(&mut self, input: &str) -> Result<i32> {
         if let Some(code) = self.by_input.get(input) {
             return Ok(*code);
+        }
+        if let Some(code) = self.reservations.remove(input) {
+            self.by_input.insert(input.to_owned(), code);
+            return Ok(code);
         }
         let start = (fnv1a_hash(input.as_bytes()) % self.span as u64) as i32;
         for offset in 0..self.span {
@@ -86,12 +92,19 @@ pub struct BusCodes {
     line_group: Allocator,
 }
 
+const PUBLISHED_BUS_STOPS: &[(&str, &str, i32)] = include!("published_bus_stops.rs");
+
 impl Default for BusCodes {
     fn default() -> Self {
+        let mut station = Allocator::new("station_cd", 200_000_000, 100_000_000);
+        for &(stop, route, code) in PUBLISHED_BUS_STOPS {
+            station.used.insert(code);
+            station.reservations.insert(format!("{stop}-{route}"), code);
+        }
         BusCodes {
             // 既存の鉄道データと重ならない値域
             line: Allocator::new("line_cd", 100_000_000, 10_000_000),
-            station: Allocator::new("station_cd", 200_000_000, 100_000_000),
+            station,
             train_type: Allocator::new("type_cd", 100_000_000, 100_000_000),
             line_group: Allocator::new("line_group_cd", 100_000_000, 100_000_000),
         }
@@ -188,6 +201,35 @@ pub fn hiragana_to_katakana(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reserved_stations_are_visible_only_after_import() {
+        let mut codes = BusCodes::default();
+        let mut ids = HashSet::new();
+        for &(stop, route, expected) in PUBLISHED_BUS_STOPS.iter().rev() {
+            assert!(ids.insert(expected));
+            assert_eq!(codes.existing_station_cd(stop, route), None);
+            assert_eq!(codes.station_cd(stop, route).unwrap(), expected);
+            assert_eq!(codes.existing_station_cd(stop, route), Some(expected));
+        }
+    }
+
+    #[test]
+    fn colliding_station_skips_reserved_code_before_owner_is_imported() {
+        let mut codes = BusCodes::default();
+        let published = 257_885_980;
+        // このテスト用停留所のハッシュは北海道中央バスの公開済み ID と衝突する。
+        assert_eq!(
+            codes.station_cd("test:116689", "test:route").unwrap(),
+            published + 1
+        );
+        assert_eq!(
+            codes
+                .station_cd("hokkaido_chuo:S010200164600200", "hokkaido_chuo:R010200194")
+                .unwrap(),
+            published
+        );
+    }
 
     #[test]
     fn hash_is_stable() {
