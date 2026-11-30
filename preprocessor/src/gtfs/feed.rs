@@ -271,11 +271,13 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
                             || error.is_decode()
                     }
                 };
+                // 呼び出し元は通常の Display で記録するため、ここで下位原因まで含める。
+                let error = anyhow::Error::new(error);
                 if !retryable || retries == 2 {
-                    return Err(error.into());
+                    bail!("{error:#}");
                 }
                 retries += 1;
-                warn!("{} の取得を再試行する ({retries}/2): {error}", feed.name);
+                warn!("{} の取得を再試行する ({retries}/2): {error:#}", feed.name);
                 std::thread::sleep(std::time::Duration::from_secs(retries));
             }
         }
