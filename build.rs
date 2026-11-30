@@ -245,14 +245,38 @@ fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
         flate2::Compression::default(),
     );
     let mut records = csv::Writer::from_writer(encoder);
-    records.write_record(&headers)?;
+    let name_columns = [
+        "station_name_k",
+        "station_name_r",
+        "station_name_rn",
+        "station_name_zh",
+        "station_name_ko",
+    ];
+    let name_slots: Vec<_> = headers
+        .iter()
+        .map(|header| name_columns.iter().position(|name| *name == header.trim()))
+        .collect();
+    assert!(
+        name_slots.contains(&Some(0)),
+        "stations CSV requires station_name_k"
+    );
+    records.write_record(
+        headers
+            .iter()
+            .zip(&name_slots)
+            .filter_map(|(header, slot)| slot.is_none().then_some(header))
+            .chain(["name_set"]),
+    )?;
+    let mut name_ids = HashMap::<[u32; 5], u32>::new();
+    let mut names = Vec::new();
     let mut ids = HashMap::from([(String::new(), 0u32)]);
     let mut strings = String::new();
     let mut ends = vec![0u32];
     let mut count = 0usize;
     for record in input.records() {
         let record = record?;
-        for (header, value) in headers.iter().zip(record.iter()) {
+        let mut name_set = [0u32; 5];
+        for ((header, value), slot) in headers.iter().zip(record.iter()).zip(&name_slots) {
             let value: Cow<'_, str> = match header.trim() {
                 "station_name" | "station_name_k" | "post" | "address" | "open_ymd"
                 | "close_ymd" => value.into(),
@@ -275,12 +299,23 @@ fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
                     id
                 }
             };
-            records.write_field(id.to_string())?;
+            if let Some(slot) = slot {
+                name_set[*slot] = id;
+            } else {
+                records.write_field(id.to_string())?;
+            }
         }
+        let next = u32::try_from(name_ids.len())?;
+        let id = name_ids.entry(name_set).or_insert_with(|| {
+            names.extend(name_set.into_iter().flat_map(u32::to_le_bytes));
+            next
+        });
+        records.write_field(id.to_string())?;
         records.write_record(None::<&[u8]>)?;
         count += 1;
     }
     records.into_inner()?.finish()?;
+    fs::write(out.join("stations.names"), names)?;
     fs::write(out.join("stations.strings"), strings)?;
     fs::write(
         out.join("stations.ends"),

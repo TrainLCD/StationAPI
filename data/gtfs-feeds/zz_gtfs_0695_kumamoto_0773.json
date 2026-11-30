@@ -1,0 +1,8 @@
+{
+  "name": "熊本電鉄バス",
+  "url": "https://km.bus-vision.jp/gtfs/dentetsu/gtfsFeed",
+  "source": "https://km.bus-vision.jp/kumamoto/view/opendataKuma.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 237
+}

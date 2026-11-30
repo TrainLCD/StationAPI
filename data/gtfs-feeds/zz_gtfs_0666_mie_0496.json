@@ -1,0 +1,14 @@
+{
+  "name": "津市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsucity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsucity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1241,
+  "company": {
+    "name": "津市",
+    "name_full": "津市",
+    "kana": "ツシ",
+    "english": "Tsu City",
+    "url": "https://www.info.city.tsu.mie.jp/kurashi/douro_koutsuu/1002291/1011566.html"
+  }
+}

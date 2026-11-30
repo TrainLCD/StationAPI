@@ -67,9 +67,34 @@ pub(super) fn load(data: &mut GtfsData, companies: &mut Table) -> Result<()> {
         .collect::<std::io::Result<Vec<_>>>()?;
     paths.retain(|path| path.extension().is_some_and(|ext| ext == "json"));
     paths.sort();
-    for path in paths {
-        load_registration(data, companies, &path)
-            .with_context(|| format!("GTFS 設定 {}", path.display()))?;
+    // 展開先は登録名ごとに独立している。事業者と路線は完了順に追加しない。
+    for batch in paths.chunks(4) {
+        std::thread::scope(|scope| -> Result<()> {
+            let downloads: Vec<_> = batch
+                .iter()
+                .map(|path| {
+                    scope.spawn(move || {
+                        let registration = RegisteredFeed::read(path)?;
+                        let downloaded = if registration.registration.bundled_archive {
+                            Ok(())
+                        } else {
+                            feed::download(&registration.feed())
+                        };
+                        Ok::<_, anyhow::Error>((registration, downloaded))
+                    })
+                })
+                .collect();
+            for (path, download) in batch.iter().zip(downloads) {
+                download
+                    .join()
+                    .expect("GTFS download thread panicked")
+                    .and_then(|(registration, downloaded)| {
+                        load_registration(data, companies, &registration, downloaded)
+                    })
+                    .with_context(|| format!("GTFS 設定 {}", path.display()))?;
+            }
+            Ok(())
+        })?;
     }
     Ok(())
 }
@@ -88,62 +113,89 @@ fn validate_prefecture_fallbacks(id: &str, fallbacks: &BTreeMap<String, i32>) ->
     Ok(())
 }
 
-/// 設定を検証し、取り込みに成功したフィードと事業者を追加する。
-fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) -> Result<()> {
-    let id = path
-        .file_stem()
-        .and_then(|name| name.to_str())
-        .unwrap_or_default();
-    ensure!(
-        is_registered(id)
-            && id.len() > NAMESPACE_PREFIX.len()
-            && id
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
-        "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
-    );
-    let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
-    let valid_url = |url: &str| {
-        url.starts_with("https://") || (registration.bundled_archive && url.starts_with("http://"))
-    };
-    ensure!(
-        valid_url(&registration.url)
-            && valid_url(&registration.source)
-            && !registration.license.trim().is_empty(),
-        "配布先・出典・ライセンスが必要（ネットワーク取得はHTTPSのみ）"
-    );
-    validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
-    // 同梱原本はビルドごとに展開し、版の異なる取得キャッシュと混在させない。
+struct RegisteredFeed<'a> {
+    id: &'a str,
+    cache: String,
+    registration: Registration,
+}
+
+impl<'a> RegisteredFeed<'a> {
+    fn read(path: &'a Path) -> Result<Self> {
+        let id = path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        ensure!(
+            is_registered(id)
+                && id.len() > NAMESPACE_PREFIX.len()
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
+            "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
+        );
+        let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
+        let valid_url = |url: &str| {
+            url.starts_with("https://")
+                || (registration.bundled_archive && url.starts_with("http://"))
+        };
+        ensure!(
+            valid_url(&registration.url)
+                && valid_url(&registration.source)
+                && !registration.license.trim().is_empty(),
+            "配布先・出典・ライセンスが必要（ネットワーク取得はHTTPSのみ）"
+        );
+        validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
+        let cache = format!("data/gtfs-cache/{id}");
+        Ok(Self {
+            id,
+            cache,
+            registration,
+        })
+    }
+
+    fn feed(&self) -> feed::GtfsFeed<'_> {
+        feed::GtfsFeed {
+            id: self.id,
+            name: &self.registration.name,
+            path: &self.cache,
+            url: &self.registration.url,
+            requires_consumer_key: self.registration.url.starts_with(ODPT_AUTH_PREFIX),
+        }
+    }
+}
+
+fn load_registration(
+    data: &mut GtfsData,
+    companies: &mut Table,
+    registered: &RegisteredFeed,
+    downloaded: Result<()>,
+) -> Result<()> {
+    let registration = &registered.registration;
     let temporary = registration
         .bundled_archive
         .then(tempfile::tempdir)
         .transpose()?;
-    let cache = temporary.as_ref().map_or_else(
-        || std::path::PathBuf::from("data/gtfs-cache").join(id),
-        |directory| directory.path().to_owned(),
-    );
-    let feed = feed::GtfsFeed {
-        id,
-        name: &registration.name,
-        path: cache.to_str().context("GTFS 展開先が UTF-8 ではない")?,
-        url: &registration.url,
-        requires_consumer_key: registration.url.starts_with(ODPT_AUTH_PREFIX),
-    };
-
+    let mut feed = registered.feed();
+    if let Some(directory) = &temporary {
+        feed.path = directory
+            .path()
+            .to_str()
+            .context("GTFS 展開先が UTF-8 ではない")?;
+    }
     let Some(mut feed_data) = read_complete_feed_prepared(
         &feed,
         || {
+            downloaded?;
             if registration.bundled_archive {
-                let path = Path::new("data/gtfs-archives").join(format!("{id}.zip"));
-                let file = fs::File::open(&path)
-                    .with_context(|| format!("同梱原本 {}", path.display()))?;
-                feed::extract_archive(file, &cache)?;
-            } else {
-                feed::download(&feed)?;
+                let archive =
+                    Path::new("data/gtfs-archives").join(format!("{}.zip", registered.id));
+                let file = fs::File::open(&archive)
+                    .with_context(|| format!("同梱原本 {}", archive.display()))?;
+                feed::extract_archive(file, Path::new(feed.path))?;
             }
             registration
                 .normalization
-                .map_or(Ok(()), |profile| profile.prepare(&cache))
+                .map_or(Ok(()), |profile| profile.prepare(Path::new(feed.path)))
         },
         |data| {
             if !registration.excluded_route_ids.is_empty() {
