@@ -1,0 +1,17 @@
+{
+  "name": "青森市営バス",
+  "url": "https://api-public.odpt.org/api/v4/files/odpt/AomoriCity/AllLines.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/aomori_city_all_lines",
+  "license": "CC BY 4.0",
+  "company_cd": 1322,
+  "company": {
+    "name": "青森市企業局交通部",
+    "name_full": "青森市企業局交通部",
+    "kana": "アオモリシキギョウキョクコウツウブ",
+    "english": "Aomori City Transportation Department",
+    "url": "http://www.city.aomori.aomori.jp/koutsu/top.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "61_01": 2
+  }
+}

@@ -114,15 +114,7 @@ pub struct StationRecord {
     pub station_g_cd: i32,
     details: Option<Box<StationDetails>>,
     name: StationText,
-    name_katakana: StationText,
-    name_roman: StationText,
-    /// station_name_rn (マクロンを含まない綴り) を小文字化したもの。
-    /// ILIKE 相当の比較を全件走査で行うため、検索のたびに 11,148 件分
-    /// to_lowercase() を呼ばないよう索引時に持つ。応答には使わないので
-    /// 小文字版だけを保持する。
-    name_roman_lower: StationText,
-    name_chinese: StationText,
-    name_korean: StationText,
+    name_set: u32,
     platform_code: StationText,
     pub line_cd: i32,
     pub pref_cd: i32,
@@ -136,6 +128,18 @@ pub struct StationRecord {
 }
 
 impl StationRecord {
+    /// Kana, romanization, lowercase search spelling, Chinese and Korean IDs, in build.rs order.
+    fn names(&self) -> [StationText; 5] {
+        const DATA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/stations.names"));
+        let start = self.name_set as usize * 20;
+        std::array::from_fn(|i| {
+            let offset = start + i * 4;
+            StationText(u32::from_le_bytes(
+                DATA[offset..offset + 4].try_into().unwrap(),
+            ))
+        })
+    }
+
     pub fn name(&self) -> &'static str {
         self.name.as_str()
     }
@@ -145,6 +149,7 @@ impl StationRecord {
     ///
     /// 路線名の 7 列は `line_aliases` / `aliases` による別名があればそちらを使う。
     pub fn to_entity(&self, line: Option<&Line>) -> Station {
+        let [katakana, roman, _, chinese, korean] = self.names();
         let alias = alias_by_station(self.station_cd);
         let details = self.details.as_deref().copied().unwrap_or_default();
         // 別名が空なら路線の値へ落とし、それも空なら未設定にする。
@@ -160,10 +165,10 @@ impl StationRecord {
             station_cd: self.station_cd,
             station_g_cd: self.station_g_cd,
             station_name: self.name.as_str().to_owned(),
-            station_name_k: self.name_katakana.as_str().to_owned(),
-            station_name_r: self.name_roman.optional().map(str::to_owned),
-            station_name_zh: self.name_chinese.optional().map(str::to_owned),
-            station_name_ko: self.name_korean.optional().map(str::to_owned),
+            station_name_k: katakana.as_str().to_owned(),
+            station_name_r: roman.optional().map(str::to_owned),
+            station_name_zh: chinese.optional().map(str::to_owned),
+            station_name_ko: korean.optional().map(str::to_owned),
             station_numbers: vec![],
             station_number1: details.station_number1.optional().map(str::to_owned),
             station_number2: details.station_number2.optional().map(str::to_owned),
@@ -272,15 +277,39 @@ fn build_stations() -> Vec<StationRecord> {
     ) else {
         panic!("stations の CSV に station_cd / station_g_cd / lat / lon が必要です");
     };
-    for required in ["station_name", "station_name_k"] {
+    for required in ["station_name", "name_set"] {
         assert!(
             c.at(required).is_some(),
             "stations の CSV に {required} 列がありません"
         );
     }
 
+    let i_station_number1 = c.at("station_number1");
+    let i_station_number2 = c.at("station_number2");
+    let i_station_number3 = c.at("station_number3");
+    let i_station_number4 = c.at("station_number4");
+    let i_three_letter_code = c.at("three_letter_code");
+    let i_post = c.at("post");
+    let i_address = c.at("address");
+    let i_open_ymd = c.at("open_ymd");
+    let i_close_ymd = c.at("close_ymd");
+    let i_station_name = c.at("station_name");
+    let i_name_set = c
+        .at("name_set")
+        .expect("stations の CSV に name_set 列がありません");
+    let i_platform_code = c.at("platform_code");
+    let i_line_cd = c.at("line_cd");
+    let i_pref_cd = c.at("pref_cd");
+    let i_e_status = c.at("e_status");
+    let i_e_sort = c.at("e_sort");
+    let i_transport_type = c.at("transport_type");
+
     let mut out = Vec::with_capacity(env!("STATION_RECORD_COUNT").parse().unwrap());
-    for r in rdr.records().flatten() {
+    let mut r = csv::StringRecord::new();
+    while !rdr.is_done() {
+        if !matches!(rdr.read_record(&mut r), Ok(true)) {
+            continue;
+        }
         // 座標か ID が壊れている行は索引に載せない
         let (Some(station_cd), Some(station_g_cd), Some(lat), Some(lon)) = (
             opt_i32(&r, Some(i_cd)),
@@ -291,34 +320,30 @@ fn build_stations() -> Vec<StationRecord> {
             continue;
         };
         let details = StationDetails {
-            station_number1: StationText::read(&r, c.at("station_number1")),
-            station_number2: StationText::read(&r, c.at("station_number2")),
-            station_number3: StationText::read(&r, c.at("station_number3")),
-            station_number4: StationText::read(&r, c.at("station_number4")),
-            three_letter_code: StationText::read(&r, c.at("three_letter_code")),
-            postal_code: StationText::read(&r, c.at("post")),
-            address: StationText::read(&r, c.at("address")),
-            opened_at: StationText::read(&r, c.at("open_ymd")),
-            closed_at: StationText::read(&r, c.at("close_ymd")),
+            station_number1: StationText::read(&r, i_station_number1),
+            station_number2: StationText::read(&r, i_station_number2),
+            station_number3: StationText::read(&r, i_station_number3),
+            station_number4: StationText::read(&r, i_station_number4),
+            three_letter_code: StationText::read(&r, i_three_letter_code),
+            postal_code: StationText::read(&r, i_post),
+            address: StationText::read(&r, i_address),
+            opened_at: StationText::read(&r, i_open_ymd),
+            closed_at: StationText::read(&r, i_close_ymd),
         };
         out.push(StationRecord {
             details: (details != StationDetails::default()).then(|| Box::new(details)),
             station_cd,
             station_g_cd,
-            name: StationText::read(&r, c.at("station_name")),
-            name_katakana: StationText::read(&r, c.at("station_name_k")),
-            name_roman: StationText::read(&r, c.at("station_name_r")),
-            name_roman_lower: StationText::read(&r, c.at("station_name_rn")),
-            name_chinese: StationText::read(&r, c.at("station_name_zh")),
-            name_korean: StationText::read(&r, c.at("station_name_ko")),
-            platform_code: StationText::read(&r, c.at("platform_code")),
-            line_cd: i32_or(&r, c.at("line_cd"), 0),
-            pref_cd: i32_or(&r, c.at("pref_cd"), 0),
+            name: StationText::read(&r, i_station_name),
+            name_set: r[i_name_set].parse().expect("packed name set"),
+            platform_code: StationText::read(&r, i_platform_code),
+            line_cd: i32_or(&r, i_line_cd, 0),
+            pref_cd: i32_or(&r, i_pref_cd, 0),
             lat,
             lon,
-            e_status: i32_or(&r, c.at("e_status"), 0),
-            e_sort: i32_or(&r, c.at("e_sort"), 0),
-            transport_type: TransportType::from(i32_or(&r, c.at("transport_type"), 0)),
+            e_status: i32_or(&r, i_e_status, 0),
+            e_sort: i32_or(&r, i_e_sort, 0),
+            transport_type: TransportType::from(i32_or(&r, i_transport_type, 0)),
         });
     }
     out
@@ -390,6 +415,32 @@ fn build_lines() -> Vec<Line> {
         );
     }
 
+    let i_company_cd = c.at("company_cd");
+    let i_line_name = c.at("line_name");
+    let i_line_name_k = c.at("line_name_k");
+    let i_line_name_h = c.at("line_name_h");
+    let i_line_name_r = c.at("line_name_r");
+    let i_line_name_zh = c.at("line_name_zh");
+    let i_line_name_ko = c.at("line_name_ko");
+    let i_line_color_c = c.at("line_color_c");
+    let i_line_type = c.at("line_type");
+    let i_line_symbol1 = c.at("line_symbol1");
+    let i_line_symbol2 = c.at("line_symbol2");
+    let i_line_symbol3 = c.at("line_symbol3");
+    let i_line_symbol4 = c.at("line_symbol4");
+    let i_line_symbol1_color = c.at("line_symbol1_color");
+    let i_line_symbol2_color = c.at("line_symbol2_color");
+    let i_line_symbol3_color = c.at("line_symbol3_color");
+    let i_line_symbol4_color = c.at("line_symbol4_color");
+    let i_line_symbol1_shape = c.at("line_symbol1_shape");
+    let i_line_symbol2_shape = c.at("line_symbol2_shape");
+    let i_line_symbol3_shape = c.at("line_symbol3_shape");
+    let i_line_symbol4_shape = c.at("line_symbol4_shape");
+    let i_e_status = c.at("e_status");
+    let i_e_sort = c.at("e_sort");
+    let i_average_distance = c.at("average_distance");
+    let i_transport_type = c.at("transport_type");
+
     let mut out = Vec::with_capacity(1024);
     for r in rdr.records().flatten() {
         let Some(line_cd) = opt_i32(&r, Some(i_cd)) else {
@@ -397,43 +448,43 @@ fn build_lines() -> Vec<Line> {
         };
         out.push(Line {
             line_cd,
-            company_cd: i32_or(&r, c.at("company_cd"), 0),
+            company_cd: i32_or(&r, i_company_cd, 0),
             company: None,
-            line_name: text(&r, c.at("line_name")),
-            line_name_k: text(&r, c.at("line_name_k")),
-            line_name_h: text(&r, c.at("line_name_h")),
+            line_name: text(&r, i_line_name),
+            line_name_k: text(&r, i_line_name_k),
+            line_name_h: text(&r, i_line_name_h),
             // lines のこの 3 列は DB 側で既定値 `''` を持つ (line_name_r は NOT NULL)。
             // CSV は NULL と空文字を区別できないが、空になるのは値を入れない
             // バス路線だけで、そちらは既定値の `''` が入る。null にすると
             // 本番と食い違うので空文字として扱う。
-            line_name_r: Some(text(&r, c.at("line_name_r"))),
-            line_name_zh: Some(text(&r, c.at("line_name_zh"))),
-            line_name_ko: Some(text(&r, c.at("line_name_ko"))),
-            line_color_c: opt_text(&r, c.at("line_color_c")),
-            line_type: opt_i32(&r, c.at("line_type")),
+            line_name_r: Some(text(&r, i_line_name_r)),
+            line_name_zh: Some(text(&r, i_line_name_zh)),
+            line_name_ko: Some(text(&r, i_line_name_ko)),
+            line_color_c: opt_text(&r, i_line_color_c),
+            line_type: opt_i32(&r, i_line_type),
             line_symbols: vec![],
-            line_symbol1: opt_text(&r, c.at("line_symbol1")),
-            line_symbol2: opt_text(&r, c.at("line_symbol2")),
-            line_symbol3: opt_text(&r, c.at("line_symbol3")),
-            line_symbol4: opt_text(&r, c.at("line_symbol4")),
-            line_symbol1_color: opt_text(&r, c.at("line_symbol1_color")),
-            line_symbol2_color: opt_text(&r, c.at("line_symbol2_color")),
-            line_symbol3_color: opt_text(&r, c.at("line_symbol3_color")),
-            line_symbol4_color: opt_text(&r, c.at("line_symbol4_color")),
-            line_symbol1_shape: opt_text(&r, c.at("line_symbol1_shape")),
-            line_symbol2_shape: opt_text(&r, c.at("line_symbol2_shape")),
-            line_symbol3_shape: opt_text(&r, c.at("line_symbol3_shape")),
-            line_symbol4_shape: opt_text(&r, c.at("line_symbol4_shape")),
-            e_status: i32_or(&r, c.at("e_status"), 0),
-            e_sort: i32_or(&r, c.at("e_sort"), 0),
-            average_distance: opt_f64(&r, c.at("average_distance")),
+            line_symbol1: opt_text(&r, i_line_symbol1),
+            line_symbol2: opt_text(&r, i_line_symbol2),
+            line_symbol3: opt_text(&r, i_line_symbol3),
+            line_symbol4: opt_text(&r, i_line_symbol4),
+            line_symbol1_color: opt_text(&r, i_line_symbol1_color),
+            line_symbol2_color: opt_text(&r, i_line_symbol2_color),
+            line_symbol3_color: opt_text(&r, i_line_symbol3_color),
+            line_symbol4_color: opt_text(&r, i_line_symbol4_color),
+            line_symbol1_shape: opt_text(&r, i_line_symbol1_shape),
+            line_symbol2_shape: opt_text(&r, i_line_symbol2_shape),
+            line_symbol3_shape: opt_text(&r, i_line_symbol3_shape),
+            line_symbol4_shape: opt_text(&r, i_line_symbol4_shape),
+            e_status: i32_or(&r, i_e_status, 0),
+            e_sort: i32_or(&r, i_e_sort, 0),
+            average_distance: opt_f64(&r, i_average_distance),
             station: None,
             train_type: None,
             line_group_cd: None,
             station_cd: None,
             station_g_cd: None,
             type_cd: None,
-            transport_type: TransportType::from(i32_or(&r, c.at("transport_type"), 0)),
+            transport_type: TransportType::from(i32_or(&r, i_transport_type, 0)),
         });
     }
     out
@@ -717,18 +768,13 @@ impl Grid {
 }
 
 /// 種別ごとのグリッド。TransportType は 0 = 鉄道 / 1 = バスの 2 値。
-static GRIDS: OnceLock<[Grid; 2]> = OnceLock::new();
+static RAIL_GRID: OnceLock<Grid> = OnceLock::new();
+static BUS_GRID: OnceLock<Grid> = OnceLock::new();
 
 fn grid_of(want: i32) -> &'static Grid {
-    let grids = GRIDS.get_or_init(|| {
-        [
-            Grid::build(TransportType::Rail as i32),
-            Grid::build(TransportType::Bus as i32),
-        ]
-    });
     match want {
-        w if w == TransportType::Bus as i32 => &grids[1],
-        w if w == TransportType::Rail as i32 => &grids[0],
+        w if w == TransportType::Bus as i32 => BUS_GRID.get_or_init(|| Grid::build(want)),
+        w if w == TransportType::Rail as i32 => RAIL_GRID.get_or_init(|| Grid::build(want)),
         _ => EMPTY_GRID.get_or_init(Grid::empty),
     }
 }
@@ -875,18 +921,15 @@ pub fn search_by_name(query: &str, want: Option<i32>) -> Vec<&'static StationRec
         .filter(|s| joins_active_line(s))
         .filter(|s| want.is_none_or(|w| s.transport_type as i32 == w))
         .filter_map(|s| {
+            let [reading, _, roman_lower, chinese, korean] = s.names();
             let rank = [
                 name_match_rank(s.name(), query),
-                s.name_roman_lower
+                roman_lower
                     .optional()
                     .and_then(|v| name_match_rank(v, &lowered)),
-                name_match_rank(s.name_katakana.as_str(), &katakana),
-                s.name_chinese
-                    .optional()
-                    .and_then(|v| name_match_rank(v, query)),
-                s.name_korean
-                    .optional()
-                    .and_then(|v| name_match_rank(v, query)),
+                name_match_rank(reading.as_str(), &katakana),
+                chinese.optional().and_then(|v| name_match_rank(v, query)),
+                korean.optional().and_then(|v| name_match_rank(v, query)),
             ]
             .into_iter()
             .flatten()

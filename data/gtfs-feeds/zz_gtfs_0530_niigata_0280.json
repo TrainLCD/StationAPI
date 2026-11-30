@@ -1,0 +1,14 @@
+{
+  "name": "アイ・ケーアライアンス(ときライナー)",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/ikalliance/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/toki-liner/view/opendataNiigata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1140,
+  "company": {
+    "name": "アイ・ケーアライアンス",
+    "name_full": "アイ・ケーアライアンス株式会社",
+    "kana": "アイケーアライアンス",
+    "english": "IK Alliance",
+    "url": "https://www.izumi-group.jp/expressbus_kennai/"
+  }
+}

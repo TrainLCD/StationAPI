@@ -1,0 +1,14 @@
+{
+  "name": "由布市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/bf767ad7-4651-42f8-a9b1-78874542e046/resource/9b537213-f309-4116-9952-53050ea768ba/download/gtfs11_combus13_yufu.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs11_communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1372,
+  "company": {
+    "name": "由布市",
+    "name_full": "由布市",
+    "kana": "ユフシ",
+    "english": "Yufu City",
+    "url": "https://www.city.yufu.oita.jp/kurashi/koutuu/bus"
+  }
+}

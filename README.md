@@ -12,7 +12,7 @@ A GraphQL API that provides nearby Japanese train stations and bus stops, runnin
 
 - For automation agent and contributor workflows, see [AGENTS.md](AGENTS.md).
 - For contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
-- For system architecture and design decisions, see [docs/architecture.md](docs/architecture.md).
+- For system architecture, GTFS import ordering, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
 - For the design of the transfer route search (`connectedRoutes`, RAPTOR), see [docs/route-search.md](docs/route-search.md).
 - For the source-backed operating constraints used by timetable-free search, see [docs/route-service-audit.md](docs/route-service-audit.md).
@@ -27,6 +27,7 @@ This project includes a comprehensive dataset of Japanese railway information in
 
 ## Data Sources
 
+- とかしき観光バスのGTFSは、とかしき観光バス合同会社が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布しています。StationAPI は停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
 - Track lengths between adjacent stations (`Station.trackDistanceFromPrevious`) are
   derived from the MLIT National Land Numerical Information railway data (N02),
   licensed under CC BY 4.0:
@@ -140,3 +141,6 @@ make deploy-production  # production -> stationapi
 The data lives inside the WASM binary, so **a data change needs a rebuild and a
 redeploy**; it is not picked up at runtime.
 
+### Bus data credits
+
+久米島町営バスのデータは、久米島町が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布するGTFSを使用しています。StationAPI は原本を停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。

@@ -65,9 +65,30 @@ pub(super) fn load(data: &mut GtfsData, companies: &mut Table) -> Result<()> {
         .collect::<std::io::Result<Vec<_>>>()?;
     paths.retain(|path| path.extension().is_some_and(|ext| ext == "json"));
     paths.sort();
-    for path in paths {
-        load_registration(data, companies, &path)
-            .with_context(|| format!("GTFS 設定 {}", path.display()))?;
+    // 展開先は登録名ごとに独立している。事業者と路線は完了順に追加しない。
+    for batch in paths.chunks(4) {
+        std::thread::scope(|scope| -> Result<()> {
+            let downloads: Vec<_> = batch
+                .iter()
+                .map(|path| {
+                    scope.spawn(move || {
+                        let registration = RegisteredFeed::read(path)?;
+                        let downloaded = feed::download(&registration.feed());
+                        Ok::<_, anyhow::Error>((registration, downloaded))
+                    })
+                })
+                .collect();
+            for (path, download) in batch.iter().zip(downloads) {
+                download
+                    .join()
+                    .expect("GTFS download thread panicked")
+                    .and_then(|(registration, downloaded)| {
+                        load_registration(data, companies, &registration, downloaded)
+                    })
+                    .with_context(|| format!("GTFS 設定 {}", path.display()))?;
+            }
+            Ok(())
+        })?;
     }
     Ok(())
 }
@@ -86,43 +107,68 @@ fn validate_prefecture_fallbacks(id: &str, fallbacks: &BTreeMap<String, i32>) ->
     Ok(())
 }
 
-/// 設定を検証し、取り込みに成功したフィードと事業者を追加する。
-fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) -> Result<()> {
-    let id = path
-        .file_stem()
-        .and_then(|name| name.to_str())
-        .unwrap_or_default();
-    ensure!(
-        is_registered(id)
-            && id.len() > NAMESPACE_PREFIX.len()
-            && id
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
-        "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
-    );
-    let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
-    ensure!(
-        registration.url.starts_with("https://")
-            && registration.source.starts_with("https://")
-            && !registration.license.trim().is_empty(),
-        "HTTPS の配布先・出典とライセンスが必要"
-    );
-    validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
-    let cache = format!("data/gtfs-cache/{id}");
-    let feed = feed::GtfsFeed {
-        id,
-        name: &registration.name,
-        path: &cache,
-        url: &registration.url,
-        requires_consumer_key: registration.url.starts_with(ODPT_AUTH_PREFIX),
-    };
+struct RegisteredFeed<'a> {
+    id: &'a str,
+    cache: String,
+    registration: Registration,
+}
 
+impl<'a> RegisteredFeed<'a> {
+    fn read(path: &'a Path) -> Result<Self> {
+        let id = path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        ensure!(
+            is_registered(id)
+                && id.len() > NAMESPACE_PREFIX.len()
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
+            "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
+        );
+        let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
+        ensure!(
+            registration.url.starts_with("https://")
+                && registration.source.starts_with("https://")
+                && !registration.license.trim().is_empty(),
+            "HTTPS の配布先・出典とライセンスが必要"
+        );
+        validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
+        let cache = format!("data/gtfs-cache/{id}");
+        Ok(Self {
+            id,
+            cache,
+            registration,
+        })
+    }
+
+    fn feed(&self) -> feed::GtfsFeed<'_> {
+        feed::GtfsFeed {
+            id: self.id,
+            name: &self.registration.name,
+            path: &self.cache,
+            url: &self.registration.url,
+            requires_consumer_key: self.registration.url.starts_with(ODPT_AUTH_PREFIX),
+        }
+    }
+}
+
+fn load_registration(
+    data: &mut GtfsData,
+    companies: &mut Table,
+    registered: &RegisteredFeed,
+    downloaded: Result<()>,
+) -> Result<()> {
+    let registration = &registered.registration;
+    let feed = registered.feed();
     let Some(mut feed_data) = read_complete_feed_prepared(
         &feed,
         || {
+            downloaded?;
             registration
                 .normalization
-                .map_or(Ok(()), |profile| profile.prepare(Path::new(&cache)))
+                .map_or(Ok(()), |profile| profile.prepare(Path::new(feed.path)))
         },
         |data| {
             if !registration.excluded_route_ids.is_empty() {
