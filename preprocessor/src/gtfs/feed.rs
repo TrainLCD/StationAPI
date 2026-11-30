@@ -234,22 +234,52 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
     // エラーメッセージ経由でログへ出る。
     let url = download_url(feed)?;
     // 埼玉県の配布サーバーは User-Agent のないリクエストを HTTP 403 で拒否する。
-    let response = if feed.url.starts_with("https://opendata.pref.saitama.lg.jp/") {
-        reqwest::blocking::Client::new()
-            .get(url)
-            .header(
+    let client = reqwest::blocking::Client::new();
+    let mut retries = 0;
+    let bytes = loop {
+        let mut request = client.get(&url);
+        if feed.url.starts_with("https://opendata.pref.saitama.lg.jp/") {
+            request = request.header(
                 reqwest::header::USER_AGENT,
                 "TrainLCD/StationAPI (GTFS data importer)",
-            )
-            .send()
-    } else {
-        reqwest::blocking::get(url)
-    }
-    .map_err(|e| e.without_url())?;
-    if !response.status().is_success() {
-        bail!("{} の取得に失敗: HTTP {}", feed.name, response.status());
-    }
-    let bytes = response.bytes().map_err(|e| e.without_url())?;
+            );
+        }
+        let result = match request.send() {
+            Ok(response) => {
+                let status = response.status();
+                if !status.is_success() && !status.is_client_error() && !status.is_server_error() {
+                    bail!("{} の取得に失敗: HTTP {status}", feed.name);
+                }
+                response
+                    .error_for_status()
+                    .and_then(|response| response.bytes())
+            }
+            Err(error) => Err(error),
+        };
+        match result {
+            Ok(bytes) => break bytes,
+            Err(error) => {
+                let error = error.without_url();
+                let retryable = match error.status() {
+                    Some(status) => {
+                        status.is_server_error() || matches!(status.as_u16(), 408 | 429)
+                    }
+                    None => {
+                        error.is_request()
+                            || error.is_timeout()
+                            || error.is_body()
+                            || error.is_decode()
+                    }
+                };
+                if !retryable || retries == 2 {
+                    return Err(error.into());
+                }
+                retries += 1;
+                warn!("{} の取得を再試行する ({retries}/2): {error}", feed.name);
+                std::thread::sleep(std::time::Duration::from_secs(retries));
+            }
+        }
+    };
 
     fs::create_dir_all(path)?;
     let mut archive = ZipArchive::new(Cursor::new(bytes))?;
@@ -278,6 +308,49 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retries_a_temporary_failure_before_extracting() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            for attempt in 1..=2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                let reader = BufReader::new(&stream);
+                for line in reader.lines() {
+                    if line.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                if attempt == 1 {
+                    // レスポンスを送信せず切断し、取得時の通信エラーを再現する。
+                    continue;
+                }
+                // 空の ZIP の end-of-central-directory レコード。
+                let zip = b"PK\x05\x06\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    zip.len()
+                )
+                .unwrap();
+                stream.write_all(zip).unwrap();
+            }
+        });
+        let url = format!("http://127.0.0.1:{port}/feed.zip");
+        let path =
+            std::env::temp_dir().join(format!("stationapi-gtfs-{}-{port}", std::process::id()));
+        let feed = GtfsFeed {
+            url: &url,
+            ..NAGOYA_CITY_BUS
+        };
+        download_and_extract(&feed, &path).unwrap();
+        server.join().unwrap();
+        fs::remove_dir(path).unwrap();
+    }
 
     #[test]
     fn consumer_key_uses_the_right_separator() {
