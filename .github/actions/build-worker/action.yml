@@ -105,12 +105,19 @@ runs:
         bus=$(awk -F, 'NR>1 && $NF == 1' generated/stations.csv | wc -l)
         echo "bus stops: $bus"
 
+    - name: Identify runner image
+      id: runner-image
+      shell: bash
+      run: |
+        source /etc/os-release
+        echo "os=$ID-$VERSION_ID" >> "$GITHUB_OUTPUT"
+
     - name: Cache worker-build executable
       id: worker-build-cache
       uses: actions/cache@v4
       with:
         path: ~/.cargo/bin/worker-build
-        key: worker-build-${{ runner.os }}-${{ runner.arch }}-${{ env.ImageOS }}-${{ inputs.worker-build-version }}
+        key: worker-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-${{ inputs.worker-build-version }}
 
     - name: Install worker-build
       if: steps.worker-build-cache.outputs.cache-hit != 'true'
