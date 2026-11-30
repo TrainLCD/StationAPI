@@ -215,6 +215,23 @@ mod tests {
     }
 
     #[test]
+    fn colliding_station_skips_reserved_code_before_owner_is_imported() {
+        let mut codes = BusCodes::default();
+        let published = 257_885_980;
+        // このテスト用停留所のハッシュは北海道中央バスの公開済み ID と衝突する。
+        assert_eq!(
+            codes.station_cd("test:116689", "test:route").unwrap(),
+            published + 1
+        );
+        assert_eq!(
+            codes
+                .station_cd("hokkaido_chuo:S010200164600200", "hokkaido_chuo:R010200194")
+                .unwrap(),
+            published
+        );
+    }
+
+    #[test]
     fn hash_is_stable() {
         // 値が変わると既存の station_cd / line_cd が総入れ替えになるため固定する。
         assert_eq!(fnv1a_hash(b""), 0xcbf2_9ce4_8422_2325);
