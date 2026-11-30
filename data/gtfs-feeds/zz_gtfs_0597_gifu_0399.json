@@ -1,0 +1,14 @@
+{
+  "name": "岐阜市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/gifucity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=gifucity",
+  "license": "CC BY 4.0",
+  "company_cd": 1185,
+  "company": {
+    "name": "岐阜市",
+    "name_full": "岐阜市",
+    "kana": "ギフシ",
+    "english": "Gifu City",
+    "url": "https://www.city.gifu.lg.jp/kurashi/douro/1002587/1002595/1002598.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "八晃運輸 支線バス「FLAt」",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/hakkou/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/ryobi/view/opendata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1223,
+  "company": {
+    "name": "八晃運輸",
+    "name_full": "八晃運輸",
+    "kana": "ハッコウウンユ",
+    "english": "Hakko Unyu",
+    "url": "https://megurin-okayama.com/"
+  }
+}

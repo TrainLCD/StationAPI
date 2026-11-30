@@ -1,0 +1,14 @@
+{
+  "name": "五所川原市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/goshogawaracity/feeds/goshogawara-communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=goshogawaracity*goshogawara-communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1337,
+  "company": {
+    "name": "五所川原市",
+    "name_full": "五所川原市",
+    "kana": "ゴショガワラシ",
+    "english": "Goshogawara City",
+    "url": "https://www.city.goshogawara.lg.jp/kurashi/machi/2020-1002-1614-111.html"
+  }
+}

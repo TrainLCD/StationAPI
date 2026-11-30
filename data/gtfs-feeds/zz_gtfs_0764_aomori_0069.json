@@ -1,0 +1,14 @@
+{
+  "name": "新郷村コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shingovillage/feeds/shingo-mizubashogo/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shingovillage*shingo-mizubashogo",
+  "license": "CC BY 4.0",
+  "company_cd": 1327,
+  "company": {
+    "name": "新郷村",
+    "name_full": "新郷村",
+    "kana": "シンゴウムラ",
+    "english": "Shingo Village",
+    "url": "https://www.vill.shingo.aomori.jp/sight/sight_main/sight-map/"
+  }
+}

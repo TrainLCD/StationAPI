@@ -1,0 +1,14 @@
+{
+  "name": "桑名市 K-バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kuwanacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kuwanacity",
+  "license": "CC BY 4.0",
+  "company_cd": 1243,
+  "company": {
+    "name": "桑名市",
+    "name_full": "桑名市",
+    "kana": "クワナシ",
+    "english": "Kuwana City",
+    "url": "https://www.city.kuwana.lg.jp/maas/kurashi/koutsuu/24-57172-225-351.html"
+  }
+}

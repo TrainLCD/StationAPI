@@ -1,0 +1,14 @@
+{
+  "name": "中紀バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/chukibus/feeds/chukibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=chukibus*chukibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1444,
+  "company": {
+    "name": "中紀バス",
+    "name_full": "中紀バス株式会社",
+    "kana": "チュウキバス",
+    "english": "Chuki Bus",
+    "url": "https://www.chukibus-group.co.jp/"
+  }
+}
