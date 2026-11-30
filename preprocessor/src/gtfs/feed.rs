@@ -234,7 +234,7 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
     // エラーメッセージ経由でログへ出る。
     let url = download_url(feed)?;
     // 埼玉県の配布サーバーは User-Agent のないリクエストを HTTP 403 で拒否する。
-    let client = reqwest::blocking::Client::new();
+    let client = reqwest::blocking::Client::builder().build()?;
     let mut retries = 0;
     let bytes = loop {
         let mut request = client.get(&url);
