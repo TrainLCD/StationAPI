@@ -1,0 +1,28 @@
+{
+  "name": "大分交通",
+  "url": "https://data.bodik.jp/dataset/09f3116a-418d-42be-9bd5-4d395c7b3467/resource/899d5ccc-75ee-48a8-bc96-e241a6a0c0cd/download/gtfs04_oitakotsu.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs04_oitakotsu",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "4320001000062": {
+      "company_cd": 1360,
+      "company": {
+        "name": "大分交通",
+        "name_full": "大分交通株式会社",
+        "kana": "オオイタコウツウ",
+        "english": "Oita Kotsu",
+        "url": "https://www.oitakotsu.co.jp/"
+      }
+    },
+    "4000020442011": {
+      "company_cd": 1357,
+      "company": {
+        "name": "大分市",
+        "name_full": "大分市",
+        "kana": "オオイタシ",
+        "english": "Oita City",
+        "url": "https://www.city.oita.oita.jp/"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "嶺北観光自動車",
+  "url": "https://api.gtfs-data.jp/v2/organizations/reihoku-kanko/feeds/GTFS-Reihokukanko_Localbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=reihoku-kanko*GTFS-Reihokukanko_Localbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1511,
+  "company": {
+    "name": "嶺北観光自動車",
+    "name_full": "有限会社嶺北観光自動車",
+    "kana": "レイホクカンコウジドウシャ",
+    "english": "Reihoku Kanko Jidosha",
+    "url": "https://reihoku-kanko.net/free/rosen"
+  }
+}
