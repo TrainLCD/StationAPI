@@ -1260,6 +1260,29 @@ where
     TR: TrainTypeRepository,
     CR: CompanyRepository,
 {
+    /// 路線カード用の駅一覧。乗換路線・会社・種別は取得せず、所属路線を付ける。
+    pub async fn get_line_list_station_summaries(
+        &self,
+        line_ids: &[u32],
+        transport_type: TransportTypeFilter,
+    ) -> Result<Vec<Station>, UseCaseError> {
+        let mut seen = HashSet::new();
+        let unique_ids: Vec<_> = line_ids
+            .iter()
+            .copied()
+            .filter(|id| seen.insert(*id))
+            .collect();
+        let mut stations = self
+            .station_repository
+            .get_by_line_id_vec(&unique_ids)
+            .await?;
+        stations.retain(|station| matches_transport_filter(station.transport_type, transport_type));
+        for station in &mut stations {
+            station.line = Some(Box::new(self.extract_line_from_station(station)));
+        }
+        Ok(stations)
+    }
+
     /// 区間 (`legs`) をつないだ経路の到着見込み。`estimateArrivalTimes` と
     /// `trainRoute` の `Estimated` が使い、求め直した較正と線路の長さで推定する。
     /// `connectedRoutes` の所要時間は元の較正で見積もるので、この値とは一致しない。

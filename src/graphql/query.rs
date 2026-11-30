@@ -280,9 +280,25 @@ impl QueryRoot {
             .into_iter()
             .map(|v| to_id(v, "lineIds"))
             .collect::<Result<_, _>>()?;
-        let found = use_case(ctx)
-            .get_stations_by_line_id_vec(&ids, to_filter(transport_type))
-            .await?;
+        // selection_set 展開後の実フィールド名で判定するので、fragment や alias も扱える。
+        let summary_only = ctx.field().selection_set().all(|field| match field.name() {
+            "id" | "groupId" | "name" | "nameRoman" | "nameRomanIpa" | "nameChinese"
+            | "nameKorean" | "__typename" => true,
+            "line" => field
+                .selection_set()
+                .all(|child| matches!(child.name(), "id" | "__typename")),
+            _ => false,
+        });
+        let filter = to_filter(transport_type);
+        let found = if summary_only {
+            use_case(ctx)
+                .get_line_list_station_summaries(&ids, filter)
+                .await?
+        } else {
+            use_case(ctx)
+                .get_stations_by_line_id_vec(&ids, filter)
+                .await?
+        };
         Ok(stations_to_gql(found))
     }
 
