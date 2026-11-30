@@ -36,6 +36,8 @@ pub type Interactor = QueryInteractor<
 /// repository は状態を持たない (索引は OnceLock 側にある) ので毎回生成して問題ない。
 fn interactor() -> Interactor {
     QueryInteractor {
+        fields: Default::default(),
+        station_fields: Default::default(),
         station_repository: MemStationRepository,
         line_repository: MemLineRepository,
         train_type_repository: MemTrainTypeRepository,
