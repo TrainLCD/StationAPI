@@ -105,7 +105,15 @@ runs:
         bus=$(awk -F, 'NR>1 && $NF == 1' generated/stations.csv | wc -l)
         echo "bus stops: $bus"
 
+    - name: Cache worker-build executable
+      id: worker-build-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cargo/bin/worker-build
+        key: worker-build-${{ runner.os }}-${{ runner.arch }}-${{ env.ImageOS }}-${{ inputs.worker-build-version }}
+
     - name: Install worker-build
+      if: steps.worker-build-cache.outputs.cache-hit != 'true'
       shell: bash
       run: cargo install worker-build --locked --version "${{ inputs.worker-build-version }}"
 
