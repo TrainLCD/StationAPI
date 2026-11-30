@@ -28,11 +28,6 @@ env:
   # composite action の既定値と Makefile の WRANGLER_VERSION に揃えること。
   WRANGLER_VERSION: "4.125.0"
 
-# 同時に流れると、先に始まった古い版が後から上書きしうる。
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-
 jobs:
   deploy:
     name: Build and deploy to production
@@ -41,6 +36,10 @@ jobs:
     # workflow_dispatch にはブランチ絞り込みが無いので、ここで塞ぐ。
     # push は on: branches で master に限定済み。
     if: github.ref == 'refs/heads/master'
+
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: true
 
     environment: production
 
