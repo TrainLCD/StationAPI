@@ -427,8 +427,16 @@ where
             .await?;
 
         if !self.station_fields.has("trainType")
-            && !self.station_fields.has("lines")
-            && !self.station_fields.child("line").has("station")
+            && !self
+                .station_fields
+                .child("lines")
+                .child("station")
+                .has("trainType")
+            && !self
+                .station_fields
+                .child("line")
+                .child("station")
+                .has("trainType")
         {
             return Ok(stations);
         }
@@ -4630,6 +4638,7 @@ mod tests {
         /// Configurable mock train type repository for testing
         struct ConfigurableMockTrainTypeRepository {
             train_types: Vec<TrainType>,
+            group_lookup_count: std::sync::atomic::AtomicUsize,
             expected_line_group_id: Option<u32>,
         }
 
@@ -4638,6 +4647,7 @@ mod tests {
                 Self {
                     train_types,
                     expected_line_group_id: None,
+                    group_lookup_count: Default::default(),
                 }
             }
 
@@ -4720,6 +4730,8 @@ mod tests {
                 &self,
                 line_group_ids: &[u32],
             ) -> Result<Vec<TrainType>, DomainError> {
+                self.group_lookup_count
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 Ok(self
                     .train_types
                     .iter()
@@ -5974,6 +5986,48 @@ mod tests {
                         "快速"
                     );
                 }
+            }
+        }
+
+        #[tokio::test]
+        async fn line_group_list_fetches_types_only_for_selected_train_type_paths() {
+            for (path, expected_calls) in [
+                (&["lines", "id"][..], 0),
+                (&["line", "station", "id"][..], 0),
+                (&["lines", "station", "id"][..], 0),
+                (&["trainType", "name"][..], 1),
+                (&["line", "station", "trainType", "name"][..], 1),
+                (&["lines", "station", "trainType", "name"][..], 1),
+            ] {
+                let station = create_test_station(101, 1001, 100, Some(1000));
+                let mut interactor = create_configurable_interactor(
+                    vec![station.clone()],
+                    vec![],
+                    vec![create_test_line_for_station_group(100, 1001)],
+                    vec![create_test_train_type_for_station(101, "快速")],
+                    vec![],
+                );
+                interactor.station_repository = interactor
+                    .station_repository
+                    .with_line_group_stations(vec![station]);
+                interactor.station_fields = Fields::EMPTY;
+                let mut fields = &mut interactor.station_fields;
+                for field in path {
+                    fields = fields.include(field);
+                }
+                let result = interactor
+                    .get_stations_by_line_group_id_vec(&[1000], TransportTypeFilter::Rail)
+                    .await
+                    .unwrap();
+                assert_eq!(result.len(), 1);
+                assert_eq!(
+                    interactor
+                        .train_type_repository
+                        .group_lookup_count
+                        .load(std::sync::atomic::Ordering::Relaxed),
+                    expected_calls,
+                    "{path:?}"
+                );
             }
         }
 
