@@ -53,6 +53,7 @@ jobs:
       # 欠損したデータのまま staging へ出ていく。
       - uses: ./.github/actions/build-worker
         with:
+          ptd-hs-access-key: ${{ secrets.PTD_HS_ACCESS_KEY }}
           odpt-access-token: ${{ secrets.ODPT_ACCESS_TOKEN }}
           fail-on-missing-bus-feeds: "true"
           wrangler-version: ${{ env.WRANGLER_VERSION }}

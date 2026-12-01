@@ -5,6 +5,10 @@ description: >-
   手順を使うため composite action に切り出してある。
 
 inputs:
+  ptd-hs-access-key:
+    description: PTD-HS 静的 GTFS のアクセスキー
+    required: false
+    default: ""
   odpt-access-token:
     description: >-
       ODPT の consumer key。空にすると西武バス・京王バス・東急バスと
@@ -57,6 +61,30 @@ runs:
         path: data/N02-25
         key: n02-25
 
+    # HUB ZIP は未入手の改正版だけを取得する。公開リポジトリのキャッシュには暗号文だけを置く。
+    - name: Restore encrypted Aizu Bus edition
+      if: inputs.ptd-hs-access-key != ''
+      id: aizu-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/aizu-gtfs.tar.gpg
+        key: aizu-gtfs-v1-${{ hashFiles('data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json') }}
+
+    - name: Unpack cached Aizu Bus edition
+      if: steps.aizu-cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
+      run: |
+        dest=data/gtfs-cache/zz_gtfs_1020_fukushima_0148
+        mkdir -p "$dest"
+        if ! gpg --batch --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/aizu-gtfs.tar" --decrypt "$RUNNER_TEMP/aizu-gtfs.tar.gpg"; then
+          echo "::warning::会津バスのキャッシュを復号できないため配布元から再取得します"
+        else
+          tar -xf "$RUNNER_TEMP/aizu-gtfs.tar" -C "$dest"
+        fi
+
     - name: Fetch registered Saitama Open Data GTFS
       shell: bash
       env:
@@ -71,6 +99,7 @@ runs:
     - name: Build generated data
       shell: bash
       env:
+        PTD_HS_ACCESS_KEY: ${{ inputs.ptd-hs-access-key }}
         ODPT_ACCESS_TOKEN: ${{ inputs.odpt-access-token }}
       run: cargo run --profile tool -p stationapi-preprocessor 2>&1 | tee /tmp/preprocessor.log
 
@@ -94,6 +123,23 @@ runs:
         else
           echo "すべてのバスフィードを取り込んだ"
         fi
+
+    - name: Encrypt imported Aizu Bus edition
+      if: inputs.ptd-hs-access-key != '' && steps.aizu-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
+      run: |
+        tar -C data/gtfs-cache/zz_gtfs_1020_fukushima_0148 -cf - . |
+          gpg --batch --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/aizu-gtfs.tar.gpg" --symmetric
+
+    - name: Cache encrypted Aizu Bus edition
+      if: inputs.ptd-hs-access-key != '' && steps.aizu-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/aizu-gtfs.tar.gpg
+        key: ${{ steps.aizu-cache.outputs.cache-primary-key }}
 
     - name: Verify generated data
       shell: bash
