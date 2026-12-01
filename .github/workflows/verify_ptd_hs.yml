@@ -1,67 +1,99 @@
-name: Verify Aizu Bus PTD-HS feed
+name: Verify Aizu Bus StationAPI
 on:
   push:
     branches: [verify/ptd-hs-aizu]
     paths: [.github/workflows/verify_ptd_hs.yml]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 35
     steps:
-      - name: Verify current static GTFS
+      - uses: actions/checkout@v4
+        with:
+          ref: f5964f9cca07218f6b1e37ce6ad159d71e0bea12
+          persist-credentials: false
+      - name: Configure isolated data verification
+        run: |
+          find data/gtfs-feeds -name '*.json' ! -name 'zz_gtfs_1020_fukushima_0148.json' -delete
+          cat >> preprocessor/src/gtfs/registered.rs <<'RUST'
+
+          #[test]
+          fn verify_aizu_import() {
+              let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+              std::env::set_current_dir(root).unwrap();
+              let mut dataset = crate::rail::Dataset::load(Path::new("data")).unwrap();
+              dataset.generate_virtual_local_rail_services().unwrap();
+              let mut data = GtfsData::default();
+              load(&mut data, &mut dataset.companies).unwrap();
+              assert!(!data.routes.is_empty());
+              let n = dataset.types.len();
+              crate::gtfs::integrate::integrate(&mut dataset, &data).unwrap();
+              println!("routes={} patterns={}", data.routes.len(), dataset.types.len() - n);
+              assert!(dataset.types.len() > n);
+              crate::emit::write_all(&mut dataset, Path::new("generated")).unwrap();
+          }
+          RUST
+          cat >> src/repository.rs <<'RUST'
+
+          #[cfg(test)]
+          mod aizu_verification {
+              #[test]
+              fn verify_aizu_queries() {
+                  use super::tests::block_on;
+                  let schema = crate::graphql::build_schema(crate::interactor());
+                  let query = |q: String| {
+                      let response = block_on(schema.execute(q));
+                      assert!(response.errors.is_empty(), "{:?}", response.errors);
+                      response.data.into_json().unwrap()
+                  };
+                  let name = std::env::var("CHECK_STOP").unwrap();
+                  let literal = serde_json::to_string(&name).unwrap();
+                  let found = query(format!("{{ stationsByName(name:{literal}, limit:100, transportType:Bus) {{ id name line {{ company {{ id }} }} }} }}"));
+                  let source: Vec<Vec<String>> = serde_json::from_slice(&std::fs::read("/tmp/patterns.json").unwrap()).unwrap();
+                  for stop in found["stationsByName"].as_array().unwrap() {
+                      if stop["name"] != name || stop["line"]["company"]["id"] != 1545 { continue; }
+                      let id = &stop["id"];
+                      let types = query(format!("{{ stationTrainTypes(stationId:{id}) {{ groupId }} }}"));
+                      for ty in types["stationTrainTypes"].as_array().unwrap() {
+                          let group = &ty["groupId"];
+                          let result = query(format!("{{ lineGroupStations(lineGroupId:{group}, transportType:Bus) {{ name }} }}"));
+                          let ordered: Vec<_> = result["lineGroupStations"].as_array().unwrap().iter().map(|r|r["name"].as_str().unwrap()).collect();
+                          if source.iter().any(|pattern| *pattern == ordered) {
+                              println!("Station name search and GTFS order matched: {name}, {group}, {} stops", ordered.len());
+                              return;
+                          }
+                      }
+                  }
+                  panic!("No matching stop order for {name}");
+              }
+          }
+          RUST
+          sed -i "s/^    fn block_on</    pub(super) fn block_on</" src/repository.rs
+      - name: Import the registered feed
         env:
           PTD_HS_ACCESS_KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
+        run: cargo test --locked -p stationapi-preprocessor verify_aizu_import -- --nocapture
+      - name: Derive expected stop sequences from source
         shell: python
         run: |
-          import csv
-          import io
-          import json
-          import os
-          import zipfile
-          from datetime import datetime
-          from pathlib import PurePosixPath
-          from urllib.request import Request, urlopen
-          from zoneinfo import ZoneInfo
-
-          def request(method, **params):
-              req = Request("https://www.ptd-hs.jp/" + method, data=json.dumps(params).encode(),
-                            headers={"Content-Type": "application/json"})
-              with urlopen(req, timeout=60) as response:
-                  return response.read()
-
-          key = os.environ["PTD_HS_ACCESS_KEY"]
-          if not key:
-              raise SystemExit("PTD_HS_ACCESS_KEY is missing")
-          agencies = json.loads(request("GetAgencyList"))["Agency"]
-          agency, = [row for row in agencies if row["agency_id"] == "0702" and
-                     any(name in row["agency_name"] for name in ("会津乗合", "会津バス"))]
-          detail = json.loads(request("GetAgencyDetail", agency_id=agency["agency_id"]))
-          today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
-          versions = [row for row in detail["Datas"]
-                      if isinstance(row.get("expires"), dict) and
-                      row["expires"].get("start_date", "~") <= today <= row["expires"].get("end_date", "")]
-          version = max(versions or detail["Datas"], key=lambda row: row["timestamp"])["version"]
-          raw = request("GetContentData", uid=key, agency_id=agency["agency_id"],
-                        type="static", version=version)
-          if not zipfile.is_zipfile(io.BytesIO(raw)):
-              raise SystemExit("GetContentData did not return a GTFS ZIP")
-          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-              info, = [n for n in archive.namelist() if PurePosixPath(n).name == "feed_info.txt"]
-              with archive.open(info) as stream:
-                  edition = next(csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8-sig")))
-              first, last = edition["feed_start_date"], edition["feed_end_date"]
-              print(f"Service dates: {first} to {last}")
-              if not first <= today.replace("-", "") <= last:
-                  raise SystemExit("Selected edition is outside its service period")
-              print(f"agency={agency['agency_id']} version={version}")
-              for table in ("routes", "stops", "trips", "stop_times"):
-                  member, = [n for n in archive.namelist() if PurePosixPath(n).name == table + ".txt"]
-                  with archive.open(member) as stream:
-                      # Count CSV records without depending on the publisher's character encoding.
-                      rows = csv.reader(io.TextIOWrapper(stream, encoding="latin1", newline=""))
-                      next(rows)
-                      count = sum(1 for row in rows if row)
-                      if not count:
-                          raise SystemExit(f"{table} is empty")
-                      print(f"{table}={count}")
+          import csv, json, os
+          from collections import defaultdict, Counter
+          from pathlib import Path
+          cache, = Path("data/gtfs-cache").glob("*0148/*")
+          def rows(table):
+              with (cache / (table + ".txt")).open(encoding="utf-8-sig", newline="") as f:
+                  yield from csv.DictReader(f)
+          stops = {r["stop_id"]: r["stop_name"] for r in rows("stops")}
+          trips = defaultdict(list)
+          for r in rows("stop_times"):
+              trips[r["trip_id"]].append((int(r["stop_sequence"]), stops[r["stop_id"]]))
+          patterns = {tuple(name for _, name in sorted(trip)) for trip in trips.values() if len(trip) >= 3}
+          freq = Counter(p[0] for p in patterns)
+          stop = max(freq, key=lambda n: (("若松" in n and "駅" in n), freq[n]))
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              print("CHECK_STOP=" + stop, file=f)
+          Path("/tmp/patterns.json").write_text(json.dumps(list(patterns), ensure_ascii=False))
+      - name: Verify GraphQL name search and stop order
+        run: cargo test --locked -p stationapi-worker verify_aizu_queries -- --nocapture
