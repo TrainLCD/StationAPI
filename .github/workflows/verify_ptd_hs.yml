@@ -1,0 +1,61 @@
+name: Verify Aizu Bus PTD-HS feed
+on:
+  push:
+    branches: [verify/ptd-hs-aizu]
+    paths: [.github/workflows/verify_ptd_hs.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify current static GTFS
+        env:
+          PTD_HS_ACCESS_KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
+        shell: python
+        run: |
+          import csv
+          import io
+          import json
+          import os
+          import zipfile
+          from datetime import datetime
+          from pathlib import PurePosixPath
+          from urllib.request import Request, urlopen
+          from zoneinfo import ZoneInfo
+
+          def request(method, **params):
+              req = Request("https://www.ptd-hs.jp/" + method, data=json.dumps(params).encode(),
+                            headers={"Content-Type": "application/json"})
+              with urlopen(req, timeout=60) as response:
+                  return response.read()
+
+          key = os.environ["PTD_HS_ACCESS_KEY"]
+          if not key:
+              raise SystemExit("PTD_HS_ACCESS_KEY is missing")
+          agencies = json.loads(request("GetAgencyList"))["Agency"]
+          agency, = [row for row in agencies if row["agency_id"] == "0702" and
+                     any(name in row["agency_name"] for name in ("会津乗合", "会津バス"))]
+          detail = json.loads(request("GetAgencyDetail", agency_id=agency["agency_id"]))
+          today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
+          versions = [row for row in detail["Datas"]
+                      if row["expires"]["start_date"] <= today <= row["expires"]["end_date"]]
+          if not versions:
+              raise SystemExit("No currently valid edition")
+          version = max(versions, key=lambda row: row["timestamp"])["version"]
+          raw = request("GetContentData", uid=key, agency_id=agency["agency_id"],
+                        type="static", version=version)
+          if not zipfile.is_zipfile(io.BytesIO(raw)):
+              raise SystemExit("GetContentData did not return a GTFS ZIP")
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              print(f"agency={agency['agency_id']} version={version}")
+              for table in ("routes", "stops", "trips", "stop_times"):
+                  member, = [n for n in archive.namelist() if PurePosixPath(n).name == table + ".txt"]
+                  with archive.open(member) as stream:
+                      # Count CSV records without depending on the publisher's character encoding.
+                      rows = csv.reader(io.TextIOWrapper(stream, encoding="latin1", newline=""))
+                      next(rows)
+                      count = sum(1 for row in rows if row)
+                      if not count:
+                          raise SystemExit(f"{table} is empty")
+                      print(f"{table}={count}")
