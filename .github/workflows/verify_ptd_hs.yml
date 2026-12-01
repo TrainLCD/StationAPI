@@ -10,102 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: fd37f57100d87afe60fb4eeb17b8daa3fc3e56d3
-          persist-credentials: false
-      - name: Prepare planned registrations
+      - name: Resolve undated feed editions
         shell: python
-        run: |
-          import json
-          from pathlib import Path
-          for path, data in {"data/gtfs-feeds/zz_gtfs_1021_aomori_0064_ptd.json":{"name":"南部バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0205","version":"20261126144911"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","agencies":{"1420001006267":{"company_cd":1546,"company":{"name":"南部バス","kana":"ナンブバス","english":"Nanbu Bus","url":"http://www.nanbubus.co.jp/"}},"2000020022039":{"company_cd":1547,"company":{"name":"八戸圏域","kana":"ハチノヘケンイキ","english":"Hachinohe Area","url":"http://www.nanbubus.co.jp/"}}}},"data/gtfs-feeds/zz_gtfs_1022_iwate_0088_ptd.json":{"name":"岩手県北バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0301","version":"20261127133025"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1548,"company":{"name":"岩手県北バス","kana":"イワテケンポクバス","english":"Iwate Kenpoku Bus","url":"http://www.iwate-kenpokubus.co.jp/"}},"data/gtfs-feeds/zz_gtfs_1023_miyagi_0101_ptd.json":{"name":"気仙沼市路線バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"8000020042056","version":"20240315160521"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1549,"company":{"name":"気仙沼市コミュニティ","kana":"ケセンヌマシコミュニティ","english":"Kesennuma City Community Bus","url":"http://www.kesennuma.miyagi.jp/"}},"data/gtfs-feeds/zz_gtfs_1024_fukushima_0145_ptd.json":{"name":"福島交通","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0704","version":"20261201084948"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","agencies":{"2380002000917":{"company_cd":1550,"company":{"name":"カネハチタクシー","kana":"カネハチタクシー","english":"Kanehachi Taxi","url":"https://jumbo-taxi.net/"}},"2380002028999":{"company_cd":1551,"company":{"name":"東北アクセス","kana":"トウホクアクセス","english":"Tohoku Access","url":"https://touhoku-access.com/index.php"}},"7000020075213":{"company_cd":1552,"company":{"name":"三春町","kana":"ミハルマチ","english":"Miharu Town","url":"https://www.town.miharu.fukushima.jp/"}},"8000020075213":{"company_cd":1552,"company":{"name":"三春町","kana":"ミハルマチ","english":"Miharu Town","url":"https://www.town.miharu.fukushima.jp/"}},"9380001001389":{"company_cd":1553,"company":{"name":"福島交通","kana":"フクシマコウツウ","english":"Fukushima Transportation","url":"https://www.fukushima-koutu.co.jp/"}}}},"data/gtfs-feeds/zz_gtfs_1025_fukushima_0146_ptd.json":{"name":"みちのり空港連絡バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0003","version":"20261126095159"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","agencies":{"6050001006333":{"company_cd":1554,"company":{"name":"茨城交通","kana":"イバラキコウツウ","english":"Ibaraki Kotsu","url":"http://www.ibako.co.jp/"}},"2400001005014":{"company_cd":1548,"company":{"name":"岩手県北バス","kana":"イワテケンポクバス","english":"Iwate Kenpoku Bus","url":"http://www.iwate-kenpokubus.co.jp/"}},"9380001001389":{"company_cd":1553,"company":{"name":"福島交通","kana":"フクシマコウツウ","english":"Fukushima Transportation","url":"https://www.fukushima-koutu.co.jp/"}}}},"data/gtfs-feeds/zz_gtfs_1026_fukushima_0147_ptd.json":{"name":"みちのり高速バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0002","version":"20261126095157"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","agencies":{"6050001006333":{"company_cd":1554,"company":{"name":"茨城交通","kana":"イバラキコウツウ","english":"Ibaraki Kotsu","url":"http://www.ibako.co.jp/"}},"9380001001389":{"company_cd":1553,"company":{"name":"福島交通","kana":"フクシマコウツウ","english":"Fukushima Transportation","url":"https://www.fukushima-koutu.co.jp/"}},"1420001006267":{"company_cd":1546,"company":{"name":"南部バス","kana":"ナンブバス","english":"Nanbu Bus","url":"http://www.nanbubus.co.jp/"}},"2400001005014":{"company_cd":1548,"company":{"name":"岩手県北バス","kana":"イワテケンポクバス","english":"Iwate Kenpoku Bus","url":"http://www.iwate-kenpokubus.co.jp/"}},"5060001001128":{"company_cd":1555,"company":{"name":"関東自動車","kana":"カントウジドウシャ","english":"Kanto Transportation","url":"http://www.kantobus.co.jp/"}}}},"data/gtfs-feeds/zz_gtfs_1027_ibaraki_0153_ptd.json":{"name":"茨城交通","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0806","version":"20261105141226"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1554,"company":{"name":"茨城交通","kana":"イバラキコウツウ","english":"Ibaraki Kotsu","url":"http://www.ibako.co.jp/"}},"data/gtfs-feeds/zz_gtfs_1028_ibaraki_0158_ptd.json":{"name":"大洗町内循環バス「海遊号・なっちゃん号」","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"2000020083097","version":"20260929105600"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1556,"company":{"name":"大洗町","kana":"オオアライマチ","english":"Oarai Town","url":"https://www.town.oarai.lg.jp/cat1/koutsuu/junnkannbasu/13549/"}},"data/gtfs-feeds/zz_gtfs_1029_tochigi_0166_ptd.json":{"name":"関東自動車","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"0904","version":"20261119151451"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1555,"company":{"name":"関東自動車","kana":"カントウジドウシャ","english":"Kanto Transportation","url":"http://www.kantobus.co.jp/"}},"data/gtfs-feeds/zz_gtfs_1030_gunma_0188_ptd.json":{"name":"高山村たかやまバス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"3000020104281","version":"20260903110016"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1557,"company":{"name":"高山村コミュニティバス","kana":"タカヤマムラコミュニティバス","english":"Takayama Village Bus","url":"https://www.vill.takayama.gunma.jp/02chiiki/rosen-bus/schedule.html"}},"data/gtfs-feeds/zz_gtfs_1031_saitama_0211_ptd.json":{"name":"行田市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"2000020112062","version":"20260618095007"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1558,"company":{"name":"行田市","kana":"ギョウダシ","english":"Gyoda City","url":"https://www.city.gyoda.lg.jp/"}},"data/gtfs-feeds/zz_gtfs_1032_chiba_0217_ptd.json":{"name":"佐倉市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"8000020122122","version":"20260327114352"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1559,"company":{"name":"佐倉市コミュニティバス","kana":"サクラシコミュニティバス","english":"Sakura City Bus","url":"http://www.city.sakura.lg.jp/0000018049.html"}},"data/gtfs-feeds/zz_gtfs_1033_chiba_0226_ptd.json":{"name":"白井市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"1000020122327","version":"20261118141303"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1560,"company":{"name":"白井市コミュニティバス「ナッシー号」","kana":"シロイシコミュニティバスナッシーゴウ","english":"Shiroi City Bus","url":"https://www.city.shiroi.chiba.jp/kurashi/norimono/nashigo/7876.html"}},"data/gtfs-feeds/zz_gtfs_1034_tokyo_0232_ptd.json":{"name":"ウィラーエクスプレス(豊島区・IKEBUS)","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"1378","version":"20260917102758"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1561,"company":{"name":"WILLER EXPRESS","kana":"ウィラーエクスプレス","english":"WILLER EXPRESS","url":"https://travel.willer.co.jp/ikebus/"}},"data/gtfs-feeds/zz_gtfs_1035_niigata_0281_ptd.json":{"name":"頸城自動車","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"4110001018968","version":"20261126102957"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1562,"company":{"name":"頸城自動車","kana":"クビキジドウシャ","english":"Kubiki Jidosha","url":"https://www.marukei-g.com/"}},"data/gtfs-feeds/zz_gtfs_1036_niigata_0283_ptd.json":{"name":"くびき野バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"5110001018967","version":"20260806141422"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1563,"company":{"name":"くびき野バス","kana":"クビキノバス","english":"Kubikino Bus","url":"https://www.marukei-g.com/pages/42/"}},"data/gtfs-feeds/zz_gtfs_1037_ishikawa_0328_ptd.json":{"name":"七尾市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"4000020172022","version":"20250131094122"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1564,"company":{"name":"七尾市コミュニティ","kana":"ナナオシコミュニティ","english":"Nanao City Bus","url":"https://www.city.nanao.lg.jp/kikakuzaisei/aramashi/shisetsu/b-jikoku/index.html"}},"data/gtfs-feeds/zz_gtfs_1038_aichi_0449_ptd.json":{"name":"弥富市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"7000020232351","version":"20260331182452"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1565,"company":{"name":"弥富市コミュニティ","kana":"ヤトミシコミュニティ","english":"Yatomi City Bus","url":"https://www.city.yatomi.lg.jp/"}},"data/gtfs-feeds/zz_gtfs_1039_kyoto_0533_ptd.json":{"name":"南丹市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"4000020262137","version":"20260903105929"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1566,"company":{"name":"南丹市コミュニティ","kana":"ナンタンシコミュニティ","english":"Nantan City Bus","url":"https://www.city.nantan.kyoto.jp/www/index.html"}},"data/gtfs-feeds/zz_gtfs_1040_kyoto_0534_ptd.json":{"name":"京丹波町コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"2625","version":"20261105141235"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1567,"company":{"name":"京丹波町コミュニティ","kana":"キョウタンバチョウコミュニティ","english":"Kyotamba Town Bus","url":"http://www.town.kyotamba.kyoto.jp/0000005124.html"}},"data/gtfs-feeds/zz_gtfs_1041_hyogo_0536_ptd.json":{"name":"神戸市営バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"9000020281000","version":"20261119130838"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1568,"company":{"name":"神戸市バス","kana":"コウベシバス","english":"Kobe City Bus","url":"https://www.city.kobe.lg.jp/kurashi/access/kotsukyoku/index.html"}},"data/gtfs-feeds/zz_gtfs_1042_nara_0573_ptd.json":{"name":"香芝市コミュニティ","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"5000020292109","version":"20260330134259"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1569,"company":{"name":"香芝市コミュニティバス「カシバス」","kana":"カシバシコミュニティバスカシバス","english":"Kashiba City Bus","url":"https://www.city.kashiba.lg.jp/site/bus-community/"}},"data/gtfs-feeds/zz_gtfs_1043_fukuoka_0723_ptd.json":{"name":"北九州市営バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"4008","version":"20261105141233"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1570,"company":{"name":"北九州市営バス","kana":"キタキュウシュウシエイバス","english":"Kitakyushu City Bus","url":"https://kitakyushucity.jp/"}}}.items():
-              Path(path).write_text(json.dumps(data,ensure_ascii=False))
-      - name: Test import through the registered feed pipeline
         env:
-          PTD_HS_ACCESS_KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
+          KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
         run: |
-          cat >> preprocessor/src/gtfs/registered.rs <<'RUST'
-          #[test]
-          fn planned_ptd() {
-              let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-              std::env::set_current_dir(root).unwrap();
-              let mut all = GtfsData::default();
-              let mut dataset = crate::rail::Dataset::load(Path::new("data")).unwrap();
-              for entry in fs::read_dir("data/gtfs-feeds").unwrap() {
-                  let path = entry.unwrap().path();
-                  if !path.to_string_lossy().ends_with("_ptd.json") {continue;}
-                  let reg=RegisteredFeed::read(&path).unwrap();
-                  let mut data=GtfsData::default();
-                  let dl=reg.download();
-                  if let Err(e)=load_registration(&mut data,&mut dataset.companies,&reg,dl) {println!("SKIPPED {} {e}",reg.id);continue;}
-                  if data.routes.is_empty(){println!("SKIPPED {}",reg.id);continue;}
-                  let mut sample=crate::rail::Dataset::load(Path::new("data")).unwrap();
-                  if let Err(e)=crate::gtfs::integrate::integrate(&mut sample,&data){println!("SKIPPED {} {e}",reg.id);continue;}
-                  println!("IMPORTED {} {}",reg.id,data.routes.len());
-                  all.append_feed(data);
-              }
-              crate::gtfs::integrate::integrate(&mut dataset,&all).unwrap();
-              crate::emit::write_all(&mut dataset,Path::new("generated")).unwrap();
-          }
-          RUST
-          cargo test --locked -p stationapi-preprocessor planned_ptd -- --nocapture
-      - name: Verify search and stop sequences with publisher data
-        shell: python
-        run: |
-          import json,csv
-          from pathlib import Path
-          from collections import defaultdict
-          candidates={}
-          for folder in sorted(Path("data/gtfs-cache").glob("*_ptd/*")):
-              def read(table):
-                  with (folder/(table+".txt")).open(encoding="utf-8-sig",newline="") as f:
-                      return list(csv.DictReader(f))
-              try:
-                  cfg=json.loads((Path("data/gtfs-feeds")/(folder.parent.name+".json")).read_text())
-                  names={r['stop_id']:r['stop_name'] for r in read("stops")}
-                  trips=defaultdict(list)
-                  for r in read("stop_times"): trips[r['trip_id']].append((int(r['stop_sequence']),names[r['stop_id']]))
-                  all_patterns={tuple(n for _,n in sorted(t)) for t in trips.values() if len(t)>2}
-                  pats=sorted(all_patterns,key=lambda p:(len(p),p))
-                  codes=[cfg["company_cd"]] if "company_cd" in cfg else [x["company_cd"] for x in cfg["agencies"].values()]
-                  candidates[folder.parent.name]=[codes,pats]
-              except Exception as e: print("BAD SOURCE",folder.parent.name,str(e))
-          Path("/tmp/candidates").write_text(json.dumps(candidates))
-      - name: Query the generated StationAPI
-        run: |
-          sed -i 's/^    fn block_on</    pub(super) fn block_on</' src/repository.rs
-          cat >> src/repository.rs <<'RUST'
-          #[cfg(test)]
-          mod planned_check {
-              #[test]
-              fn query_planned_ptd(){
-                  let schema=crate::graphql::build_schema(crate::interactor());
-                  let q=|query:String|{
-                      let r=super::tests::block_on(schema.execute(query));
-                      assert!(r.errors.is_empty(),"{:?}",r.errors);
-                      r.data.into_json().unwrap()
-                  };
-                  let cases:std::collections::BTreeMap<String,(Vec<i64>,Vec<Vec<String>>)>=serde_json::from_slice(&std::fs::read("/tmp/candidates").unwrap()).unwrap();
-                  for (id,(codes,patterns)) in cases {
-                      let mut ok=false;
-                      'outer: for pat in patterns.iter().take(40){
-                          let name=serde_json::to_string(&pat[0]).unwrap();
-                          let s=q(format!("{{stationsByName(name:{name},transportType:Bus,limit:100){{id name line{{company{{id}}}}}}}}"));
-                          for stop in s["stationsByName"].as_array().unwrap() {
-                              if stop["name"]!=pat[0] || !stop["line"]["company"]["id"].as_i64().is_some_and(|c| codes.contains(&c)){continue;}
-                              let t=q(format!("{{stationTrainTypes(stationId:{}){{groupId}}}}",stop["id"]));
-                              for ty in t["stationTrainTypes"].as_array().unwrap() {
-                                  let g=&ty["groupId"];
-                                  let a=q(format!("{{lineGroupStations(lineGroupId:{g},transportType:Bus){{name}}}}"));
-                                  let order:Vec<_>=a["lineGroupStations"].as_array().unwrap().iter().map(|r|r["name"].as_str().unwrap()).collect();
-                                  if patterns.iter().any(|p|*p==order){println!("MATCH {id} {g} {} {}",order.len(),pat[0]);ok=true;break 'outer;}
-                              }
-                          }
-                      }
-                      if !ok {println!("UNMATCHED {id}");}
-                  }
-              }
-          }
-          RUST
-          cargo test --locked -p stationapi-worker query_planned_ptd -- --nocapture
+          import urllib.request, json, os, io, csv, zipfile
+          def api(method, **params):
+              url = "https://www.ptd-hs.jp/" + method
+              req = urllib.request.Request(url,data=json.dumps(params).encode(),headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=90) as response:
+                  return response.read()
+          from datetime import datetime
+          for number,code in [("362","4000020202134_0"),("621","6000020332020")]:
+              detail=json.loads(api("GetAgencyDetail",agency_id=code))["Datas"]
+              ver=max(detail,key=lambda r:r["timestamp"])["version"]
+              z=zipfile.ZipFile(io.BytesIO(api("GetContentData",uid=os.environ["KEY"],agency_id=code,version=ver,type="static")))
+              def rows(table):
+                  path=next((n for n in z.namelist() if n.split("/")[-1]==table+".txt"),None)
+                  return list(csv.DictReader(io.TextIOWrapper(z.open(path),encoding="utf-8-sig"))) if path else []
+              trips=rows("trips"); services={r["service_id"] for r in trips}
+              periods=[(r['start_date'],r['end_date']) for r in rows('calendar') if r["service_id"] in services and any(r[d]=="1" for d in ("monday","tuesday","wednesday","thursday","friday","saturday","sunday"))]
+              periods += [(r["date"],r["date"]) for r in rows("calendar_dates") if r["service_id"] in services and r["exception_type"]=="1"]
+              print("CALENDAR",number,code,ver,min(periods,default=None),max((j for i,j in periods),default=None),rows("agency"),flush=True)
