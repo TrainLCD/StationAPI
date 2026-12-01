@@ -5,6 +5,10 @@ description: >-
   手順を使うため composite action に切り出してある。
 
 inputs:
+  ptd-hs-access-key:
+    description: PTD-HS 静的 GTFS のアクセスキー
+    required: false
+    default: ""
   odpt-access-token:
     description: >-
       ODPT の consumer key。空にすると西武バス・京王バス・東急バスと
@@ -71,6 +75,7 @@ runs:
     - name: Build generated data
       shell: bash
       env:
+        PTD_HS_ACCESS_KEY: ${{ inputs.ptd-hs-access-key }}
         ODPT_ACCESS_TOKEN: ${{ inputs.odpt-access-token }}
       run: cargo run --profile tool -p stationapi-preprocessor 2>&1 | tee /tmp/preprocessor.log
 
