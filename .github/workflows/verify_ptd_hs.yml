@@ -10,8 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - name: List published agencies
+      - name: Inspect registered editions
         shell: python
+        env:
+          KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
         run: |
           import urllib.request, json, os, io, csv, zipfile
           def api(method, **params):
@@ -19,5 +21,30 @@ jobs:
               req = urllib.request.Request(url,data=json.dumps(params).encode(),headers={"Content-Type":"application/json"})
               with urllib.request.urlopen(req,timeout=90) as response:
                   return response.read()
-          for row in json.loads(api("GetAgencyList"))["Agency"]:
-              print("AGENCY",row["agency_id"],row["agency_name"])
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          today=datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y%m%d")
+          for number, code in {"64":"0205","88":"0301","101":"8000020042056","145":"0704","146":"0003","147":"0002","153":"0806","158":"2000020083097","166":"0904","188":"3000020104281","211":"2000020112062","217":"8000020122122","226":"1000020122327","232":"1378","281":"4110001018968","283":"5110001018967","328":"4000020172022","362":"4000020202134_0","449":"7000020232351","533":"4000020262137","534":"2625","536":"9000020281000","573":"5000020292109","621":"6000020332020","723":"4008"}.items():
+              try:
+                  detail=json.loads(api("GetAgencyDetail",agency_id=code))["Datas"]
+                  for info in sorted(detail,key=lambda x:x["timestamp"],reverse=True):
+                      ver=info["version"]
+                      interval=info.get("expires") or {}
+                      if isinstance(interval,dict) and interval.get("start_date","").replace("-","")>today: continue
+                      raw=api("GetContentData",agency_id=code,version=ver,uid=os.environ["KEY"],type="static")
+                      if not zipfile.is_zipfile(io.BytesIO(raw)):
+                          print("RESULT", number, code, "NOZIP", flush=True);break
+                      z=zipfile.ZipFile(io.BytesIO(raw))
+                      def rows(tab):
+                          path,=[p for p in z.namelist() if p.split("/")[-1]==tab+".txt"]
+                          return list(csv.DictReader(io.TextIOWrapper(z.open(path),encoding="utf-8-sig",newline="")))
+                      fi=rows("feed_info")[0]
+                      if fi["feed_start_date"]>today: continue
+                      if fi["feed_end_date"]<today:
+                          print("RESULT", number,code,"EXPIRED",fi["feed_end_date"]);break
+                      ag=rows("agency");rs=rows("routes");ts=rows("trips")
+                      print("RESULT",json.dumps([number,code,ver,[(a.get("agency_id"),a.get("agency_name"),a.get("agency_url")) for a in ag],len(rs),len(set(r["route_id"] for r in rs)-set(t["route_id"] for t in ts)),fi["feed_end_date"]],ensure_ascii=False),flush=True)
+                      break
+                  else: print("RESULT",number,code,"NO_CURRENT")
+              except Exception as e:
+                  print("RESULT",number,code,type(e).__name__,str(e)[:80],flush=True)
