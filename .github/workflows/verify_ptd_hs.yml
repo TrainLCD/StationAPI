@@ -16,7 +16,6 @@ jobs:
           persist-credentials: false
       - name: Configure isolated data verification
         run: |
-          find data/gtfs-feeds -name '*.json' ! -name 'zz_gtfs_1020_fukushima_0148.json' -delete
           cat >> preprocessor/src/gtfs/registered.rs <<'RUST'
 
           #[test]
@@ -26,7 +25,9 @@ jobs:
               let mut dataset = crate::rail::Dataset::load(Path::new("data")).unwrap();
               dataset.generate_virtual_local_rail_services().unwrap();
               let mut data = GtfsData::default();
-              load(&mut data, &mut dataset.companies).unwrap();
+              let reg = RegisteredFeed::read(Path::new("data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json")).unwrap();
+              let acquired = reg.download();
+              load_registration(&mut data, &mut dataset.companies, &reg, acquired).unwrap();
               assert!(!data.routes.is_empty());
               let n = dataset.types.len();
               crate::gtfs::integrate::integrate(&mut dataset, &data).unwrap();
