@@ -150,8 +150,10 @@ impl<'a> RegisteredFeed<'a> {
         );
         if let Some(edition) = &registration.ptd_hs {
             ensure!(
-                !edition.agency_id.is_empty()
-                    && edition.agency_id.bytes().all(|b| b.is_ascii_digit())
+                edition
+                    .agency_id
+                    .split('_')
+                    .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
                     && edition.version.len() == 14
                     && edition.version.bytes().all(|b| b.is_ascii_digit()),
                 "PTD-HS の配布先・事業者 ID・版が不正"
