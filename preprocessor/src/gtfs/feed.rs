@@ -237,11 +237,7 @@ fn download_with(feed: &GtfsFeed, edition: Option<(&str, &str)>) -> Result<()> {
     }
 }
 
-fn download_and_extract(
-    feed: &GtfsFeed,
-    path: &Path,
-    edition: Option<(&str, &str)>,
-) -> Result<()> {
+fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &str)>) -> Result<()> {
     info!("{} の GTFS を取得する", feed.name);
 
     // `without_url()` で URL を落とす。付けたままだと acl:consumerKey が

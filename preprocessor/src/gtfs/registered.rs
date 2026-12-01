@@ -144,10 +144,13 @@ impl<'a> RegisteredFeed<'a> {
         );
         validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
         let mut cache = format!("data/gtfs-cache/{id}");
+        ensure!(
+            (registration.url == feed::PTD_HS_URL) == registration.ptd_hs.is_some(),
+            "PTD-HS の配布先には事業者 ID と版を指定してください"
+        );
         if let Some(edition) = &registration.ptd_hs {
             ensure!(
-                registration.url == feed::PTD_HS_URL
-                    && !edition.agency_id.is_empty()
+                !edition.agency_id.is_empty()
                     && edition.agency_id.bytes().all(|b| b.is_ascii_digit())
                     && edition.version.len() == 14
                     && edition.version.bytes().all(|b| b.is_ascii_digit()),

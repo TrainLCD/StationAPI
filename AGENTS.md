@@ -23,7 +23,7 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
 - No database. The data is embedded into the WASM binary at build time.
 - Environment variables:
   - `ODPT_ACCESS_TOKEN` – ODPT consumer key used to download authenticated data such as Seibu Bus GTFS, Keio Bus GTFS, Tokyu Bus JSON, and the Tokyu-operated Ota, Shinagawa, and Meguro community bus GTFS feeds. Only used by `preprocessor`.
-  - `PTD_HS_ACCESS_KEY` – repository secret for authenticated PTD-HS static GTFS. The preprocessor posts to the fixed HUB endpoint and caches each registered agency/version separately. See `data/gtfs-feeds/README.md`.
+  - `PTD_HS_ACCESS_KEY` – repository secret for authenticated PTD-HS static GTFS. The preprocessor posts to the fixed HUB endpoint and caches each registered agency/version separately. Deploy builds reuse the Aizu edition via a symmetric GPG-encrypted Actions cache. See `data/gtfs-feeds/README.md`.
   - `DISABLE_BUS_FEATURE` – set to `true` to build rail-only data.
 - Keep local secrets in `.env.local` (git-ignored) and export them before running `make data`.
 - `make data` also downloads the MLIT National Land Numerical Information railway data (N02, about 13 MB, no token) and caches its track GeoJSON under `data/N02-25/` (git-ignored). Unlike a bus feed, a failed download fails `preprocessor` — silently shipping data without track lengths would turn every `trackDistanceFromPrevious` into `null`.
