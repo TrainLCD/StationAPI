@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f5964f9cca07218f6b1e37ce6ad159d71e0bea12
+          ref: fd37f57100d87afe60fb4eeb17b8daa3fc3e56d3
           persist-credentials: false
       - name: Configure isolated data verification
         run: |
@@ -98,3 +98,23 @@ jobs:
           Path("/tmp/patterns.json").write_text(json.dumps(list(patterns), ensure_ascii=False))
       - name: Verify GraphQL name search and stop order
         run: cargo test --locked -p stationapi-worker verify_aizu_queries -- --nocapture
+      - name: Verify encrypted edition cache round trip
+        shell: python
+        run: |
+          import hashlib, os, shutil, subprocess
+          from pathlib import Path
+          import yaml
+          steps = yaml.safe_load(Path(".github/actions/build-worker/action.yml").read_text())["runs"]["steps"]
+          commands = {step["name"]: step.get("run") for step in steps}
+          def run(name):
+              subprocess.run(["bash", "-eo", "pipefail", "-c", commands[name]], check=True,
+                             env={**os.environ, "PASSPHRASE": "ci-round-trip-only"})
+          cache, = Path("data/gtfs-cache").glob("*0148/*")
+          def digests():
+              return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in cache.iterdir() if p.is_file()}
+          expected = digests()
+          assert "stops.txt" in expected
+          run("Encrypt imported Aizu Bus edition")
+          shutil.rmtree(cache)
+          run("Unpack cached Aizu Bus edition")
+          assert expected == digests()
