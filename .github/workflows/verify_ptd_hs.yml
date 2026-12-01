@@ -1,4 +1,4 @@
-name: Verify Aizu Bus StationAPI
+name: Verify planned PTD-HS feeds
 on:
   push:
     branches: [verify/ptd-hs-aizu]
@@ -8,113 +8,16 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: fd37f57100d87afe60fb4eeb17b8daa3fc3e56d3
-          persist-credentials: false
-      - name: Configure isolated data verification
-        run: |
-          cat >> preprocessor/src/gtfs/registered.rs <<'RUST'
-
-          #[test]
-          fn verify_aizu_import() {
-              let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-              std::env::set_current_dir(root).unwrap();
-              let mut dataset = crate::rail::Dataset::load(Path::new("data")).unwrap();
-              dataset.generate_virtual_local_rail_services().unwrap();
-              let mut data = GtfsData::default();
-              let reg = RegisteredFeed::read(Path::new("data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json")).unwrap();
-              let acquired = reg.download();
-              load_registration(&mut data, &mut dataset.companies, &reg, acquired).unwrap();
-              assert!(!data.routes.is_empty());
-              let n = dataset.types.len();
-              crate::gtfs::integrate::integrate(&mut dataset, &data).unwrap();
-              println!("routes={} patterns={}", data.routes.len(), dataset.types.len() - n);
-              assert!(dataset.types.len() > n);
-              crate::emit::write_all(&mut dataset, Path::new("generated")).unwrap();
-          }
-          RUST
-          cat >> src/repository.rs <<'RUST'
-
-          #[cfg(test)]
-          mod aizu_verification {
-              #[test]
-              fn verify_aizu_queries() {
-                  use super::tests::block_on;
-                  let schema = crate::graphql::build_schema(crate::interactor());
-                  let query = |q: String| {
-                      let response = block_on(schema.execute(q));
-                      assert!(response.errors.is_empty(), "{:?}", response.errors);
-                      response.data.into_json().unwrap()
-                  };
-                  let name = std::env::var("CHECK_STOP").unwrap();
-                  let literal = serde_json::to_string(&name).unwrap();
-                  let found = query(format!("{{ stationsByName(name:{literal}, limit:100, transportType:Bus) {{ id name line {{ company {{ id }} }} }} }}"));
-                  let source: Vec<Vec<String>> = serde_json::from_slice(&std::fs::read("/tmp/patterns.json").unwrap()).unwrap();
-                  for stop in found["stationsByName"].as_array().unwrap() {
-                      if stop["name"] != name || stop["line"]["company"]["id"] != 1545 { continue; }
-                      let id = &stop["id"];
-                      let types = query(format!("{{ stationTrainTypes(stationId:{id}) {{ groupId }} }}"));
-                      for ty in types["stationTrainTypes"].as_array().unwrap() {
-                          let group = &ty["groupId"];
-                          let result = query(format!("{{ lineGroupStations(lineGroupId:{group}, transportType:Bus) {{ name }} }}"));
-                          let ordered: Vec<_> = result["lineGroupStations"].as_array().unwrap().iter().map(|r|r["name"].as_str().unwrap()).collect();
-                          if source.iter().any(|pattern| *pattern == ordered) {
-                              println!("Station name search and GTFS order matched: {name}, {group}, {} stops", ordered.len());
-                              return;
-                          }
-                      }
-                  }
-                  panic!("No matching stop order for {name}");
-              }
-          }
-          RUST
-          sed -i "s/^    fn block_on</    pub(super) fn block_on</" src/repository.rs
-      - name: Import the registered feed
-        env:
-          PTD_HS_ACCESS_KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
-        run: cargo test --locked -p stationapi-preprocessor verify_aizu_import -- --nocapture
-      - name: Derive expected stop sequences from source
+      - name: List published agencies
         shell: python
         run: |
-          import csv, json, os
-          from collections import defaultdict, Counter
-          from pathlib import Path
-          cache, = Path("data/gtfs-cache").glob("*0148/*")
-          def rows(table):
-              with (cache / (table + ".txt")).open(encoding="utf-8-sig", newline="") as f:
-                  yield from csv.DictReader(f)
-          stops = {r["stop_id"]: r["stop_name"] for r in rows("stops")}
-          trips = defaultdict(list)
-          for r in rows("stop_times"):
-              trips[r["trip_id"]].append((int(r["stop_sequence"]), stops[r["stop_id"]]))
-          patterns = {tuple(name for _, name in sorted(trip)) for trip in trips.values() if len(trip) >= 3}
-          freq = Counter(p[0] for p in patterns)
-          stop = max(freq, key=lambda n: (("若松" in n and "駅" in n), freq[n]))
-          with open(os.environ["GITHUB_ENV"], "a") as f:
-              print("CHECK_STOP=" + stop, file=f)
-          Path("/tmp/patterns.json").write_text(json.dumps(list(patterns), ensure_ascii=False))
-      - name: Verify GraphQL name search and stop order
-        run: cargo test --locked -p stationapi-worker verify_aizu_queries -- --nocapture
-      - name: Verify encrypted edition cache round trip
-        shell: python
-        run: |
-          import hashlib, os, shutil, subprocess
-          from pathlib import Path
-          import yaml
-          steps = yaml.safe_load(Path(".github/actions/build-worker/action.yml").read_text())["runs"]["steps"]
-          commands = {step["name"]: step.get("run") for step in steps}
-          def run(name):
-              subprocess.run(["bash", "-eo", "pipefail", "-c", commands[name]], check=True,
-                             env={**os.environ, "PASSPHRASE": "ci-round-trip-only"})
-          cache, = Path("data/gtfs-cache").glob("*0148/*")
-          def digests():
-              return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in cache.iterdir() if p.is_file()}
-          expected = digests()
-          assert "stops.txt" in expected
-          run("Encrypt imported Aizu Bus edition")
-          shutil.rmtree(cache)
-          run("Unpack cached Aizu Bus edition")
-          assert expected == digests()
+          import urllib.request, json, os, io, csv, zipfile
+          def api(method, **params):
+              url = "https://www.ptd-hs.jp/" + method
+              req = urllib.request.Request(url,data=json.dumps(params).encode(),headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=90) as response:
+                  return response.read()
+          for row in json.loads(api("GetAgencyList"))["Agency"]:
+              print("AGENCY",row["agency_id"],row["agency_name"])
