@@ -10,26 +10,105 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - name: Resolve undated feed editions
+      - uses: actions/checkout@v4
+        with:
+          ref: fd37f57100d87afe60fb4eeb17b8daa3fc3e56d3
+          persist-credentials: false
+      - name: Prepare planned registrations
         shell: python
-        env:
-          KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
         run: |
-          import urllib.request, json, os, io, csv, zipfile
-          def api(method, **params):
-              url = "https://www.ptd-hs.jp/" + method
-              req = urllib.request.Request(url,data=json.dumps(params).encode(),headers={"Content-Type":"application/json"})
-              with urllib.request.urlopen(req,timeout=90) as response:
-                  return response.read()
-          from datetime import datetime
-          for number,code in [("362","4000020202134_0"),("621","6000020332020")]:
-              detail=json.loads(api("GetAgencyDetail",agency_id=code))["Datas"]
-              ver=max(detail,key=lambda r:r["timestamp"])["version"]
-              z=zipfile.ZipFile(io.BytesIO(api("GetContentData",uid=os.environ["KEY"],agency_id=code,version=ver,type="static")))
-              def rows(table):
-                  path=next((n for n in z.namelist() if n.split("/")[-1]==table+".txt"),None)
-                  return list(csv.DictReader(io.TextIOWrapper(z.open(path),encoding="utf-8-sig"))) if path else []
-              trips=rows("trips"); services={r["service_id"] for r in trips}
-              periods=[(r['start_date'],r['end_date']) for r in rows('calendar') if r["service_id"] in services and any(r[d]=="1" for d in ("monday","tuesday","wednesday","thursday","friday","saturday","sunday"))]
-              periods += [(r["date"],r["date"]) for r in rows("calendar_dates") if r["service_id"] in services and r["exception_type"]=="1"]
-              print("CALENDAR",number,code,ver,min(periods,default=None),max((j for i,j in periods),default=None),rows("agency"),flush=True)
+          import json
+          from pathlib import Path
+          for path, data in {"data/gtfs-feeds/zz_gtfs_1044_nagano_0362_ptd.json":{"name":"飯山市内バス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"4000020202134_0","version":"20261126095200"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","agencies":{"5100001002583":{"company":{"name":"長電バス","name_full":"長電バス株式会社","kana":"ナガデンバス","english":"Nagaden Bus","url":"https://www.nagadenbus.co.jp/"},"company_cd":1149},"4000020202134":{"company":{"name":"飯山市","name_full":"飯山市","kana":"イイヤマシ","english":"Iiyama City","url":"https://www.city.iiyama.nagano.jp/soshiki/kikakuzaisei/54359/public_traffic/bus-all.htm"},"company_cd":1154},"7000020205621":{"company_cd":1571,"company":{"name":"木島平村","kana":"キジマダイラムラ","english":"Kijimadaira Village","url":"http://www.vill.kijimadaira.lg.jp/"}},"6000020205630":{"company_cd":1572,"company":{"name":"野沢温泉村","kana":"ノザワオンセンムラ","english":"Nozawaonsen Village","url":"http://www.vill.nozawaonsen.nagano.jp/"}},"6000020152170":{"company_cd":1573,"company":{"name":"妙高市","kana":"ミョウコウシ","english":"Myoko City","url":"https://www.city.myoko.niigata.jp/"}},"2100001012288":{"company_cd":1574,"company":{"name":"北志賀竜王マウンテンパーク","kana":"キタシガリュウオウマウンテンパーク","english":"Ryuoo Mountain Park","url":"https://www.ryuoo.com/"}},"2110002025189":{"company_cd":1575,"company":{"name":"妙高高原観光バス","kana":"ミョウコウコウゲンカンコウバス","english":"Myoko Kogen Kanko Bus","url":"https://www.mkkbus.com/"}}}},"data/gtfs-feeds/zz_gtfs_1045_okayama_0621_ptd.json":{"name":"倉敷市コミュニティバス","url":"https://www.ptd-hs.jp/GetContentData","ptd_hs":{"agency_id":"6000020332020","version":"20260831143253"},"source":"https://www.ptd-hs.jp/","license":"公共交通データHUBシステム利用規約","company_cd":1576,"company":{"name":"倉敷市コミュニティ","kana":"クラシキシコミュニティ","english":"Kurashiki City Community Bus","url":"https://www.city.kurashiki.okayama.jp/"}}}.items():
+              Path(path).write_text(json.dumps(data,ensure_ascii=False))
+      - name: Test import through the registered feed pipeline
+        env:
+          PTD_HS_ACCESS_KEY: ${{ secrets.PTD_HS_ACCESS_KEY }}
+        run: |
+          sed -i "s/edition.agency_id.bytes().all(|b| b.is_ascii_digit())/edition.agency_id.split(\x27_\x27).all(|s| !s.is_empty() \&\& s.bytes().all(|b| b.is_ascii_digit()))/" preprocessor/src/gtfs/registered.rs
+          cat >> preprocessor/src/gtfs/registered.rs <<'RUST'
+          #[test]
+          fn planned_ptd() {
+              let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+              std::env::set_current_dir(root).unwrap();
+              let mut all = GtfsData::default();
+              let mut dataset = crate::rail::Dataset::load(Path::new("data")).unwrap();
+              for entry in fs::read_dir("data/gtfs-feeds").unwrap() {
+                  let path = entry.unwrap().path();
+                  if !path.to_string_lossy().ends_with("_ptd.json") {continue;}
+                  let reg=RegisteredFeed::read(&path).unwrap();
+                  let mut data=GtfsData::default();
+                  let dl=reg.download();
+                  if let Err(e)=load_registration(&mut data,&mut dataset.companies,&reg,dl) {println!("SKIPPED {} {e}",reg.id);continue;}
+                  if data.routes.is_empty(){println!("SKIPPED {}",reg.id);continue;}
+                  let mut sample=crate::rail::Dataset::load(Path::new("data")).unwrap();
+                  if let Err(e)=crate::gtfs::integrate::integrate(&mut sample,&data){println!("SKIPPED {} {e}",reg.id);continue;}
+                  println!("IMPORTED {} {}",reg.id,data.routes.len());
+                  all.append_feed(data);
+              }
+              crate::gtfs::integrate::integrate(&mut dataset,&all).unwrap();
+              crate::emit::write_all(&mut dataset,Path::new("generated")).unwrap();
+          }
+          RUST
+          cargo test --locked -p stationapi-preprocessor planned_ptd -- --nocapture
+      - name: Verify search and stop sequences with publisher data
+        shell: python
+        run: |
+          import json,csv
+          from pathlib import Path
+          from collections import defaultdict
+          candidates={}
+          for folder in sorted(Path("data/gtfs-cache").glob("*_ptd/*")):
+              def read(table):
+                  with (folder/(table+".txt")).open(encoding="utf-8-sig",newline="") as f:
+                      return list(csv.DictReader(f))
+              try:
+                  cfg=json.loads((Path("data/gtfs-feeds")/(folder.parent.name+".json")).read_text())
+                  if "0362" in folder.parent.name:
+                      print("IIYAMA",[(r["route_id"],r["agency_id"],r.get("route_short_name"),r.get("route_long_name")) for r in read("routes")])
+                  names={r['stop_id']:r['stop_name'] for r in read("stops")}
+                  trips=defaultdict(list)
+                  for r in read("stop_times"): trips[r['trip_id']].append((int(r['stop_sequence']),names[r['stop_id']]))
+                  all_patterns={tuple(n for _,n in sorted(t)) for t in trips.values() if len(t)>2}
+                  pats=sorted(all_patterns,key=lambda p:(len(p),p))
+                  codes=[cfg["company_cd"]] if "company_cd" in cfg else [x["company_cd"] for x in cfg["agencies"].values()]
+                  candidates[folder.parent.name]=[codes,pats]
+              except Exception as e: print("BAD SOURCE",folder.parent.name,str(e))
+          Path("/tmp/candidates").write_text(json.dumps(candidates))
+      - name: Query the generated StationAPI
+        run: |
+          sed -i 's/^    fn block_on</    pub(super) fn block_on</' src/repository.rs
+          cat >> src/repository.rs <<'RUST'
+          #[cfg(test)]
+          mod planned_check {
+              #[test]
+              fn query_planned_ptd(){
+                  let schema=crate::graphql::build_schema(crate::interactor());
+                  let q=|query:String|{
+                      let r=super::tests::block_on(schema.execute(query));
+                      assert!(r.errors.is_empty(),"{:?}",r.errors);
+                      r.data.into_json().unwrap()
+                  };
+                  let cases:std::collections::BTreeMap<String,(Vec<i64>,Vec<Vec<String>>)>=serde_json::from_slice(&std::fs::read("/tmp/candidates").unwrap()).unwrap();
+                  for (id,(codes,patterns)) in cases {
+                      let mut ok=false;
+                      'outer: for pat in patterns.iter().take(40){
+                          let name=serde_json::to_string(&pat[0]).unwrap();
+                          let s=q(format!("{{stationsByName(name:{name},transportType:Bus,limit:100){{id name line{{company{{id}}}}}}}}"));
+                          for stop in s["stationsByName"].as_array().unwrap() {
+                              if stop["name"]!=pat[0] || !stop["line"]["company"]["id"].as_i64().is_some_and(|c| codes.contains(&c)){continue;}
+                              let t=q(format!("{{stationTrainTypes(stationId:{}){{groupId}}}}",stop["id"]));
+                              for ty in t["stationTrainTypes"].as_array().unwrap() {
+                                  let g=&ty["groupId"];
+                                  let a=q(format!("{{lineGroupStations(lineGroupId:{g},transportType:Bus){{name}}}}"));
+                                  let order:Vec<_>=a["lineGroupStations"].as_array().unwrap().iter().map(|r|r["name"].as_str().unwrap()).collect();
+                                  if patterns.iter().any(|p|*p==order){println!("MATCH {id} {g} {} {}",order.len(),pat[0]);ok=true;break 'outer;}
+                              }
+                          }
+                      }
+                      if !ok {println!("UNMATCHED {id}");}
+                  }
+              }
+          }
+          RUST
+          cargo test --locked -p stationapi-worker query_planned_ptd -- --nocapture
