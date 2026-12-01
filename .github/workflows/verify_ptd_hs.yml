@@ -39,15 +39,21 @@ jobs:
           detail = json.loads(request("GetAgencyDetail", agency_id=agency["agency_id"]))
           today = datetime.now(ZoneInfo("Asia/Tokyo")).date().isoformat()
           versions = [row for row in detail["Datas"]
-                      if row["expires"]["start_date"] <= today <= row["expires"]["end_date"]]
-          if not versions:
-              raise SystemExit("No currently valid edition")
-          version = max(versions, key=lambda row: row["timestamp"])["version"]
+                      if isinstance(row.get("expires"), dict) and
+                      row["expires"].get("start_date", "~") <= today <= row["expires"].get("end_date", "")]
+          version = max(versions or detail["Datas"], key=lambda row: row["timestamp"])["version"]
           raw = request("GetContentData", uid=key, agency_id=agency["agency_id"],
                         type="static", version=version)
           if not zipfile.is_zipfile(io.BytesIO(raw)):
               raise SystemExit("GetContentData did not return a GTFS ZIP")
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              info, = [n for n in archive.namelist() if PurePosixPath(n).name == "feed_info.txt"]
+              with archive.open(info) as stream:
+                  edition = next(csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8-sig")))
+              first, last = edition["feed_start_date"], edition["feed_end_date"]
+              print(f"Service dates: {first} to {last}")
+              if not first <= today.replace("-", "") <= last:
+                  raise SystemExit("Selected edition is outside its service period")
               print(f"agency={agency['agency_id']} version={version}")
               for table in ("routes", "stops", "trips", "stop_times"):
                   member, = [n for n in archive.namelist() if PurePosixPath(n).name == table + ".txt"]
