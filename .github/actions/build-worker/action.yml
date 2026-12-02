@@ -62,27 +62,28 @@ runs:
         key: n02-25
 
     # HUB ZIP は未入手の改正版だけを取得する。公開リポジトリのキャッシュには暗号文だけを置く。
-    - name: Restore encrypted Aizu Bus edition
+    - name: Restore encrypted PTD-HS editions
       if: inputs.ptd-hs-access-key != ''
-      id: aizu-cache
+      id: ptd-cache
       uses: actions/cache/restore@v4
       with:
-        path: ${{ runner.temp }}/aizu-gtfs.tar.gpg
-        key: aizu-gtfs-v1-${{ hashFiles('data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json') }}
+        path: ${{ runner.temp }}/ptd-gtfs.tar.gpg
+        key: ptd-gtfs-v1-${{ hashFiles('data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json', 'data/gtfs-feeds/*_ptd.json') }}
+        restore-keys: ptd-gtfs-v1-
 
-    - name: Unpack cached Aizu Bus edition
-      if: steps.aizu-cache.outputs.cache-hit == 'true'
+    - name: Unpack cached PTD-HS editions
+      if: steps.ptd-cache.outputs.cache-matched-key != ''
       shell: bash
       env:
         PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
       run: |
-        dest=data/gtfs-cache/zz_gtfs_1020_fukushima_0148
+        dest=data/gtfs-cache
         mkdir -p "$dest"
-        if ! gpg --batch --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
-            --output "$RUNNER_TEMP/aizu-gtfs.tar" --decrypt "$RUNNER_TEMP/aizu-gtfs.tar.gpg"; then
-          echo "::warning::会津バスのキャッシュを復号できないため配布元から再取得します"
+        if ! gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/ptd-gtfs.tar" --decrypt "$RUNNER_TEMP/ptd-gtfs.tar.gpg"; then
+          echo "::warning::PTD-HSのキャッシュを復号できないため配布元から再取得します"
         else
-          tar -xf "$RUNNER_TEMP/aizu-gtfs.tar" -C "$dest"
+          tar -xf "$RUNNER_TEMP/ptd-gtfs.tar" -C "$dest"
         fi
 
     - name: Fetch registered Saitama Open Data GTFS
@@ -124,22 +125,28 @@ runs:
           echo "すべてのバスフィードを取り込んだ"
         fi
 
-    - name: Encrypt imported Aizu Bus edition
-      if: inputs.ptd-hs-access-key != '' && steps.aizu-cache.outputs.cache-hit != 'true'
+    - name: Encrypt imported PTD-HS editions
+      if: inputs.ptd-hs-access-key != '' && steps.ptd-cache.outputs.cache-hit != 'true'
       shell: bash
       env:
         PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
       run: |
-        tar -C data/gtfs-cache/zz_gtfs_1020_fukushima_0148 -cf - . |
-          gpg --batch --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
-            --output "$RUNNER_TEMP/aizu-gtfs.tar.gpg" --symmetric
+        for manifest in data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json data/gtfs-feeds/*_ptd.json; do
+          [[ -f "$manifest" ]] || continue
+          edition=$(jq -er '.ptd_hs | .agency_id + "-" + .version' "$manifest")
+          name=$(basename "$manifest" .json)
+          echo "$name/$edition"
+        done > "$RUNNER_TEMP/ptd-editions"
+        tar -C data/gtfs-cache -cf - -T "$RUNNER_TEMP/ptd-editions" |
+          gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/ptd-gtfs.tar.gpg" --symmetric
 
-    - name: Cache encrypted Aizu Bus edition
-      if: inputs.ptd-hs-access-key != '' && steps.aizu-cache.outputs.cache-hit != 'true'
+    - name: Cache encrypted PTD-HS editions
+      if: inputs.ptd-hs-access-key != '' && steps.ptd-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
-        path: ${{ runner.temp }}/aizu-gtfs.tar.gpg
-        key: ${{ steps.aizu-cache.outputs.cache-primary-key }}
+        path: ${{ runner.temp }}/ptd-gtfs.tar.gpg
+        key: ${{ steps.ptd-cache.outputs.cache-primary-key }}
 
     - name: Verify generated data
       shell: bash
