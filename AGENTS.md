@@ -173,3 +173,15 @@ Nearby bus stops are stored as per-line records, so do not truncate candidates a
 - **Report evidence precisely.** Separate planned checks from completed checks and automated tests from real UI or deployed-service verification. Do not call behavior unchanged, data unused, or a fix verified until the relevant path has been checked. State any remaining validation limits in the PR.
 
 For this API, trace GraphQL resolvers through use cases, repositories, indexes, and DTOs to the returned fields and known client consumers. Check rail and bus paths, stop groups, candidate limits and distance filters together; preserve IDs, ordering, and null behavior outside the approved fix.
+
+## PR 提出前のローカルレビュー
+
+すべての PR で、提出前にコーディングエージェントがローカルの作業ツリーでベースブランチとの全差分をレビューする。人・Bot・エージェントによる提出、ドラフト、依存更新、リリース・カナリアも対象とする。自動作成元で実行できない場合は、担当者がローカルレビューを手配する。
+
+要修正の指摘を解消し、最終差分を再レビューしてから提出する。新しいコミットを push した場合やベースブランチを変更した場合は再レビューし、本文の記録を更新する。テストや GitHub 上のレビューは別途、既存の要件に従う。
+
+PR 本文には確認内容と指摘への対応を記載し、次の形式の行を1つ添える。SHA は `git rev-parse HEAD` の完全な値を使い、プレースホルダーは実際の値に置き換える。
+
+```text
+Local-Agent-Review: PASS <head SHA> <base branch> by <agent name>
+```
