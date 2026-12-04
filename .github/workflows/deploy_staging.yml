@@ -11,6 +11,7 @@ on:
       - "src/**"
       - "schema/**"
       - "scripts/compare_schema.py"
+      - "scripts/build_worker.py"
       - "stationapi/**"
       - "preprocessor/**"
       - "data/**"
@@ -58,7 +59,7 @@ jobs:
           fail-on-missing-bus-feeds: "true"
           wrangler-version: ${{ env.WRANGLER_VERSION }}
 
-      # wrangler deploy は wrangler.jsonc の build.command (worker-build --release)
+      # wrangler deploy は wrangler.jsonc の build.command (python3 scripts/build_worker.py)
       # を必ず実行し、これを飛ばすフラグは無い。直前のビルドで generated/ が
       # 揃っているので、検証したのと同じ入力から同じ wasm が組み上がる。
       #
