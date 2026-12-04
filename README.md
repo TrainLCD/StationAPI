@@ -103,8 +103,9 @@ Do you like this project? Join our Discord community!
 
 ## Development
 
-The build packs rail data and search indexes into Wasm. Bus stop sequences and their
-service types are published alongside the Worker as versioned Static Assets.
+The build packs rail data and search indexes into Wasm. Bus lines whose services
+all stay on one line use versioned Static Assets for stop sequences and service
+types. Lines with a service that spans multiple lines keep all their services in Wasm.
 
 ```bash
 rustup target add wasm32-unknown-unknown

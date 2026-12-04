@@ -20,7 +20,7 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
 ## Tooling and Environment
 - Rust: Use the stable toolchain (`rustup default stable`) plus the wasm target (`rustup target add wasm32-unknown-unknown`).
 - `worker-build` (`cargo install worker-build --locked`) and `wrangler` are needed to build and run the Worker.
-- Rail data and stop search indexes are embedded in WASM. Single-line bus stop sequences and their service types are packaged in versioned Workers Static Assets. The repository loads pages for the requested lines or service groups through the internal BUS_ASSETS binding.
+- Rail data and stop search indexes are embedded in WASM. A bus line uses versioned Workers Static Assets for its stop sequences and service types only if all its service groups stay on that line. If any group spans multiple lines, every group on each participating line stays embedded. The repository loads asset pages for the requested lines or service groups through the internal BUS_ASSETS binding.
 - Environment variables:
   - `ODPT_ACCESS_TOKEN` – ODPT consumer key used to download authenticated data such as Seibu Bus GTFS, Keio Bus GTFS, Tokyu Bus JSON, and the Tokyu-operated Ota, Shinagawa, and Meguro community bus GTFS feeds. Only used by `preprocessor`.
   - `PTD_HS_ACCESS_KEY` – repository secret for authenticated PTD-HS static GTFS. The preprocessor posts to the fixed HUB endpoint and caches each registered agency/version separately. Deploy builds reuse registered PTD-HS editions via a symmetric GPG-encrypted Actions cache. See `data/gtfs-feeds/README.md`.
