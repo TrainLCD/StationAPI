@@ -1735,6 +1735,7 @@ where
             .map(|company| (company.company_cd, company))
             .collect();
 
+        let include_station = self.station_fields.child("lines").has("station");
         for stop in stations {
             let Some(nearby_stations) = candidates.get(&stop.station_cd) else {
                 continue;
@@ -1745,9 +1746,11 @@ where
                     let mut line = self.extract_line_from_station(station);
                     line.line_symbols = self.get_line_symbols(&line);
                     line.company = companies.get(&line.company_cd).cloned();
-                    let mut station = station.clone();
-                    station.station_numbers = self.get_station_numbers(&station);
-                    line.station = Some(station);
+                    if include_station {
+                        let mut station = station.clone();
+                        station.station_numbers = self.get_station_numbers(&station);
+                        line.station = Some(Box::new(station));
+                    }
                     stop.lines.push(line);
                 }
             }
@@ -2032,8 +2035,8 @@ where
                 station.train_type = Some(tt);
             }
 
-            if line.has("station") || transfer.has("station") {
-                own_line.station = Some(station.clone());
+            if line.has("station") || (transfer.has("station") && station.sst_id.is_some()) {
+                own_line.station = Some(Box::new(station.clone()));
             }
             station.line = Some(Box::new(own_line));
             if !fields.has("lines") {
@@ -2117,7 +2120,7 @@ where
                                 let mut station_copy = bus_stop.clone();
                                 station_copy.station_numbers =
                                     self.get_station_numbers(&station_copy);
-                                bus_line.station = Some(station_copy);
+                                bus_line.station = Some(Box::new(station_copy));
                             }
                         }
 
@@ -2142,7 +2145,10 @@ where
                 let same_line_station = if line.line_cd != station.line_cd {
                     None
                 } else if station.sst_id.is_some() {
-                    station.line.as_ref().and_then(|line| line.station.as_ref())
+                    station
+                        .line
+                        .as_ref()
+                        .and_then(|line| line.station.as_deref())
                 } else {
                     station_lookup_by_id.get(&station.station_cd).copied()
                 };
@@ -2163,7 +2169,7 @@ where
                     {
                         station_copy.train_type = Some(tt);
                     }
-                    line.station = Some(station_copy);
+                    line.station = Some(Box::new(station_copy));
                 }
             }
             station.lines = station_lines;
@@ -4936,6 +4942,19 @@ mod tests {
                 .unwrap();
             assert_eq!(bus_only.len(), 2);
             assert!(bus_only.iter().all(|station| station.lines.is_empty()));
+
+            interactor.station_fields = Fields::EMPTY;
+            interactor.station_fields.include("lines").include("id");
+            let ids_only = interactor
+                .get_stations_by_line_group_id(20, TransportTypeFilter::RailAndBus)
+                .await
+                .unwrap();
+            let [transfer] = ids_only[0].lines.as_slice() else {
+                panic!("expected one rail transfer");
+            };
+            assert_eq!(transfer.line_cd, 30);
+            assert!(transfer.station.is_none());
+            assert!(ids_only[1].lines.is_empty());
         }
 
         #[tokio::test]
@@ -5139,7 +5158,7 @@ mod tests {
             let stations = vec![first, second];
             let mut line = create_test_line_for_station_group(100, 1001);
             line.transport_type = TransportType::Bus;
-            let interactor = QueryInteractor {
+            let mut interactor = QueryInteractor {
                 fields: Default::default(),
                 station_fields: Default::default(),
                 station_repository: ConfigurableMockStationRepository::new(
@@ -5150,16 +5169,34 @@ mod tests {
                 train_type_repository: ConfigurableMockTrainTypeRepository::new(vec![]),
                 company_repository: ConfigurableMockCompanyRepository::new(vec![]),
             };
-            let result = interactor
-                .update_station_vec_with_attributes(stations, None, TransportTypeFilter::Bus, false)
-                .await
-                .unwrap();
+            let mut transfers_only = Fields::EMPTY;
+            transfers_only
+                .include("lines")
+                .include("station")
+                .include("platformCode");
+            for fields in [Fields::All, transfers_only] {
+                let needs_own_station = fields.child("line").has("station");
+                interactor.station_fields = fields;
+                let result = interactor
+                    .update_station_vec_with_attributes(
+                        stations.clone(),
+                        None,
+                        TransportTypeFilter::Bus,
+                        false,
+                    )
+                    .await
+                    .unwrap();
 
-            assert_eq!(result.len(), 2);
-            for (station, code) in result.iter().zip(["1", "2"]) {
-                let nested = station.lines[0].station.as_ref().unwrap();
-                assert_eq!(nested.station_cd, station.station_cd);
-                assert_eq!(nested.platform_code.as_deref(), Some(code));
+                assert_eq!(result.len(), 2);
+                for (station, code) in result.iter().zip(["1", "2"]) {
+                    assert_eq!(
+                        station.line.as_ref().unwrap().station.is_some(),
+                        needs_own_station
+                    );
+                    let nested = station.lines[0].station.as_ref().unwrap();
+                    assert_eq!(nested.station_cd, station.station_cd);
+                    assert_eq!(nested.platform_code.as_deref(), Some(code));
+                }
             }
         }
 

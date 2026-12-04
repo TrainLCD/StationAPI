@@ -1299,6 +1299,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn line_index_reserves_only_a_pointer_per_line_for_the_optional_station() {
+        let indexed = lines();
+        assert!(indexed.iter().all(|line| line.station.is_none()));
+        assert_eq!(
+            std::mem::size_of_val(&indexed[0].station),
+            std::mem::size_of::<&Station>()
+        );
+    }
+
+    #[test]
     fn name_search_keeps_hara_exact_matches_before_partial_matches() {
         let hits = search_by_name("原", Some(TransportType::Rail as i32));
         let exact_count = hits.iter().take_while(|s| s.name() == "原").count();
