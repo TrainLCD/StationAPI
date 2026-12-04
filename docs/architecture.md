@@ -852,7 +852,7 @@ wrangler 4 は、複数の環境が定義されている状態で `--env` を省
 
 ### 名古屋市SRT
 
-名古屋市住宅都市局の[GTFS（2026年9月11日版）](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines/resource/a7588aea-27fd-4962-b39a-912209f19a1b)を取り込みます。
+名古屋市住宅都市局が公開するSRTのGTFSを、ODPTの `date=current` で取得します。[公式データセット](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines)
 名駅－栄ルートと名駅－名城ルートはバスとして登録します。
 `nagoya_srt:` の接頭辞を使い、事業者コード256（名古屋市SRT）に割り当てます。
 GTFSの任意列の省略や列順の違いに対応するため、列名で読み込みます。
