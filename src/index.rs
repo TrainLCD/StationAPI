@@ -105,6 +105,10 @@ impl std::ops::Deref for StationRecord {
 }
 
 impl StationRecord {
+    pub fn first_line_group_cd(&self) -> Option<i32> {
+        (self.first_group != NULL_I32).then_some(self.first_group)
+    }
+
     pub fn transport_type(&self) -> TransportType {
         TransportType::from(self.transport)
     }
@@ -850,8 +854,8 @@ fn name_match_rank(name: &str, query: &str) -> Option<u8> {
 
 // ---------------------------------------------------------------- 列車種別
 
-const TYPES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/types.csv"));
-/// build.rs が生成した固定長バイナリ (1 行 = i32 x 4, リトルエンディアン)。
+const TYPES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/embedded-types.csv"));
+/// build.rs が生成した固定長バイナリ (1 行 = i32 x 5, リトルエンディアン)。
 /// CSV のままだと 41,250 行のパースがコールドスタートの大半を占めるため。
 const SST_BIN: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.bin"));
 /// build.rs 側と揃えた欠損値表現
@@ -878,6 +882,7 @@ pub struct TypeRecord {
 ///
 /// `id` は停車順序そのものとして使われるため、取り込み順に 1 始まりの
 /// 連番を振る。
+#[derive(Clone, Copy)]
 pub struct SstRecord {
     pub id: i32,
     pub station_cd: i32,
@@ -888,11 +893,10 @@ pub struct SstRecord {
 
 static TYPES: OnceLock<Vec<TypeRecord>> = OnceLock::new();
 static TYPE_BY_CD: OnceLock<HashMap<i32, usize>> = OnceLock::new();
-const SST_BY_STATION: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.station.idx"));
 const SST_BY_GROUP: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.group.idx"));
 
 pub fn types() -> &'static [TypeRecord] {
-    TYPES.get_or_init(build_types)
+    TYPES.get_or_init(|| parse_types(TYPES_CSV.as_bytes()).expect("invalid embedded types CSV"))
 }
 
 pub fn type_by_cd(type_cd: i32) -> Option<&'static TypeRecord> {
@@ -906,36 +910,18 @@ pub fn type_by_cd(type_cd: i32) -> Option<&'static TypeRecord> {
     idx.get(&type_cd).map(|&i| &types()[i])
 }
 
-fn build_types() -> Vec<TypeRecord> {
-    let mut rdr = reader(TYPES_CSV);
-    let Ok(headers) = rdr.headers().cloned() else {
-        return Vec::new();
-    };
+pub(crate) fn parse_types(bytes: &[u8]) -> Result<Vec<TypeRecord>, Box<dyn std::error::Error>> {
+    let mut rdr = csv::Reader::from_reader(bytes);
+    let headers = rdr.headers()?.clone();
     let c = Cols::of(&headers);
-    let Some(i_cd) = c.at("type_cd") else {
-        return Vec::new();
-    };
-
-    // 生成物の id は全行に連番で振られている。こちらで行をスキップすると
-    // ずれるが、この id は station.type_id として応答に出るため、
-    // ずれていたら索引構築を中断する。
-    let i_id = c.at("id");
-    let mut out = Vec::with_capacity(512);
-    let mut serial = 0i32;
-    for r in rdr.records().flatten() {
-        let Some(type_cd) = opt_i32(&r, Some(i_cd)) else {
-            continue;
-        };
-        serial += 1;
-        if let Some(actual) = opt_i32(&r, i_id) {
-            assert_eq!(
-                actual, serial,
-                "types.csv の id が連番ではない (期待 {serial}, 実際 {actual})"
-            );
-        }
+    let id = c.at("id").ok_or("missing type id column")?;
+    let cd = c.at("type_cd").ok_or("missing type code column")?;
+    let mut out = Vec::new();
+    for r in rdr.records() {
+        let r = r?;
         out.push(TypeRecord {
-            id: serial,
-            type_cd,
+            id: opt_i32(&r, Some(id)).ok_or("invalid type id")?,
+            type_cd: opt_i32(&r, Some(cd)).ok_or("invalid type code")?,
             type_name: text(&r, c.at("type_name")),
             type_name_k: text(&r, c.at("type_name_k")),
             type_name_r: opt_text(&r, c.at("type_name_r")),
@@ -947,15 +933,15 @@ fn build_types() -> Vec<TypeRecord> {
             priority: i32_or(&r, c.at("priority"), 0),
         });
     }
-    out
+    Ok(out)
 }
 
-fn sst_record(row: u32) -> SstRecord {
-    let fields = SST_BIN.as_chunks::<16>().0[row as usize].as_chunks::<4>().0;
+pub(crate) fn decode_sst(bytes: &[u8; 20]) -> SstRecord {
+    let fields = bytes.as_chunks::<4>().0;
     let value = |i: usize| i32::from_le_bytes(fields[i]);
     let nullable = |v| (v != NULL_I32).then_some(v);
     SstRecord {
-        id: row as i32 + 1,
+        id: value(4),
         station_cd: value(0),
         type_cd: value(1),
         line_group_cd: nullable(value(2)),
@@ -963,42 +949,64 @@ fn sst_record(row: u32) -> SstRecord {
     }
 }
 
-/// Binary search the build-time row index, keeping the original order within each key.
-fn sst_lookup(index: &'static [u8], column: usize, target: i32) -> impl Iterator<Item = SstRecord> {
-    let rows = index.as_chunks::<4>().0;
-    let key = |row: &[u8; 4]| {
-        let offset = u32::from_le_bytes(*row) as usize * 16 + column * 4;
-        i32::from_le_bytes(SST_BIN[offset..offset + 4].try_into().unwrap())
-    };
-    let start = rows.partition_point(|r| key(r) < target);
-    let len = rows[start..].partition_point(|r| key(r) == target);
-    rows[start..start + len]
-        .iter()
-        .map(|r| sst_record(u32::from_le_bytes(*r)))
+/// Shared by embedded rail tables and individual bus assets. Both indexes
+/// borrow packed bytes, so reading an asset never builds a heap index.
+#[derive(Clone, Copy)]
+pub(crate) struct ServiceTable<'a> {
+    pub rows: &'a [[u8; 20]],
+    pub groups: &'a [[u8; 4]],
 }
 
-pub fn sst_by_station(station_cd: i32) -> impl Iterator<Item = SstRecord> {
-    sst_lookup(SST_BY_STATION, 0, station_cd)
+fn matching<T>(rows: &[T], key: impl Fn(&T) -> i32, id: i32) -> &[T] {
+    let start = rows.partition_point(|r| key(r) < id);
+    let len = rows[start..].partition_point(|r| key(r) == id);
+    &rows[start..start + len]
+}
+
+impl<'a> ServiceTable<'a> {
+    pub fn by_station(self, id: i32) -> impl Iterator<Item = SstRecord> + 'a {
+        matching(
+            self.rows,
+            |r| i32::from_le_bytes(r[..4].try_into().unwrap()),
+            id,
+        )
+        .iter()
+        .map(decode_sst)
+    }
+
+    fn group_id(self, index: &[u8; 4]) -> i32 {
+        let row = &self.rows[u32::from_le_bytes(*index) as usize];
+        i32::from_le_bytes(row[8..12].try_into().unwrap())
+    }
+
+    pub fn by_group(self, id: i32) -> impl Iterator<Item = SstRecord> + 'a {
+        matching(self.groups, |i| self.group_id(i), id)
+            .iter()
+            .map(move |i| decode_sst(&self.rows[u32::from_le_bytes(*i) as usize]))
+    }
+}
+
+pub(crate) fn embedded_services() -> ServiceTable<'static> {
+    ServiceTable {
+        rows: SST_BIN.as_chunks::<20>().0,
+        groups: SST_BY_GROUP.as_chunks::<4>().0,
+    }
 }
 
 pub fn first_line_group_cd(station_cd: i32) -> Option<i32> {
-    sst_by_station(station_cd).find_map(|s| s.line_group_cd)
+    station_by_cd(station_cd).and_then(|s| s.first_line_group_cd())
 }
 
 pub fn line_group_cds() -> Vec<i32> {
+    let table = embedded_services();
     let mut groups = Vec::new();
-    for row in SST_BY_GROUP.as_chunks::<4>().0 {
-        let offset = u32::from_le_bytes(*row) as usize * 16 + 8;
-        let group = i32::from_le_bytes(SST_BIN[offset..offset + 4].try_into().unwrap());
-        if groups.last() != Some(&group) {
-            groups.push(group);
+    for index in table.groups {
+        let id = table.group_id(index);
+        if groups.last() != Some(&id) {
+            groups.push(id);
         }
     }
     groups
-}
-
-pub fn sst_by_group(line_group_cd: i32) -> impl Iterator<Item = SstRecord> {
-    sst_lookup(SST_BY_GROUP, 2, line_group_cd)
 }
 
 // ---------------------------------------------------------------- 線路の長さ
@@ -1278,7 +1286,7 @@ mod tests {
             assert_eq!(actual, expected, "station {id}");
         }
         assert!(packed.next().is_none());
-        assert_eq!(std::mem::size_of::<StationRecord>(), 16);
+        assert_eq!(std::mem::size_of::<StationRecord>(), 20);
     }
 
     #[test]

@@ -20,7 +20,7 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
 ## Tooling and Environment
 - Rust: Use the stable toolchain (`rustup default stable`) plus the wasm target (`rustup target add wasm32-unknown-unknown`).
 - `worker-build` (`cargo install worker-build --locked`) and `wrangler` are needed to build and run the Worker.
-- No database. The data is embedded into the WASM binary at build time.
+- Rail data and stop search indexes are embedded in WASM. A bus line uses versioned Workers Static Assets for its stop sequences and service types only if all its service groups stay on that line. If any group spans multiple lines, every group on each participating line stays embedded. The repository loads asset pages for the requested lines or service groups through the internal BUS_ASSETS binding.
 - Environment variables:
   - `ODPT_ACCESS_TOKEN` – ODPT consumer key used to download authenticated data such as Seibu Bus GTFS, Keio Bus GTFS, Tokyu Bus JSON, and the Tokyu-operated Ota, Shinagawa, and Meguro community bus GTFS feeds. Only used by `preprocessor`.
   - `PTD_HS_ACCESS_KEY` – repository secret for authenticated PTD-HS static GTFS. The preprocessor posts to the fixed HUB endpoint and caches each registered agency/version separately. Deploy builds reuse registered PTD-HS editions via a symmetric GPG-encrypted Actions cache. See `data/gtfs-feeds/README.md`.
@@ -43,15 +43,15 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
   - **A deploy must not ship truncated data.** `preprocessor` only warns when a feed fails, so the deploy workflows pass `fail-on-missing-bus-feeds: true` and fail on any feed that did not import or any missing required GTFS file or directory. Without it, an empty or expired `ODPT_ACCESS_TOKEN` silently produces a dataset holding only the unauthenticated bus feeds and ships it. `build_worker.yml` has no environment and therefore no token, so it warns instead — the schema check still runs and the size check measures the data included in that build.
   - **Worker size.** CI packages the Worker with a Wrangler dry run and checks the uncompressed size of its upload modules against the 64 MiB limit. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/#worker-size).
   - **Required secrets.** `CLOUDFLARE_ACCOUNT_ID` is a repository secret. `CLOUDFLARE_API_TOKEN` and `ODPT_ACCESS_TOKEN` are environment secrets in both `staging` and `production`. wrangler cannot mint the API token — it has no such command, and the `wrangler login` OAuth token lacks the `API Tokens Write` scope that `POST /user/tokens` requires — so create it in the dashboard.
-  - **Scope the API token to what a deploy actually needs.** The `Edit Cloudflare Workers` template is convenient but also grants `Workers KV Storage: Edit`, `Workers R2 Storage: Edit`, and `Workers Tail: Read`, none of which this Worker uses — `wrangler.jsonc` declares no bindings at all. Build a custom token holding only:
+  - **Scope the API token to what a deploy actually needs.** The `Edit Cloudflare Workers` template is convenient but also grants `Workers KV Storage: Edit`, `Workers R2 Storage: Edit`, and `Workers Tail: Read`, none of which this Worker uses. Build a custom token holding only:
     - Account — `Workers Scripts: Edit`, `Account Settings: Read`
     - Zone (`trainlcd.app`) — `Workers Routes: Edit`, which registers the custom domains
     - User — `User Details: Read`, `User Memberships: Read`
 
     Do not trim below that. Wrangler resolves the account through the user endpoints, and dropping them surfaces as an opaque `code 10000` authentication error rather than a permission message. Setting `CLOUDFLARE_ACCOUNT_ID` reduces how often wrangler needs the membership lookup but does not remove it.
   - **Local deploys** use `make deploy` (staging) and `make deploy-production` (production). Both refuse to run outside their branch. wrangler is invoked through `npx` pinned to `WRANGLER_VERSION`, which appears in the `Makefile`, in both deploy workflows, and as the composite action's default; keep the four in step. wrangler 4 warns when `--env` is omitted with multiple environments defined, so the staging target passes `--env=""` explicitly.
-  - `wrangler deploy` always runs the `build.command` in `wrangler.jsonc` (`worker-build --release`); wrangler offers no flag to skip it. Anything that deploys therefore needs the Rust toolchain, the wasm32 target, and `worker-build` on `PATH`.
-  - The data lives inside the WASM binary, so **a data change needs a rebuild and a redeploy**. It is not picked up at runtime.
+  - `wrangler deploy` always runs the `build.command` in `wrangler.jsonc` (`python3 scripts/build_worker.py`); wrangler offers no flag to skip it. Anything that deploys therefore needs the Rust toolchain, the wasm32 target, and `worker-build` on `PATH`.
+  - The bus assets and Wasm module are deployed together, so **a data change needs a rebuild and a redeploy**. It is not picked up at runtime.
   - A custom domain cannot be registered twice. When moving a domain, remove it from the old Worker and deploy that first.
 
 ## Data Management
@@ -173,3 +173,24 @@ Nearby bus stops are stored as per-line records, so do not truncate candidates a
 - **Report evidence precisely.** Separate planned checks from completed checks and automated tests from real UI or deployed-service verification. Do not call behavior unchanged, data unused, or a fix verified until the relevant path has been checked. State any remaining validation limits in the PR.
 
 For this API, trace GraphQL resolvers through use cases, repositories, indexes, and DTOs to the returned fields and known client consumers. Check rail and bus paths, stop groups, candidate limits and distance filters together; preserve IDs, ordering, and null behavior outside the approved fix.
+
+## PR 提出前のローカルレビュー
+
+すべての PR で、提出前にコーディングエージェントがローカルの作業ツリーでベースブランチとの全差分をレビューする。人・Bot・エージェントによる提出、ドラフト、依存更新、リリース・カナリアも対象とする。自動作成元で実行できない場合は、担当者がローカルレビューを手配する。
+
+レビュー前に提出対象の変更をコミットし、`git status --porcelain --untracked-files=all` の出力が空であることを確認する。レビュー直前に `base` を実際の PR のベースブランチ名に設定し、次のコマンドで全差分を確認する。
+
+```bash
+base=dev  # PR のベースブランチ名
+head_sha=$(git rev-parse HEAD) &&
+  git fetch origin "+refs/heads/${base}:refs/remotes/origin/${base}" &&
+  git diff "refs/remotes/origin/${base}...${head_sha}"
+```
+
+`...` は更新したベースとの merge-base から対象 SHA までの差分を示す。指摘を修正した場合はコミットし、新しい SHA で同じ手順を繰り返す。新しいコミットを push した場合やベースブランチを変更した場合は再レビューし、本文の記録を更新する。テストや GitHub 上のレビューは別途、既存の要件に従う。
+
+PR 本文には確認内容と指摘への対応を記載し、次の形式の行を1つ添える。SHA はレビュー時に控えた完全な値を使い、プレースホルダーは実際の値に置き換える。
+
+```text
+Local-Agent-Review: PASS <head SHA> <base branch> by <agent name>
+```
