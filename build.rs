@@ -168,6 +168,14 @@ fn main() {
             .filter(|&i| key(i) != NULL_I32)
             .collect();
         ids.sort_unstable_by_key(|&i| (key(i), i));
+        if column == 0 {
+            // A bus can visit the same station twice in one pattern. Its station
+            // index lists that service once; the group index retains both visits.
+            ids.dedup_by(|later, earlier| {
+                (200_000_000..300_000_000).contains(&key(*later))
+                    && rows[*later as usize] == rows[*earlier as usize]
+            });
+        }
         fs::write(
             out_dir.join(file),
             ids.into_iter()
