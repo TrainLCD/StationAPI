@@ -45,7 +45,7 @@ impl ModelLine {
             station: line
                 .station
                 .filter(|_| fields.has("station"))
-                .map(|v| Box::new(crate::model::Station::project(v, fields.child("station")))),
+                .map(|v| Box::new(crate::model::Station::project(*v, fields.child("station")))),
             company: line
                 .company
                 .filter(|_| fields.has("company"))

@@ -1747,7 +1747,7 @@ where
                     line.company = companies.get(&line.company_cd).cloned();
                     let mut station = station.clone();
                     station.station_numbers = self.get_station_numbers(&station);
-                    line.station = Some(station);
+                    line.station = Some(Box::new(station));
                     stop.lines.push(line);
                 }
             }
@@ -2033,7 +2033,7 @@ where
             }
 
             if line.has("station") || transfer.has("station") {
-                own_line.station = Some(station.clone());
+                own_line.station = Some(Box::new(station.clone()));
             }
             station.line = Some(Box::new(own_line));
             if !fields.has("lines") {
@@ -2117,7 +2117,7 @@ where
                                 let mut station_copy = bus_stop.clone();
                                 station_copy.station_numbers =
                                     self.get_station_numbers(&station_copy);
-                                bus_line.station = Some(station_copy);
+                                bus_line.station = Some(Box::new(station_copy));
                             }
                         }
 
@@ -2142,7 +2142,10 @@ where
                 let same_line_station = if line.line_cd != station.line_cd {
                     None
                 } else if station.sst_id.is_some() {
-                    station.line.as_ref().and_then(|line| line.station.as_ref())
+                    station
+                        .line
+                        .as_ref()
+                        .and_then(|line| line.station.as_deref())
                 } else {
                     station_lookup_by_id.get(&station.station_cd).copied()
                 };
@@ -2163,7 +2166,7 @@ where
                     {
                         station_copy.train_type = Some(tt);
                     }
-                    line.station = Some(station_copy);
+                    line.station = Some(Box::new(station_copy));
                 }
             }
             station.lines = station_lines;
