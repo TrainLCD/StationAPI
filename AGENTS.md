@@ -178,7 +178,16 @@ For this API, trace GraphQL resolvers through use cases, repositories, indexes, 
 
 すべての PR で、提出前にコーディングエージェントがローカルの作業ツリーでベースブランチとの全差分をレビューする。人・Bot・エージェントによる提出、ドラフト、依存更新、リリース・カナリアも対象とする。自動作成元で実行できない場合は、担当者がローカルレビューを手配する。
 
-レビュー前に提出対象の変更をコミットし、`git status --porcelain --untracked-files=all` の出力が空であることを確認する。`git rev-parse HEAD` で対象 SHA を控え、ベースブランチとの全差分をその SHA でレビューする。指摘を修正した場合はコミットし、新しい SHA で同じ手順を繰り返す。新しいコミットを push した場合やベースブランチを変更した場合は再レビューし、本文の記録を更新する。テストや GitHub 上のレビューは別途、既存の要件に従う。
+レビュー前に提出対象の変更をコミットし、`git status --porcelain --untracked-files=all` の出力が空であることを確認する。レビュー直前に `base` を実際の PR のベースブランチ名に設定し、次のコマンドで全差分を確認する。
+
+```bash
+base=dev  # PR のベースブランチ名
+head_sha=$(git rev-parse HEAD) &&
+  git fetch origin "+refs/heads/${base}:refs/remotes/origin/${base}" &&
+  git diff "refs/remotes/origin/${base}...${head_sha}"
+```
+
+`...` は更新したベースとの merge-base から対象 SHA までの差分を示す。指摘を修正した場合はコミットし、新しい SHA で同じ手順を繰り返す。新しいコミットを push した場合やベースブランチを変更した場合は再レビューし、本文の記録を更新する。テストや GitHub 上のレビューは別途、既存の要件に従う。
 
 PR 本文には確認内容と指摘への対応を記載し、次の形式の行を1つ添える。SHA はレビュー時に控えた完全な値を使い、プレースホルダーは実際の値に置き換える。
 
