@@ -1,0 +1,19 @@
+{
+  "name": "名護市コミュニティバス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/1000020472093",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1290,
+  "company": {
+    "name": "名護市",
+    "name_full": "名護市",
+    "kana": "ナゴシ",
+    "english": "Nago City",
+    "url": "https://www.city.nago.okinawa.jp/soshiki/kikaku/seisakusuishin/"
+  },
+  "stop_prefecture_fallbacks": {
+    "STP_000004_016": 47,
+    "STP_000003_041": 47,
+    "STP_000005_029": 47
+  }
+}

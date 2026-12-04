@@ -1,4 +1,4 @@
-//! CSV をバイナリに埋め込み、isolate 起動時に一度だけパースしてメモリに保持する。
+//! 駅データはビルド時に固定長の表に変換し、Worker は埋め込み領域を直接参照する。
 //! 検索は全件走査と HashMap 参照で行う。
 
 use stationapi::domain::entity::company::Company;
@@ -10,7 +10,9 @@ use stationapi::model::StopCondition;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const STATIONS_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/stations.csv"));
+pub use crate::station_data::StationRecord;
+use crate::station_data::{StationDetails, StationPlace, StationText};
+
 const LINES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/lines.csv"));
 const COMPANIES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/companies.csv"));
 
@@ -63,49 +65,70 @@ fn reader(csv_text: &'static str) -> csv::Reader<&'static [u8]> {
 
 // ---------------------------------------------------------------- 駅
 
-/// 検索に必要な列だけを持つ軽量レコード。
-/// Station エンティティ (65 フィールド) は応答生成時にのみ組み立てる。
-pub struct StationRecord {
-    pub station_cd: i32,
-    pub station_g_cd: i32,
-    pub name: String,
-    pub name_katakana: String,
-    pub name_roman: Option<String>,
-    /// station_name_rn (マクロンを含まない綴り) を小文字化したもの。
-    /// ILIKE 相当の比較を全件走査で行うため、検索のたびに 11,148 件分
-    /// to_lowercase() を呼ばないよう索引時に持つ。応答には使わないので
-    /// 小文字版だけを保持する。
-    name_roman_lower: Option<String>,
-    pub name_chinese: Option<String>,
-    pub name_korean: Option<String>,
-    pub station_number1: Option<String>,
-    pub station_number2: Option<String>,
-    pub station_number3: Option<String>,
-    pub station_number4: Option<String>,
-    pub three_letter_code: Option<String>,
-    pub platform_code: Option<String>,
-    pub line_cd: i32,
-    pub pref_cd: i32,
-    pub postal_code: String,
-    pub address: String,
-    pub lat: f64,
-    pub lon: f64,
-    pub opened_at: String,
-    pub closed_at: String,
-    pub e_status: i32,
-    pub e_sort: i32,
-    /// 0 = 鉄道, 1 = バス。GTFS 統合後の DB から書き出した CSV に含まれる。
-    /// data/*.csv にフォールバックした場合は列が無いので Rail 扱いになる。
-    pub transport_type: TransportType,
+// include_bytes! has byte alignment by default. All station tables contain
+// at most 8-byte scalars and can be borrowed directly from Wasm static data.
+macro_rules! station_table {
+    ($file:literal, $row:ty) => {{
+        #[repr(align(8))]
+        struct Aligned<const N: usize>([u8; N]);
+        const BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/", $file));
+        static DATA: Aligned<{ BYTES.len() }> =
+            Aligned(*include_bytes!(concat!(env!("OUT_DIR"), "/", $file)));
+        bytemuck::cast_slice::<u8, $row>(&DATA.0)
+    }};
+}
+
+impl StationText {
+    fn as_str(self) -> &'static str {
+        const TEXT: &str = include_str!(concat!(env!("OUT_DIR"), "/stations.strings"));
+        const ENDS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/stations.ends"));
+        if self.0 == 0 {
+            return "";
+        }
+        let pos = self.0 as usize * 4;
+        let start = u32::from_le_bytes(ENDS[pos - 4..pos].try_into().unwrap()) as usize;
+        let end = u32::from_le_bytes(ENDS[pos..pos + 4].try_into().unwrap()) as usize;
+        &TEXT[start..end]
+    }
+
+    fn optional(self) -> Option<&'static str> {
+        (self.0 != 0).then(|| self.as_str())
+    }
+}
+
+impl std::ops::Deref for StationRecord {
+    type Target = StationPlace;
+
+    fn deref(&self) -> &StationPlace {
+        &station_table!("stations.places", StationPlace)[self.place as usize]
+    }
 }
 
 impl StationRecord {
+    pub fn transport_type(&self) -> TransportType {
+        TransportType::from(self.transport)
+    }
+
+    fn names(&self) -> [StationText; 5] {
+        station_table!("stations.names", [StationText; 5])[self.name_set as usize]
+    }
+
+    fn details(&self) -> &'static StationDetails {
+        &station_table!("stations.details", StationDetails)[self.details as usize]
+    }
+
+    pub fn name(&self) -> &'static str {
+        self.name.as_str()
+    }
+
     /// 路線側の属性を埋めた Station を返す。
     /// 列車種別 (type_* / line_group_cd / pass) は UseCase 層が後から付与する。
     ///
     /// 路線名の 7 列は `line_aliases` / `aliases` による別名があればそちらを使う。
-    pub fn to_entity(&self, line: Option<&Line>) -> Station {
+    pub fn to_entity(self, line: Option<&Line>) -> Station {
+        let [katakana, roman, _, chinese, korean] = self.names();
         let alias = alias_by_station(self.station_cd);
+        let details = self.details();
         // 別名が空なら路線の値へ落とし、それも空なら未設定にする。
         // 最後の空文字判定が無いと、路線名を持たないバス路線の駅で
         // null ではなく空文字が出る。
@@ -118,28 +141,28 @@ impl StationRecord {
         Station {
             station_cd: self.station_cd,
             station_g_cd: self.station_g_cd,
-            station_name: self.name.clone(),
-            station_name_k: self.name_katakana.clone(),
-            station_name_r: self.name_roman.clone(),
-            station_name_zh: self.name_chinese.clone(),
-            station_name_ko: self.name_korean.clone(),
+            station_name: self.name.as_str().to_owned(),
+            station_name_k: katakana.as_str().to_owned(),
+            station_name_r: roman.optional().map(str::to_owned),
+            station_name_zh: chinese.optional().map(str::to_owned),
+            station_name_ko: korean.optional().map(str::to_owned),
             station_numbers: vec![],
-            station_number1: self.station_number1.clone(),
-            station_number2: self.station_number2.clone(),
-            station_number3: self.station_number3.clone(),
-            station_number4: self.station_number4.clone(),
-            three_letter_code: self.three_letter_code.clone(),
-            platform_code: self.platform_code.clone(),
+            station_number1: details.station_number1.optional().map(str::to_owned),
+            station_number2: details.station_number2.optional().map(str::to_owned),
+            station_number3: details.station_number3.optional().map(str::to_owned),
+            station_number4: details.station_number4.optional().map(str::to_owned),
+            three_letter_code: details.three_letter_code.optional().map(str::to_owned),
+            platform_code: self.platform_code.optional().map(str::to_owned),
             line_cd: self.line_cd,
             line: None,
             lines: vec![],
             pref_cd: self.pref_cd,
-            post: self.postal_code.clone(),
-            address: self.address.clone(),
+            post: details.postal_code.as_str().to_owned(),
+            address: details.address.as_str().to_owned(),
             lon: self.lon,
             lat: self.lat,
-            open_ymd: self.opened_at.clone(),
-            close_ymd: self.closed_at.clone(),
+            open_ymd: details.opened_at.as_str().to_owned(),
+            close_ymd: details.closed_at.as_str().to_owned(),
             e_status: self.e_status,
             e_sort: self.e_sort,
             stop_condition: StopCondition::All,
@@ -203,112 +226,43 @@ impl StationRecord {
             color: None,
             direction: None,
             kind: None,
-            transport_type: self.transport_type,
+            transport_type: self.transport_type(),
         }
     }
 }
 
-static STATIONS: OnceLock<Vec<StationRecord>> = OnceLock::new();
-
 pub fn stations() -> &'static [StationRecord] {
-    STATIONS.get_or_init(build_stations)
+    station_table!("stations.rows", StationRecord)
 }
 
-fn build_stations() -> Vec<StationRecord> {
-    let mut rdr = reader(STATIONS_CSV);
-    let Ok(headers) = rdr.headers().cloned() else {
-        return Vec::new();
-    };
-    let c = Cols::of(&headers);
-    // 応答に出る列が欠けたまま索引を作ると、名前が空の駅が黙って並ぶ。
-    // 生成 CSV は information_schema から列を取るので、DB のスキーマ変更が
-    // そのまま伝播する。列名の変化を検出できるよう必須列を明示する。
-    let (Some(i_cd), Some(i_gcd), Some(i_lat), Some(i_lon)) = (
-        c.at("station_cd"),
-        c.at("station_g_cd"),
-        c.at("lat"),
-        c.at("lon"),
-    ) else {
-        panic!("stations の CSV に station_cd / station_g_cd / lat / lon が必要です");
-    };
-    for required in ["station_name", "station_name_k"] {
-        assert!(
-            c.at(required).is_some(),
-            "stations の CSV に {required} 列がありません"
-        );
-    }
-
-    let mut out = Vec::with_capacity(12_000);
-    for r in rdr.records().flatten() {
-        // 座標か ID が壊れている行は索引に載せない
-        let (Some(station_cd), Some(station_g_cd), Some(lat), Some(lon)) = (
-            opt_i32(&r, Some(i_cd)),
-            opt_i32(&r, Some(i_gcd)),
-            opt_f64(&r, Some(i_lat)),
-            opt_f64(&r, Some(i_lon)),
-        ) else {
-            continue;
-        };
-        out.push(StationRecord {
-            station_cd,
-            station_g_cd,
-            name: text(&r, c.at("station_name")),
-            name_katakana: text(&r, c.at("station_name_k")),
-            name_roman: opt_text(&r, c.at("station_name_r")),
-            name_roman_lower: opt_text(&r, c.at("station_name_rn")).map(|v| v.to_lowercase()),
-            name_chinese: opt_text(&r, c.at("station_name_zh")),
-            name_korean: opt_text(&r, c.at("station_name_ko")),
-            station_number1: opt_text(&r, c.at("station_number1")),
-            station_number2: opt_text(&r, c.at("station_number2")),
-            station_number3: opt_text(&r, c.at("station_number3")),
-            station_number4: opt_text(&r, c.at("station_number4")),
-            three_letter_code: opt_text(&r, c.at("three_letter_code")),
-            platform_code: opt_text(&r, c.at("platform_code")),
-            line_cd: i32_or(&r, c.at("line_cd"), 0),
-            pref_cd: i32_or(&r, c.at("pref_cd"), 0),
-            postal_code: text(&r, c.at("post")),
-            address: text(&r, c.at("address")),
-            lat,
-            lon,
-            opened_at: text(&r, c.at("open_ymd")),
-            closed_at: text(&r, c.at("close_ymd")),
-            e_status: i32_or(&r, c.at("e_status"), 0),
-            e_sort: i32_or(&r, c.at("e_sort"), 0),
-            transport_type: TransportType::from(i32_or(&r, c.at("transport_type"), 0)),
-        });
-    }
-    out
+/// Sorted row numbers avoid one allocation per station group. The secondary
+/// row number preserves source order for stations sharing a key.
+fn station_rows(
+    storage: &'static OnceLock<Vec<u32>>,
+    key: fn(&StationRecord) -> i32,
+    target: i32,
+) -> impl DoubleEndedIterator<Item = &'static StationRecord> {
+    let records = stations();
+    let rows = storage.get_or_init(|| {
+        let mut rows: Vec<_> = (0..u32::try_from(records.len()).unwrap()).collect();
+        rows.sort_unstable_by_key(|&i| (key(&records[i as usize]), i));
+        rows
+    });
+    let start = rows.partition_point(|&i| key(&records[i as usize]) < target);
+    let len = rows[start..].partition_point(|&i| key(&records[i as usize]) == target);
+    rows[start..start + len]
+        .iter()
+        .map(|&i| &records[i as usize])
 }
-
-/// station_cd -> stations() の添字
-static STATION_BY_CD: OnceLock<HashMap<i32, usize>> = OnceLock::new();
-/// station_g_cd -> stations() の添字リスト
-static STATION_BY_GROUP: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
 
 pub fn station_by_cd(station_cd: i32) -> Option<&'static StationRecord> {
-    let idx = STATION_BY_CD.get_or_init(|| {
-        stations()
-            .iter()
-            .enumerate()
-            .map(|(i, s)| (s.station_cd, i))
-            .collect()
-    });
-    idx.get(&station_cd).map(|&i| &stations()[i])
+    static BY_CD: OnceLock<Vec<u32>> = OnceLock::new();
+    station_rows(&BY_CD, |s| s.station_cd, station_cd).next_back()
 }
 
 pub fn stations_by_group(station_g_cd: i32) -> impl Iterator<Item = &'static StationRecord> {
-    let idx = STATION_BY_GROUP.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(10_000);
-        for (i, s) in stations().iter().enumerate() {
-            map.entry(s.station_g_cd).or_default().push(i);
-        }
-        map
-    });
-    idx.get(&station_g_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &stations()[i])
+    static BY_GROUP: OnceLock<Vec<u32>> = OnceLock::new();
+    station_rows(&BY_GROUP, |s| s.station_g_cd, station_g_cd)
 }
 
 // ---------------------------------------------------------------- 路線
@@ -347,6 +301,32 @@ fn build_lines() -> Vec<Line> {
         );
     }
 
+    let i_company_cd = c.at("company_cd");
+    let i_line_name = c.at("line_name");
+    let i_line_name_k = c.at("line_name_k");
+    let i_line_name_h = c.at("line_name_h");
+    let i_line_name_r = c.at("line_name_r");
+    let i_line_name_zh = c.at("line_name_zh");
+    let i_line_name_ko = c.at("line_name_ko");
+    let i_line_color_c = c.at("line_color_c");
+    let i_line_type = c.at("line_type");
+    let i_line_symbol1 = c.at("line_symbol1");
+    let i_line_symbol2 = c.at("line_symbol2");
+    let i_line_symbol3 = c.at("line_symbol3");
+    let i_line_symbol4 = c.at("line_symbol4");
+    let i_line_symbol1_color = c.at("line_symbol1_color");
+    let i_line_symbol2_color = c.at("line_symbol2_color");
+    let i_line_symbol3_color = c.at("line_symbol3_color");
+    let i_line_symbol4_color = c.at("line_symbol4_color");
+    let i_line_symbol1_shape = c.at("line_symbol1_shape");
+    let i_line_symbol2_shape = c.at("line_symbol2_shape");
+    let i_line_symbol3_shape = c.at("line_symbol3_shape");
+    let i_line_symbol4_shape = c.at("line_symbol4_shape");
+    let i_e_status = c.at("e_status");
+    let i_e_sort = c.at("e_sort");
+    let i_average_distance = c.at("average_distance");
+    let i_transport_type = c.at("transport_type");
+
     let mut out = Vec::with_capacity(1024);
     for r in rdr.records().flatten() {
         let Some(line_cd) = opt_i32(&r, Some(i_cd)) else {
@@ -354,43 +334,43 @@ fn build_lines() -> Vec<Line> {
         };
         out.push(Line {
             line_cd,
-            company_cd: i32_or(&r, c.at("company_cd"), 0),
+            company_cd: i32_or(&r, i_company_cd, 0),
             company: None,
-            line_name: text(&r, c.at("line_name")),
-            line_name_k: text(&r, c.at("line_name_k")),
-            line_name_h: text(&r, c.at("line_name_h")),
+            line_name: text(&r, i_line_name),
+            line_name_k: text(&r, i_line_name_k),
+            line_name_h: text(&r, i_line_name_h),
             // lines のこの 3 列は DB 側で既定値 `''` を持つ (line_name_r は NOT NULL)。
             // CSV は NULL と空文字を区別できないが、空になるのは値を入れない
             // バス路線だけで、そちらは既定値の `''` が入る。null にすると
             // 本番と食い違うので空文字として扱う。
-            line_name_r: Some(text(&r, c.at("line_name_r"))),
-            line_name_zh: Some(text(&r, c.at("line_name_zh"))),
-            line_name_ko: Some(text(&r, c.at("line_name_ko"))),
-            line_color_c: opt_text(&r, c.at("line_color_c")),
-            line_type: opt_i32(&r, c.at("line_type")),
+            line_name_r: Some(text(&r, i_line_name_r)),
+            line_name_zh: Some(text(&r, i_line_name_zh)),
+            line_name_ko: Some(text(&r, i_line_name_ko)),
+            line_color_c: opt_text(&r, i_line_color_c),
+            line_type: opt_i32(&r, i_line_type),
             line_symbols: vec![],
-            line_symbol1: opt_text(&r, c.at("line_symbol1")),
-            line_symbol2: opt_text(&r, c.at("line_symbol2")),
-            line_symbol3: opt_text(&r, c.at("line_symbol3")),
-            line_symbol4: opt_text(&r, c.at("line_symbol4")),
-            line_symbol1_color: opt_text(&r, c.at("line_symbol1_color")),
-            line_symbol2_color: opt_text(&r, c.at("line_symbol2_color")),
-            line_symbol3_color: opt_text(&r, c.at("line_symbol3_color")),
-            line_symbol4_color: opt_text(&r, c.at("line_symbol4_color")),
-            line_symbol1_shape: opt_text(&r, c.at("line_symbol1_shape")),
-            line_symbol2_shape: opt_text(&r, c.at("line_symbol2_shape")),
-            line_symbol3_shape: opt_text(&r, c.at("line_symbol3_shape")),
-            line_symbol4_shape: opt_text(&r, c.at("line_symbol4_shape")),
-            e_status: i32_or(&r, c.at("e_status"), 0),
-            e_sort: i32_or(&r, c.at("e_sort"), 0),
-            average_distance: opt_f64(&r, c.at("average_distance")),
+            line_symbol1: opt_text(&r, i_line_symbol1),
+            line_symbol2: opt_text(&r, i_line_symbol2),
+            line_symbol3: opt_text(&r, i_line_symbol3),
+            line_symbol4: opt_text(&r, i_line_symbol4),
+            line_symbol1_color: opt_text(&r, i_line_symbol1_color),
+            line_symbol2_color: opt_text(&r, i_line_symbol2_color),
+            line_symbol3_color: opt_text(&r, i_line_symbol3_color),
+            line_symbol4_color: opt_text(&r, i_line_symbol4_color),
+            line_symbol1_shape: opt_text(&r, i_line_symbol1_shape),
+            line_symbol2_shape: opt_text(&r, i_line_symbol2_shape),
+            line_symbol3_shape: opt_text(&r, i_line_symbol3_shape),
+            line_symbol4_shape: opt_text(&r, i_line_symbol4_shape),
+            e_status: i32_or(&r, i_e_status, 0),
+            e_sort: i32_or(&r, i_e_sort, 0),
+            average_distance: opt_f64(&r, i_average_distance),
             station: None,
             train_type: None,
             line_group_cd: None,
             station_cd: None,
             station_g_cd: None,
             type_cd: None,
-            transport_type: TransportType::from(i32_or(&r, c.at("transport_type"), 0)),
+            transport_type: TransportType::from(i32_or(&r, i_transport_type, 0)),
         });
     }
     out
@@ -535,7 +515,7 @@ impl Grid {
         let members: Vec<u32> = stations()
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.e_status == 0 && s.transport_type as i32 == want)
+            .filter(|(_, s)| s.e_status == 0 && s.transport_type() as i32 == want)
             .filter(|(_, s)| indexable_coords(s.lat, s.lon))
             .map(|(i, _)| i as u32)
             .collect();
@@ -674,18 +654,13 @@ impl Grid {
 }
 
 /// 種別ごとのグリッド。TransportType は 0 = 鉄道 / 1 = バスの 2 値。
-static GRIDS: OnceLock<[Grid; 2]> = OnceLock::new();
+static RAIL_GRID: OnceLock<Grid> = OnceLock::new();
+static BUS_GRID: OnceLock<Grid> = OnceLock::new();
 
 fn grid_of(want: i32) -> &'static Grid {
-    let grids = GRIDS.get_or_init(|| {
-        [
-            Grid::build(TransportType::Rail as i32),
-            Grid::build(TransportType::Bus as i32),
-        ]
-    });
     match want {
-        w if w == TransportType::Bus as i32 => &grids[1],
-        w if w == TransportType::Rail as i32 => &grids[0],
+        w if w == TransportType::Bus as i32 => BUS_GRID.get_or_init(|| Grid::build(want)),
+        w if w == TransportType::Rail as i32 => RAIL_GRID.get_or_init(|| Grid::build(want)),
         _ => EMPTY_GRID.get_or_init(Grid::empty),
     }
 }
@@ -830,20 +805,17 @@ pub fn search_by_name(query: &str, want: Option<i32>) -> Vec<&'static StationRec
         .iter()
         .filter(|s| s.e_status == 0)
         .filter(|s| joins_active_line(s))
-        .filter(|s| want.is_none_or(|w| s.transport_type as i32 == w))
+        .filter(|s| want.is_none_or(|w| s.transport_type() as i32 == w))
         .filter_map(|s| {
+            let [reading, _, roman_lower, chinese, korean] = s.names();
             let rank = [
-                name_match_rank(&s.name, query),
-                s.name_roman_lower
-                    .as_deref()
+                name_match_rank(s.name(), query),
+                roman_lower
+                    .optional()
                     .and_then(|v| name_match_rank(v, &lowered)),
-                name_match_rank(&s.name_katakana, &katakana),
-                s.name_chinese
-                    .as_deref()
-                    .and_then(|v| name_match_rank(v, query)),
-                s.name_korean
-                    .as_deref()
-                    .and_then(|v| name_match_rank(v, query)),
+                name_match_rank(reading.as_str(), &katakana),
+                chinese.optional().and_then(|v| name_match_rank(v, query)),
+                korean.optional().and_then(|v| name_match_rank(v, query)),
             ]
             .into_iter()
             .flatten()
@@ -857,7 +829,7 @@ pub fn search_by_name(query: &str, want: Option<i32>) -> Vec<&'static StationRec
         a_rank
             .cmp(b_rank)
             .then_with(|| a.station_g_cd.cmp(&b.station_g_cd))
-            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| a.name().cmp(b.name()))
             .then_with(|| a.station_cd.cmp(&b.station_cd))
     });
     hits.into_iter().map(|(station, _)| station).collect()
@@ -916,8 +888,8 @@ pub struct SstRecord {
 
 static TYPES: OnceLock<Vec<TypeRecord>> = OnceLock::new();
 static TYPE_BY_CD: OnceLock<HashMap<i32, usize>> = OnceLock::new();
-static SSTS: OnceLock<Vec<SstRecord>> = OnceLock::new();
-static SST_BY_STATION: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
+const SST_BY_STATION: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.station.idx"));
+const SST_BY_GROUP: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sst.group.idx"));
 
 pub fn types() -> &'static [TypeRecord] {
     TYPES.get_or_init(build_types)
@@ -978,91 +950,55 @@ fn build_types() -> Vec<TypeRecord> {
     out
 }
 
-pub fn ssts() -> &'static [SstRecord] {
-    SSTS.get_or_init(build_ssts)
+fn sst_record(row: u32) -> SstRecord {
+    let fields = SST_BIN.as_chunks::<16>().0[row as usize].as_chunks::<4>().0;
+    let value = |i: usize| i32::from_le_bytes(fields[i]);
+    let nullable = |v| (v != NULL_I32).then_some(v);
+    SstRecord {
+        id: row as i32 + 1,
+        station_cd: value(0),
+        type_cd: value(1),
+        line_group_cd: nullable(value(2)),
+        pass: nullable(value(3)),
+    }
 }
 
-fn build_ssts() -> Vec<SstRecord> {
-    const ROW: usize = 16; // i32 x 4
-    let read = |chunk: &[u8], i: usize| -> i32 {
-        i32::from_le_bytes([
-            chunk[i * 4],
-            chunk[i * 4 + 1],
-            chunk[i * 4 + 2],
-            chunk[i * 4 + 3],
-        ])
+/// Binary search the build-time row index, keeping the original order within each key.
+fn sst_lookup(index: &'static [u8], column: usize, target: i32) -> impl Iterator<Item = SstRecord> {
+    let rows = index.as_chunks::<4>().0;
+    let key = |row: &[u8; 4]| {
+        let offset = u32::from_le_bytes(*row) as usize * 16 + column * 4;
+        i32::from_le_bytes(SST_BIN[offset..offset + 4].try_into().unwrap())
     };
-    let nullable = |v: i32| (v != NULL_I32).then_some(v);
-
-    // 定数長なので as_chunks で固定長配列として取る (clippy::chunks_exact_to_as_chunks)。
-    // 端数は .1 に落ちるが、build.rs が ROW の倍数で書き出すので常に空。
-    SST_BIN
-        .as_chunks::<ROW>()
-        .0
+    let start = rows.partition_point(|r| key(r) < target);
+    let len = rows[start..].partition_point(|r| key(r) == target);
+    rows[start..start + len]
         .iter()
-        .enumerate()
-        .map(|(i, chunk)| SstRecord {
-            // SERIAL 相当。build.rs が CSV の行順を保っているのでここで採番できる
-            id: i as i32 + 1,
-            station_cd: read(chunk, 0),
-            type_cd: read(chunk, 1),
-            line_group_cd: nullable(read(chunk, 2)),
-            pass: nullable(read(chunk, 3)),
-        })
-        .collect()
+        .map(|r| sst_record(u32::from_le_bytes(*r)))
 }
 
-/// station_cd に紐づく station_station_types を sst.id 昇順で返す。
-/// 取り込み順がそのまま id 順なので、添字リストは並べ替え不要。
-pub fn sst_by_station(station_cd: i32) -> impl Iterator<Item = &'static SstRecord> {
-    let idx = SST_BY_STATION.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(12_000);
-        for (i, s) in ssts().iter().enumerate() {
-            map.entry(s.station_cd).or_default().push(i);
-        }
-        map
-    });
-    idx.get(&station_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &ssts()[i])
+pub fn sst_by_station(station_cd: i32) -> impl Iterator<Item = SstRecord> {
+    sst_lookup(SST_BY_STATION, 0, station_cd)
 }
 
-/// その駅が属する系統のうち、最も id の小さいものを返す。has_train_types に使う。
 pub fn first_line_group_cd(station_cd: i32) -> Option<i32> {
     sst_by_station(station_cd).find_map(|s| s.line_group_cd)
 }
 
-/// line_group_cd -> station_station_types の添字リスト (sst.id 昇順)
-static SST_BY_GROUP: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
-
-fn sst_group_index() -> &'static HashMap<i32, Vec<usize>> {
-    SST_BY_GROUP.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(4_000);
-        for (i, s) in ssts().iter().enumerate() {
-            if let Some(group) = s.line_group_cd {
-                map.entry(group).or_default().push(i);
-            }
-        }
-        map
-    })
-}
-
-/// 全系統の line_group_cd を昇順で返す。
 pub fn line_group_cds() -> Vec<i32> {
-    let mut groups: Vec<i32> = sst_group_index().keys().copied().collect();
-    groups.sort_unstable();
+    let mut groups = Vec::new();
+    for row in SST_BY_GROUP.as_chunks::<4>().0 {
+        let offset = u32::from_le_bytes(*row) as usize * 16 + 8;
+        let group = i32::from_le_bytes(SST_BIN[offset..offset + 4].try_into().unwrap());
+        if groups.last() != Some(&group) {
+            groups.push(group);
+        }
+    }
     groups
 }
 
-pub fn sst_by_group(line_group_cd: i32) -> impl Iterator<Item = &'static SstRecord> {
-    sst_group_index()
-        .get(&line_group_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &ssts()[i])
+pub fn sst_by_group(line_group_cd: i32) -> impl Iterator<Item = SstRecord> {
+    sst_lookup(SST_BY_GROUP, 2, line_group_cd)
 }
 
 // ---------------------------------------------------------------- 線路の長さ
@@ -1119,22 +1055,9 @@ pub fn line_name_rn(line_cd: i32) -> Option<&'static str> {
         .map(String::as_str)
 }
 
-/// line_cd -> stations() の添字リスト
-static STATION_BY_LINE: OnceLock<HashMap<i32, Vec<usize>>> = OnceLock::new();
-
 pub fn stations_by_line(line_cd: i32) -> impl Iterator<Item = &'static StationRecord> {
-    let idx = STATION_BY_LINE.get_or_init(|| {
-        let mut map: HashMap<i32, Vec<usize>> = HashMap::with_capacity(1_024);
-        for (i, s) in stations().iter().enumerate() {
-            map.entry(s.line_cd).or_default().push(i);
-        }
-        map
-    });
-    idx.get(&line_cd)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-        .iter()
-        .map(|&i| &stations()[i])
+    static BY_LINE: OnceLock<Vec<u32>> = OnceLock::new();
+    station_rows(&BY_LINE, |s| s.line_cd, line_cd)
 }
 
 // ---------------------------------------------------------------- 路線名の別名
@@ -1262,15 +1185,127 @@ mod tests {
     use super::*;
 
     #[test]
+    fn packed_station_tables_match_the_source_rows() {
+        let mut csv = csv::Reader::from_path(concat!(env!("OUT_DIR"), "/stations.csv")).unwrap();
+        let cols = Cols::of(csv.headers().unwrap());
+        let [cd, group, lat, lon, line, sort, pref, status, transport] = [
+            "station_cd",
+            "station_g_cd",
+            "lat",
+            "lon",
+            "line_cd",
+            "e_sort",
+            "pref_cd",
+            "e_status",
+            "transport_type",
+        ]
+        .map(|h| cols.at(h));
+        let text_cols = [
+            "station_name",
+            "station_name_k",
+            "station_name_r",
+            "station_name_rn",
+            "station_name_zh",
+            "station_name_ko",
+            "platform_code",
+            "station_number1",
+            "station_number2",
+            "station_number3",
+            "station_number4",
+            "three_letter_code",
+            "post",
+            "address",
+            "open_ymd",
+            "close_ymd",
+        ]
+        .map(|h| cols.at(h));
+        let mut packed = stations().iter();
+        let mut row = csv::StringRecord::new();
+        while csv.read_record(&mut row).unwrap() {
+            let (Some(id), Some(group_id), Some(lat), Some(lon)) = (
+                opt_i32(&row, cd),
+                opt_i32(&row, group),
+                opt_f64(&row, lat),
+                opt_f64(&row, lon),
+            ) else {
+                continue;
+            };
+            let s = packed.next().expect("missing packed row");
+            assert_eq!(
+                (
+                    s.station_cd,
+                    s.station_g_cd,
+                    s.lat.to_bits(),
+                    s.lon.to_bits()
+                ),
+                (id, group_id, lat.to_bits(), lon.to_bits())
+            );
+            assert_eq!(
+                [s.line_cd, s.e_sort, s.pref_cd, s.e_status],
+                [line, sort, pref, status].map(|i| i32_or(&row, i, 0))
+            );
+            assert_eq!(
+                s.transport_type(),
+                TransportType::from(i32_or(&row, transport, 0))
+            );
+            let [kana, roman, search, zh, ko] = s.names();
+            let d = s.details();
+            let actual = [
+                s.name,
+                kana,
+                roman,
+                search,
+                zh,
+                ko,
+                s.platform_code,
+                d.station_number1,
+                d.station_number2,
+                d.station_number3,
+                d.station_number4,
+                d.three_letter_code,
+                d.postal_code,
+                d.address,
+                d.opened_at,
+                d.closed_at,
+            ]
+            .map(StationText::as_str);
+            let mut expected = text_cols.map(|col| col.and_then(|i| row.get(i)).unwrap_or(""));
+            for field in &mut expected[2..12] {
+                *field = field.trim();
+            }
+            let lowercase = expected[3].to_lowercase();
+            expected[3] = &lowercase;
+            assert_eq!(actual, expected, "station {id}");
+        }
+        assert!(packed.next().is_none());
+        assert_eq!(std::mem::size_of::<StationRecord>(), 16);
+    }
+
+    #[test]
+    fn line_index_reserves_only_a_pointer_per_line_for_the_optional_station() {
+        let indexed = lines();
+        assert!(indexed.iter().all(|line| line.station.is_none()));
+        assert_eq!(
+            std::mem::size_of_val(&indexed[0].station),
+            std::mem::size_of::<&Station>()
+        );
+    }
+
+    #[test]
     fn name_search_keeps_hara_exact_matches_before_partial_matches() {
         let hits = search_by_name("原", Some(TransportType::Rail as i32));
-        let exact_count = hits.iter().take_while(|s| s.name == "原").count();
+        let exact_count = hits.iter().take_while(|s| s.name() == "原").count();
         assert!(exact_count > 0);
         assert!(hits[..exact_count].iter().any(|s| s.line_cd == 99516));
-        assert!(hits[exact_count..].iter().any(|s| s.name == "秋葉原"));
-        let prefix_end = hits.iter().take_while(|s| s.name.starts_with("原")).count();
+        assert!(hits[exact_count..].iter().any(|s| s.name() == "秋葉原"));
+        let prefix_end = hits
+            .iter()
+            .take_while(|s| s.name().starts_with("原"))
+            .count();
         assert!(prefix_end > exact_count);
-        assert!(hits[prefix_end..].iter().all(|s| !s.name.starts_with("原")));
+        assert!(hits[prefix_end..]
+            .iter()
+            .all(|s| !s.name().starts_with("原")));
     }
 
     #[test]
@@ -1278,7 +1313,7 @@ mod tests {
         for query in ["はら", "ハラ", "HARA"] {
             let hits = search_by_name(query, Some(TransportType::Rail as i32));
             assert!(!hits.is_empty(), "query={query}");
-            assert_eq!(hits[0].name, "原", "query={query}");
+            assert_eq!(hits[0].name(), "原", "query={query}");
         }
         assert!(search_by_name("", None).is_empty());
         assert_eq!(name_match_rank("原", "原"), Some(0));
@@ -1298,7 +1333,7 @@ mod tests {
             .iter()
             .filter(|s| s.e_status == 0)
             .filter(|s| joins_line(s))
-            .filter(|s| want.is_none_or(|w| s.transport_type as i32 == w))
+            .filter(|s| want.is_none_or(|w| s.transport_type() as i32 == w))
             .map(|s| (s, haversine_km(lat, lon, s.lat, s.lon)))
             .collect();
 
@@ -1306,8 +1341,8 @@ mod tests {
         // (`stationsNearby` の仕様)。種別を指定した場合は第 1 キーが定数に
         // なるので、同じ比較関数で距離順になる。
         let cmp = |a: &(&'static StationRecord, f64), b: &(&'static StationRecord, f64)| {
-            (a.0.transport_type as i32)
-                .cmp(&(b.0.transport_type as i32))
+            (a.0.transport_type() as i32)
+                .cmp(&(b.0.transport_type() as i32))
                 .then_with(|| by_distance_then_station_cd(a, b))
         };
         if limit < scored.len() {
@@ -1330,15 +1365,15 @@ mod tests {
             // 種別・距離・station_cd の 3 キーで並びが決まり切るので、駅まで一致する
             assert!(
                 e.0.station_cd == a.0.station_cd
-                    && e.0.transport_type == a.0.transport_type
+                    && e.0.transport_type() == a.0.transport_type()
                     && (e.1 - a.1).abs() < 1e-9,
                 "{i} 件目が違う ({lat}, {lon}) want={want:?} limit={limit}: \
                  期待 {} {:?} {} 実際 {} {:?} {}",
                 e.0.station_cd,
-                e.0.transport_type,
+                e.0.transport_type(),
                 e.1,
                 a.0.station_cd,
-                a.0.transport_type,
+                a.0.transport_type(),
                 a.1
             );
         }
@@ -1430,7 +1465,7 @@ mod tests {
             for radius_km in [0.0, 0.3, 2.0, 25.0] {
                 let mut expected: Vec<(i32, f64)> = stations()
                     .iter()
-                    .filter(|s| s.e_status == 0 && s.transport_type as i32 == rail)
+                    .filter(|s| s.e_status == 0 && s.transport_type() as i32 == rail)
                     .map(|s| {
                         (
                             s.station_cd,
@@ -1558,7 +1593,7 @@ mod tests {
             for limit in [5usize, 50] {
                 let hits = nearest(record.lat, record.lon, limit, None);
                 for pair in hits.windows(2) {
-                    let (former, latter) = (pair[0].0.transport_type, pair[1].0.transport_type);
+                    let (former, latter) = (pair[0].0.transport_type(), pair[1].0.transport_type());
                     assert!(
                         (former as i32) <= (latter as i32),
                         "({}, {}) limit={limit}: バス停が鉄道駅より先に来ている \
@@ -1600,7 +1635,7 @@ mod tests {
         assert_eq!(hits.len(), 5, "鉄道駅で上限が埋まる地点で 5 件返らない");
         assert!(
             hits.iter()
-                .all(|(record, _)| record.transport_type == TransportType::Rail),
+                .all(|(record, _)| record.transport_type() == TransportType::Rail),
             "鉄道駅で上限が埋まる地点にバス停が混ざっている"
         );
     }

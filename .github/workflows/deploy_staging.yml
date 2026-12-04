@@ -28,11 +28,6 @@ env:
   # composite action の既定値と Makefile の WRANGLER_VERSION に揃えること。
   WRANGLER_VERSION: "4.125.0"
 
-# 同時に流れると、先に始まった古い版が後から上書きしうる。
-concurrency:
-  group: deploy-staging
-  cancel-in-progress: false
-
 jobs:
   deploy:
     name: Build and deploy to staging
@@ -41,6 +36,10 @@ jobs:
     # workflow_dispatch にはブランチ絞り込みが無いので、ここで塞ぐ。
     # push は on: branches で dev に限定済み。
     if: github.ref == 'refs/heads/dev'
+
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: true
 
     environment: staging
 
@@ -54,6 +53,7 @@ jobs:
       # 欠損したデータのまま staging へ出ていく。
       - uses: ./.github/actions/build-worker
         with:
+          ptd-hs-access-key: ${{ secrets.PTD_HS_ACCESS_KEY }}
           odpt-access-token: ${{ secrets.ODPT_ACCESS_TOKEN }}
           fail-on-missing-bus-feeds: "true"
           wrangler-version: ${{ env.WRANGLER_VERSION }}

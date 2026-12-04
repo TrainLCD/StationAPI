@@ -1,0 +1,14 @@
+{
+  "name": "飯田市広域バス(南信州公共交通システム)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-Shinnan-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-Shinnan-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1172,
+  "company": {
+    "name": "信南交通",
+    "name_full": "信南交通",
+    "kana": "シンナンコウツウ",
+    "english": "Shinnan Kotsu",
+    "url": "https://www.shinnan.co.jp/sb/index.html"
+  }
+}

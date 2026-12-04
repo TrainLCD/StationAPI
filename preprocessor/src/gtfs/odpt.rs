@@ -322,6 +322,7 @@ pub fn load(data: &mut GtfsData, odpt: &OdptData) {
         let before = data.routes.len();
         data.push_route(Route {
             route_id,
+            agency_id: None,
             company_cd: None,
             route_short_name: Some(name.clone()),
             route_long_name: Some(name),
@@ -347,6 +348,7 @@ pub fn load(data: &mut GtfsData, odpt: &OdptData) {
         // GTFS 側の `en` が無いときの扱いと揃えてある。
         let katakana = hiragana_to_katakana(&stop.kana);
         data.push_stop(Stop {
+            prefecture_fallback: None,
             stop_id: scoped(&stop.same_as),
             stop_name: stop.title.clone(),
             stop_name_k: Some(katakana.clone()),

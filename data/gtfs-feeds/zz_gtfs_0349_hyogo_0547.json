@@ -1,0 +1,14 @@
+{
+  "name": "豊岡市街地循環バス「コバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/toyookacity/feeds/kobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=toyookacity*kobus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 946,
+  "company": {
+    "name": "豊岡市",
+    "name_full": "豊岡市",
+    "kana": "トヨオカシ",
+    "english": "Toyooka City",
+    "url": "https://www.city.toyooka.lg.jp/"
+  }
+}

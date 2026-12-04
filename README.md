@@ -12,7 +12,7 @@ A GraphQL API that provides nearby Japanese train stations and bus stops, runnin
 
 - For automation agent and contributor workflows, see [AGENTS.md](AGENTS.md).
 - For contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
-- For system architecture and design decisions, see [docs/architecture.md](docs/architecture.md).
+- For system architecture, GTFS import ordering, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
 - For the design of the transfer route search (`connectedRoutes`, RAPTOR), see [docs/route-search.md](docs/route-search.md).
 - For the source-backed operating constraints used by timetable-free search, see [docs/route-service-audit.md](docs/route-service-audit.md).
@@ -27,6 +27,7 @@ This project includes a comprehensive dataset of Japanese railway information in
 
 ## Data Sources
 
+- とかしき観光バスのGTFSは、とかしき観光バス合同会社が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布しています。StationAPI は停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
 - Track lengths between adjacent stations (`Station.trackDistanceFromPrevious`) are
   derived from the MLIT National Land Numerical Information railway data (N02),
   licensed under CC BY 4.0:
@@ -48,8 +49,8 @@ This project includes a comprehensive dataset of Japanese railway information in
 - Bunkyo B-guru routes and stops use the [GTFS feed from Hitachi Automobile Transportation](https://ckan.odpt.org/dataset/hitachi_automobile_transportation_all_lines)
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), processed for TrainLCD.
 - Nagoya City SRT bus routes and stops use the Nagoya City Housing and City Planning
-  Bureau GTFS (2026-09-11), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-  [source](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines/resource/a7588aea-27fd-4962-b39a-912209f19a1b), processed for TrainLCD.
+  Bureau GTFS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  [source](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines), processed for TrainLCD.
 - Odakyu Bus routes and stops use the [GTFS feed from Odakyu Bus Co., Ltd.](https://ckan.odpt.org/dataset/odakyu_bus_aii_lines)
   ([Public Transportation Open Data Basic License](https://developer.odpt.org/terms/data_basic_license.html)), processed for TrainLCD.
 - Nishi Tokyo Bus routes and stops use the [GTFS feed from Nishi Tokyo Bus Co., Ltd.](https://ckan.odpt.org/dataset/nishi_tokyo_bus_nt_bus)
@@ -140,3 +141,6 @@ make deploy-production  # production -> stationapi
 The data lives inside the WASM binary, so **a data change needs a rebuild and a
 redeploy**; it is not picked up at runtime.
 
+### Bus data credits
+
+久米島町営バスのデータは、久米島町が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布するGTFSを使用しています。StationAPI は原本を停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。

@@ -1,6 +1,6 @@
 //! フィード別の設定を読み込み、既存フィードの後に追加する。
 
-use std::{fs, path::Path};
+use std::{collections::BTreeMap, fs, path::Path};
 
 use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
@@ -21,15 +21,34 @@ struct Registration {
     name: String,
     url: String,
     source: String,
+    ptd_hs: Option<PtdHsEdition>,
     license: String,
     #[serde(default)]
     excluded_route_ids: Vec<String>,
-    company_cd: i32,
+    #[serde(default)]
+    stop_prefecture_fallbacks: BTreeMap<String, i32>,
+    company_cd: Option<i32>,
     company: Option<Company>,
+    #[serde(default)]
+    agencies: BTreeMap<String, Agency>,
     #[serde(default)]
     allow_routes_without_trips: bool,
     #[serde(default)]
     normalization: Option<Normalization>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PtdHsEdition {
+    agency_id: String,
+    version: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Agency {
+    company_cd: i32,
+    company: Company,
 }
 
 #[derive(Deserialize)]
@@ -54,49 +73,134 @@ pub(super) fn load(data: &mut GtfsData, companies: &mut Table) -> Result<()> {
         .collect::<std::io::Result<Vec<_>>>()?;
     paths.retain(|path| path.extension().is_some_and(|ext| ext == "json"));
     paths.sort();
-    for path in paths {
-        load_registration(data, companies, &path)
-            .with_context(|| format!("GTFS 設定 {}", path.display()))?;
+    // 展開先は登録名ごとに独立している。事業者と路線は完了順に追加しない。
+    for batch in paths.chunks(4) {
+        std::thread::scope(|scope| -> Result<()> {
+            let downloads: Vec<_> = batch
+                .iter()
+                .map(|path| {
+                    scope.spawn(move || {
+                        let registration = RegisteredFeed::read(path)?;
+                        let downloaded = registration.download();
+                        Ok::<_, anyhow::Error>((registration, downloaded))
+                    })
+                })
+                .collect();
+            for (path, download) in batch.iter().zip(downloads) {
+                download
+                    .join()
+                    .expect("GTFS download thread panicked")
+                    .and_then(|(registration, downloaded)| {
+                        load_registration(data, companies, &registration, downloaded)
+                    })
+                    .with_context(|| format!("GTFS 設定 {}", path.display()))?;
+            }
+            Ok(())
+        })?;
     }
     Ok(())
 }
 
-/// 設定を検証し、取り込みに成功したフィードと事業者を追加する。
-fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) -> Result<()> {
-    let id = path
-        .file_stem()
-        .and_then(|name| name.to_str())
-        .unwrap_or_default();
+fn validate_prefecture_fallbacks(id: &str, fallbacks: &BTreeMap<String, i32>) -> Result<()> {
     ensure!(
-        is_registered(id)
-            && id.len() > NAMESPACE_PREFIX.len()
-            && id
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
-        "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
+        fallbacks.is_empty() || super::prefecture::uses_coordinates(id),
+        "{id} は座標判定対象外のため停留所の都道府県補完を設定できません"
     );
-    let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
-    ensure!(
-        registration.url.starts_with("https://")
-            && registration.source.starts_with("https://")
-            && !registration.license.trim().is_empty(),
-        "HTTPS の配布先・出典とライセンスが必要"
-    );
-    let cache = format!("data/gtfs-cache/{id}");
-    let feed = feed::GtfsFeed {
-        id,
-        name: &registration.name,
-        path: &cache,
-        url: &registration.url,
-        requires_consumer_key: registration.url.starts_with(ODPT_AUTH_PREFIX),
-    };
+    for (stop_id, code) in fallbacks {
+        ensure!(
+            (1..=47).contains(code),
+            "停留所 {stop_id} の都道府県コード {code} が不正"
+        );
+    }
+    Ok(())
+}
 
+struct RegisteredFeed<'a> {
+    id: &'a str,
+    cache: String,
+    registration: Registration,
+}
+
+impl<'a> RegisteredFeed<'a> {
+    fn read(path: &'a Path) -> Result<Self> {
+        let id = path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        ensure!(
+            is_registered(id)
+                && id.len() > NAMESPACE_PREFIX.len()
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
+            "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
+        );
+        let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
+        ensure!(
+            registration.url.starts_with("https://")
+                && registration.source.starts_with("https://")
+                && !registration.license.trim().is_empty(),
+            "HTTPS の配布先・出典とライセンスが必要"
+        );
+        validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
+        let mut cache = format!("data/gtfs-cache/{id}");
+        ensure!(
+            (registration.url == feed::PTD_HS_URL) == registration.ptd_hs.is_some(),
+            "PTD-HS の配布先には事業者 ID と版を指定してください"
+        );
+        if let Some(edition) = &registration.ptd_hs {
+            ensure!(
+                edition
+                    .agency_id
+                    .split('_')
+                    .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
+                    && edition.version.len() == 14
+                    && edition.version.bytes().all(|b| b.is_ascii_digit()),
+                "PTD-HS の配布先・事業者 ID・版が不正"
+            );
+            cache = format!("{cache}/{}-{}", edition.agency_id, edition.version);
+        }
+        Ok(Self {
+            id,
+            cache,
+            registration,
+        })
+    }
+
+    fn download(&self) -> Result<()> {
+        let feed = self.feed();
+        match &self.registration.ptd_hs {
+            Some(edition) => feed::download_ptd_hs(&feed, &edition.agency_id, &edition.version),
+            None => feed::download(&feed),
+        }
+    }
+
+    fn feed(&self) -> feed::GtfsFeed<'_> {
+        feed::GtfsFeed {
+            id: self.id,
+            name: &self.registration.name,
+            path: &self.cache,
+            url: &self.registration.url,
+            requires_consumer_key: self.registration.url.starts_with(ODPT_AUTH_PREFIX),
+        }
+    }
+}
+
+fn load_registration(
+    data: &mut GtfsData,
+    companies: &mut Table,
+    registered: &RegisteredFeed,
+    downloaded: Result<()>,
+) -> Result<()> {
+    let registration = &registered.registration;
+    let feed = registered.feed();
     let Some(mut feed_data) = read_complete_feed_prepared(
         &feed,
         || {
+            downloaded?;
             registration
                 .normalization
-                .map_or(Ok(()), |profile| profile.prepare(Path::new(&cache)))
+                .map_or(Ok(()), |profile| profile.prepare(Path::new(feed.path)))
         },
         |data| {
             if !registration.excluded_route_ids.is_empty() {
@@ -114,9 +218,43 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
     ) else {
         return Ok(());
     };
-    register_company(companies, &registration)?;
-    for route in &mut feed_data.routes {
-        route.company_cd = Some(registration.company_cd);
+    for (stop_id, code) in &registration.stop_prefecture_fallbacks {
+        let scoped_id = feed::scoped_id(&feed, stop_id);
+        if let Some(stop) = feed_data
+            .stops
+            .iter_mut()
+            .find(|stop| stop.stop_id == scoped_id)
+        {
+            stop.prefecture_fallback = Some(*code);
+        }
+    }
+    if let Some(code) = registration.company_cd {
+        ensure!(
+            registration.agencies.is_empty(),
+            "単一事業者と複数事業者の設定が重複"
+        );
+        register_company(companies, code, registration.company.as_ref())?;
+        for route in &mut feed_data.routes {
+            route.company_cd = Some(code);
+        }
+    } else {
+        ensure!(
+            registration.company.is_none() && !registration.agencies.is_empty(),
+            "路線別の事業者設定が必要"
+        );
+        for route in &mut feed_data.routes {
+            let agency_id = route.agency_id.as_deref().unwrap_or_default();
+            let agency = registration.agencies.get(agency_id).with_context(|| {
+                format!(
+                    "路線 {} の agency_id {agency_id:?} が未登録",
+                    route.route_id
+                )
+            })?;
+            route.company_cd = Some(agency.company_cd);
+        }
+        for agency in registration.agencies.values() {
+            register_company(companies, agency.company_cd, Some(&agency.company))?;
+        }
     }
     data.append_feed(feed_data);
     crate::info!("{} の GTFS を取り込んだ", feed.name);
@@ -128,12 +266,11 @@ fn load_registration(data: &mut GtfsData, companies: &mut Table, path: &Path) ->
 mod daito_tests;
 
 /// 既存の事業者を再利用し、同じコードで異なる事業者を登録する誤りを防ぐ。
-fn register_company(table: &mut Table, registration: &Registration) -> Result<()> {
-    let code = registration.company_cd;
+fn register_company(table: &mut Table, code: i32, company: Option<&Company>) -> Result<()> {
     let code_cell = int(code);
     let code_col = table.col("company_cd");
     let existing = table.rows().iter().find(|row| row[code_col] == code_cell);
-    let Some(company) = &registration.company else {
+    let Some(company) = company else {
         ensure!(existing.is_some(), "事業者コード {code} が未登録");
         return Ok(());
     };
@@ -164,6 +301,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn prefecture_fallbacks_require_a_coordinate_feed_and_valid_code() {
+        let ako = "zz_gtfs_0362_hyogo_0560";
+        let tokyo = "zz_gtfs_0237_chuo_edobus";
+        let mut poles = BTreeMap::new();
+        assert!(validate_prefecture_fallbacks(tokyo, &poles).is_ok());
+        poles.insert("92_0".to_string(), 28);
+        assert!(validate_prefecture_fallbacks(ako, &poles).is_ok());
+        assert!(validate_prefecture_fallbacks(tokyo, &poles).is_err());
+        poles.insert("92_0".to_string(), 48);
+        assert!(validate_prefecture_fallbacks(ako, &poles).is_err());
+    }
+
+    #[test]
     fn company_full_name_is_optional_and_keeps_the_short_name() {
         let mut table = Table::new(crate::rail::COMPANY_COLUMNS, Some("company_cd"));
         let mut registration: Registration = serde_json::from_value(serde_json::json!({
@@ -180,11 +330,21 @@ mod tests {
             }
         }))
         .unwrap();
-        register_company(&mut table, &registration).unwrap();
+        register_company(
+            &mut table,
+            registration.company_cd.unwrap(),
+            registration.company.as_ref(),
+        )
+        .unwrap();
 
-        registration.company_cd = 2;
+        registration.company_cd = Some(2);
         registration.company.as_mut().unwrap().name_full = Some("テストバス株式会社".into());
-        register_company(&mut table, &registration).unwrap();
+        register_company(
+            &mut table,
+            registration.company_cd.unwrap(),
+            registration.company.as_ref(),
+        )
+        .unwrap();
 
         let full = table.col("company_name_h");
         let short = table.col("company_name_r");
@@ -218,12 +378,17 @@ mod limonbus_tests {
         assert_eq!(gtfs.stops.len(), 11);
         assert_eq!(gtfs.trips.len(), 4);
         for route in &mut gtfs.routes {
-            route.company_cd = Some(registration.company_cd);
+            route.company_cd = registration.company_cd;
         }
         let mut dataset =
             crate::rail::Dataset::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data"))
                 .unwrap();
-        register_company(&mut dataset.companies, &registration).unwrap();
+        register_company(
+            &mut dataset.companies,
+            registration.company_cd.unwrap(),
+            registration.company.as_ref(),
+        )
+        .unwrap();
         let lines = dataset.lines.len();
         let stations = dataset.stations.len();
         let types = dataset.types.len();

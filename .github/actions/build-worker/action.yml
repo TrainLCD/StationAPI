@@ -5,6 +5,10 @@ description: >-
   手順を使うため composite action に切り出してある。
 
 inputs:
+  ptd-hs-access-key:
+    description: PTD-HS 静的 GTFS のアクセスキー
+    required: false
+    default: ""
   odpt-access-token:
     description: >-
       ODPT の consumer key。空にすると西武バス・京王バス・東急バスと
@@ -57,6 +61,31 @@ runs:
         path: data/N02-25
         key: n02-25
 
+    # HUB ZIP は未入手の改正版だけを取得する。公開リポジトリのキャッシュには暗号文だけを置く。
+    - name: Restore encrypted PTD-HS editions
+      if: inputs.ptd-hs-access-key != ''
+      id: ptd-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/ptd-gtfs.tar.gpg
+        key: ptd-gtfs-v1-${{ hashFiles('data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json', 'data/gtfs-feeds/*_ptd.json') }}
+        restore-keys: ptd-gtfs-v1-
+
+    - name: Unpack cached PTD-HS editions
+      if: steps.ptd-cache.outputs.cache-matched-key != ''
+      shell: bash
+      env:
+        PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
+      run: |
+        dest=data/gtfs-cache
+        mkdir -p "$dest"
+        if ! gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/ptd-gtfs.tar" --decrypt "$RUNNER_TEMP/ptd-gtfs.tar.gpg"; then
+          echo "::warning::PTD-HSのキャッシュを復号できないため配布元から再取得します"
+        else
+          tar -xf "$RUNNER_TEMP/ptd-gtfs.tar" -C "$dest"
+        fi
+
     - name: Fetch registered Saitama Open Data GTFS
       shell: bash
       env:
@@ -71,6 +100,7 @@ runs:
     - name: Build generated data
       shell: bash
       env:
+        PTD_HS_ACCESS_KEY: ${{ inputs.ptd-hs-access-key }}
         ODPT_ACCESS_TOKEN: ${{ inputs.odpt-access-token }}
       run: cargo run --profile tool -p stationapi-preprocessor 2>&1 | tee /tmp/preprocessor.log
 
@@ -95,6 +125,29 @@ runs:
           echo "すべてのバスフィードを取り込んだ"
         fi
 
+    - name: Encrypt imported PTD-HS editions
+      if: inputs.ptd-hs-access-key != '' && steps.ptd-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
+      run: |
+        for manifest in data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json data/gtfs-feeds/*_ptd.json; do
+          [[ -f "$manifest" ]] || continue
+          edition=$(jq -er '.ptd_hs | .agency_id + "-" + .version' "$manifest")
+          name=$(basename "$manifest" .json)
+          echo "$name/$edition"
+        done > "$RUNNER_TEMP/ptd-editions"
+        tar -C data/gtfs-cache -cf - -T "$RUNNER_TEMP/ptd-editions" |
+          gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/ptd-gtfs.tar.gpg" --symmetric
+
+    - name: Cache encrypted PTD-HS editions
+      if: inputs.ptd-hs-access-key != '' && steps.ptd-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/ptd-gtfs.tar.gpg
+        key: ${{ steps.ptd-cache.outputs.cache-primary-key }}
+
     - name: Verify generated data
       shell: bash
       run: |
@@ -105,7 +158,22 @@ runs:
         bus=$(awk -F, 'NR>1 && $NF == 1' generated/stations.csv | wc -l)
         echo "bus stops: $bus"
 
+    - name: Identify runner image
+      id: runner-image
+      shell: bash
+      run: |
+        source /etc/os-release
+        echo "os=$ID-$VERSION_ID" >> "$GITHUB_OUTPUT"
+
+    - name: Cache worker-build executable
+      id: worker-build-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cargo/bin/worker-build
+        key: worker-build-${{ github.ref }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-${{ inputs.worker-build-version }}
+
     - name: Install worker-build
+      if: steps.worker-build-cache.outputs.cache-hit != 'true'
       shell: bash
       run: cargo install worker-build --locked --version "${{ inputs.worker-build-version }}"
 
@@ -127,15 +195,9 @@ runs:
         kill %1 || true
         python3 scripts/compare_schema.py schema/public.graphql /tmp/generated.graphql
 
-    - name: Report bundle size
+    - name: Check uncompressed Worker upload size
       shell: bash
       run: |
-        raw=$(stat -c%s build/index_bg.wasm)
-        gz=$(gzip -9 -c build/index_bg.wasm | wc -c)
-        echo "wasm raw: $((raw / 1024)) KiB"
-        echo "wasm gzip: $((gz / 1024)) KiB (Workers upper limit is 10 MiB)"
-        # 上限を超える前に気付けるよう、8 MiB を閾値にする
-        if [ "$gz" -gt $((8 * 1024 * 1024)) ]; then
-          echo "::error::gzip size exceeds 8 MiB"
-          exit 1
-        fi
+        bundle="$RUNNER_TEMP/stationapi-worker.bundle"
+        npx --yes "wrangler@${{ inputs.wrangler-version }}" deploy --env="" --dry-run --outfile "$bundle"
+        node scripts/check_worker_size.mjs "$bundle"

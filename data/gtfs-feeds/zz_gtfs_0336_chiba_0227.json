@@ -1,0 +1,13 @@
+{
+  "name": "香取市循環バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/katoricity/feeds/katori-junkan/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=katoricity*katori-junkan",
+  "license": "CC0 1.0",
+  "company_cd": 627,
+  "company": {
+    "name": "香取市",
+    "kana": "カトリシ",
+    "english": "Katori City",
+    "url": "https://www.city.katori.lg.jp/living/kotsu_doro/kokyo_kotsu/bus/community-bus202410/index.html"
+  }
+}

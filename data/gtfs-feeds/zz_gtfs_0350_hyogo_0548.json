@@ -1,0 +1,14 @@
+{
+  "name": "新温泉町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shinonsentown/feeds/yumetsubame/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shinonsentown*yumetsubame",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 948,
+  "company": {
+    "name": "新温泉町",
+    "name_full": "新温泉町民バス「夢つばめ」",
+    "kana": "シンオンセンチョウ",
+    "english": "Shinonsen Town",
+    "url": "http://www.town.shinonsen.hyogo.jp/"
+  }
+}

@@ -12,6 +12,7 @@ use crate::warn;
 #[derive(Debug, Clone)]
 pub struct Route {
     pub route_id: String,
+    pub agency_id: Option<String>,
     /// 複数事業者を含む GTFS で routes.txt の agency_id から引いたコード。
     pub company_cd: Option<i32>,
     pub route_short_name: Option<String>,
@@ -24,6 +25,7 @@ pub struct Route {
 
 #[derive(Debug, Clone)]
 pub struct Stop {
+    pub prefecture_fallback: Option<i32>,
     pub stop_id: String,
     pub stop_name: String,
     pub stop_name_k: Option<String>,
@@ -182,6 +184,10 @@ impl GtfsData {
         if self.stop_ids.insert(stop.stop_id.clone()) {
             self.stops.push(stop);
         }
+    }
+
+    pub fn has_trip(&self, trip_id: &str) -> bool {
+        self.trip_ids.contains(trip_id)
     }
 
     /// 参照先の route が無い trip は取り込まない (外部キー相当)。

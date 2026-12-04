@@ -1,0 +1,14 @@
+{
+  "name": "土岐市民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tokicity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=tokicity",
+  "license": "CC BY 4.0",
+  "company_cd": 1202,
+  "company": {
+    "name": "土岐市",
+    "name_full": "土岐市",
+    "kana": "トキシ",
+    "english": "Toki City",
+    "url": "https://www.city.toki.lg.jp/docs/copy-6av6e0hmvkgfm.html"
+  }
+}

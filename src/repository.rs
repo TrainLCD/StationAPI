@@ -86,7 +86,7 @@ fn apply_first_train_type(station: &mut Station) {
         return;
     };
     match index::type_by_cd(sst.type_cd) {
-        Some(ty) => apply_train_type(station, sst, ty),
+        Some(ty) => apply_train_type(station, &sst, ty),
         // 種別が引けなくても系統の情報は入れる
         None => {
             station.sst_id = Some(sst.id);
@@ -107,7 +107,7 @@ fn line_group_rows(
     group_id: i32,
 ) -> impl Iterator<
     Item = (
-        &'static index::SstRecord,
+        index::SstRecord,
         &'static index::StationRecord,
         &'static Line,
         &'static index::TypeRecord,
@@ -129,7 +129,7 @@ fn stations_of_line_groups(group_ids: &[u32]) -> Vec<Station> {
     for &group_id in group_ids {
         for (sst, record, line, ty) in line_group_rows(group_id as i32) {
             let mut station = record.to_entity(Some(line));
-            apply_train_type(&mut station, sst, ty);
+            apply_train_type(&mut station, &sst, ty);
             out.push(station);
         }
     }
@@ -372,7 +372,7 @@ impl StationRepository for MemStationRepository {
                         continue;
                     };
                     let mut station = record.to_entity(Some(line));
-                    apply_train_type(&mut station, sst, ty);
+                    apply_train_type(&mut station, &sst, ty);
                     out.push(station);
                     matched = true;
                 }
@@ -565,7 +565,7 @@ impl StationRepository for MemStationRepository {
         }
 
         if let Some(&(_, target_group)) = candidates.first() {
-            let mut typed: Vec<(i32, &index::StationRecord, &index::SstRecord)> = Vec::new();
+            let mut typed: Vec<(i32, &index::StationRecord, index::SstRecord)> = Vec::new();
             for sst in index::sst_by_group(target_group) {
                 let Some(record) = index::station_by_cd(sst.station_cd) else {
                     continue;
@@ -594,7 +594,7 @@ impl StationRepository for MemStationRepository {
                     .map(|(_, record, sst)| {
                         let mut station = record.to_entity(active_line(record.line_cd));
                         if let Some(ty) = index::type_by_cd(sst.type_cd) {
-                            apply_train_type(&mut station, sst, ty);
+                            apply_train_type(&mut station, &sst, ty);
                         }
                         station
                     })
@@ -732,7 +732,7 @@ impl StationRepository for MemStationRepository {
         let from_stopping = stopping_groups(from_station_id);
         let to_stopping = stopping_groups(to_station_id);
 
-        let mut stops: Vec<(&index::SstRecord, &index::StationRecord, &index::TypeRecord)> =
+        let mut stops: Vec<(index::SstRecord, &index::StationRecord, &index::TypeRecord)> =
             Vec::new();
         for group in from_stopping.intersection(&to_stopping) {
             for sst in index::sst_by_group(*group) {
@@ -764,7 +764,7 @@ impl StationRepository for MemStationRepository {
             .into_iter()
             .map(|(sst, record, train_type)| {
                 let mut station = record.to_entity(index::line_by_cd(record.line_cd));
-                apply_train_type(&mut station, sst, train_type);
+                apply_train_type(&mut station, &sst, train_type);
                 station
             })
             .collect())
@@ -831,7 +831,7 @@ impl StationRepository for MemStationRepository {
         }
 
         // --- 種別経路に含まれる駅 (種別と路線の両方が引けるもの) ---
-        let mut typed: Vec<(i32, &index::StationRecord, &index::SstRecord)> = Vec::new();
+        let mut typed: Vec<(i32, &index::StationRecord, index::SstRecord)> = Vec::new();
         for group in &common_groups {
             for sst in index::sst_by_group(*group) {
                 let Some(record) = index::station_by_cd(sst.station_cd) else {
@@ -865,7 +865,7 @@ impl StationRepository for MemStationRepository {
         for (_, record, sst) in typed {
             let mut station = record.to_entity(active_line(record.line_cd));
             if let Some(ty) = index::type_by_cd(sst.type_cd) {
-                apply_train_type(&mut station, sst, ty);
+                apply_train_type(&mut station, &sst, ty);
             }
             out.push(station);
         }
@@ -1179,13 +1179,13 @@ impl TrainTypeRepository for MemTrainTypeRepository {
         let mut scored: Vec<(TrainType, i32)> = Vec::new();
         for &station_id in station_id_vec {
             for sst in index::sst_by_station(station_id as i32) {
-                if sst.line_group_cd != Some(target_group) || !sst_is_stop(sst) {
+                if sst.line_group_cd != Some(target_group) || !sst_is_stop(&sst) {
                     continue;
                 }
                 let Some(ty) = index::type_by_cd(sst.type_cd) else {
                     continue;
                 };
-                scored.push((build_train_type(sst, ty), ty.priority));
+                scored.push((build_train_type(&sst, ty), ty.priority));
             }
         }
         sort_by_priority_then_id(&mut scored);
@@ -1208,13 +1208,13 @@ impl TrainTypeRepository for MemTrainTypeRepository {
                         continue;
                     }
                 }
-                if !sst_is_stop(sst) {
+                if !sst_is_stop(&sst) {
                     continue;
                 }
                 let Some(ty) = index::type_by_cd(sst.type_cd) else {
                     continue;
                 };
-                out.push(build_train_type(sst, ty));
+                out.push(build_train_type(&sst, ty));
             }
         }
         out.sort_by_key(|t| t.id.unwrap_or(0));
@@ -1224,9 +1224,9 @@ impl TrainTypeRepository for MemTrainTypeRepository {
     async fn get_by_station_id(&self, station_id: u32) -> Result<Vec<TrainType>, DomainError> {
         let types_at = |id| {
             index::sst_by_station(id)
-                .filter(|sst| sst_is_stop(sst))
+                .filter(sst_is_stop)
                 .filter_map(|sst| {
-                    index::type_by_cd(sst.type_cd).map(|ty| build_train_type(sst, ty))
+                    index::type_by_cd(sst.type_cd).map(|ty| build_train_type(&sst, ty))
                 })
         };
         let station_id = station_id as i32;
@@ -1264,12 +1264,12 @@ impl TrainTypeRepository for MemTrainTypeRepository {
         &self,
         line_group_id_vec: &[u32],
     ) -> Result<Vec<TrainType>, DomainError> {
-        let targets: Vec<i32> = line_group_id_vec.iter().map(|&v| v as i32).collect();
-        let mut out: Vec<TrainType> = index::ssts()
-            .iter()
-            .filter(|sst| sst.line_group_cd.is_some_and(|g| targets.contains(&g)))
-            .filter(|sst| sst_is_stop(sst))
-            .filter_map(|sst| index::type_by_cd(sst.type_cd).map(|ty| build_train_type(sst, ty)))
+        let targets: std::collections::BTreeSet<_> = line_group_id_vec.iter().copied().collect();
+        let mut out: Vec<TrainType> = targets
+            .into_iter()
+            .flat_map(|id| index::sst_by_group(id as i32))
+            .filter(sst_is_stop)
+            .filter_map(|sst| index::type_by_cd(sst.type_cd).map(|ty| build_train_type(&sst, ty)))
             .collect();
         out.sort_by_key(|t| t.id.unwrap_or(0));
         Ok(out)
@@ -1289,7 +1289,7 @@ impl TrainTypeRepository for MemTrainTypeRepository {
                 index::station_by_cd(sst.station_cd)
                     .is_some_and(|s| s.line_cd == target_line && s.e_status == 0)
             })
-            .find_map(|sst| index::type_by_cd(sst.type_cd).map(|ty| build_train_type(sst, ty))))
+            .find_map(|sst| index::type_by_cd(sst.type_cd).map(|ty| build_train_type(&sst, ty))))
     }
 
     async fn find_by_line_group_id_and_line_id_vec(
@@ -1375,6 +1375,42 @@ mod tests {
         assert_eq!(on_tokyo_line, vec![TOKYO as i32]);
     }
 
+    #[test]
+    fn line_list_station_summaries_match_enriched_stations() {
+        let schema = crate::graphql::build_schema(crate::interactor());
+        // 実データにバスがある場合は鉄道と同じ問い合わせに含める。
+        let bus = index::lines()
+            .iter()
+            .find(|line| line.transport_type == TransportType::Bus && line.e_status == 0);
+        let bus_id = bus.map_or(0, |line| line.line_cd);
+        for filter in ["RailAndBus", "Rail", "Bus"] {
+            let query = format!(
+                r#"
+                fragment Summary on Station {{
+                    id groupId name nameRoman nameRomanIpa nameChinese nameKorean route: line {{ id }}
+                }}
+                {{
+                    light: lineListStations(lineIds: [1002, {bus_id}, 0, 1004, 1002], transportType: {filter}) {{ ...Summary }}
+                    full: lineListStations(lineIds: [1002, {bus_id}, 0, 1004, 1002], transportType: {filter}) {{
+                        ...Summary route: line {{ company {{ id }} }}
+                    }}
+                }}"#
+            );
+            let response = block_on(schema.execute(query));
+            assert!(response.errors.is_empty(), "{:?}", response.errors);
+            let mut data = response.data.into_json().unwrap();
+            let full = data["full"].as_array_mut().unwrap();
+            if filter != "Bus" || bus.is_some() {
+                assert!(!full.is_empty());
+            }
+            for station in full {
+                let route = station["route"].as_object_mut().unwrap();
+                assert!(route.remove("company").is_some());
+            }
+            assert_eq!(data["light"], data["full"]);
+        }
+    }
+
     /// C−758の名古屋駅を、出発時ののりばの順に返す。
     #[test]
     #[ignore = "requires generated bus data; run by build_worker.yml"]
@@ -1410,7 +1446,7 @@ mod tests {
         };
         let group = |name: &str| {
             index::stations_by_line(line.line_cd)
-                .find(|station| station.name == name)
+                .find(|station| station.name() == name)
                 .unwrap()
                 .station_g_cd as u32
         };
@@ -1443,7 +1479,7 @@ mod tests {
             return;
         };
         let boarding_pole = index::stations_by_line(line.line_cd)
-            .find(|stop| stop.name == "大曽根" && stop.lat == 35.191716)
+            .find(|stop| stop.name() == "大曽根" && stop.lat == 35.191716)
             .unwrap();
         let interactor = crate::interactor();
         let types =
@@ -1463,10 +1499,10 @@ mod tests {
         let stops: Vec<_> = index::sst_by_group(inbound.line_group_cd.unwrap())
             .map(|row| index::station_by_cd(row.station_cd).unwrap())
             .collect();
-        assert_eq!(stops.first().unwrap().name, "高蔵寺");
-        assert!(stops.iter().any(|stop| stop.name == "小幡緑地"));
+        assert_eq!(stops.first().unwrap().name(), "高蔵寺");
+        assert!(stops.iter().any(|stop| stop.name() == "小幡緑地"));
         let last = stops.last().unwrap();
-        assert_eq!(last.name, "大曽根");
+        assert_eq!(last.name(), "大曽根");
         assert_ne!(last.station_cd, boarding_pole.station_cd);
         assert_eq!(last.station_g_cd, boarding_pole.station_g_cd);
     }
