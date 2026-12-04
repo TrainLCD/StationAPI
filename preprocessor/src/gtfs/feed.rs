@@ -171,7 +171,7 @@ pub const GTFS_FEEDS: &[GtfsFeed<'static>] = &[
         id: "nagoya_srt",
         name: "名古屋市SRT",
         path: "data/NagoyaSRT-GTFS",
-        url: "https://api-public.odpt.org/api/v4/files/odpt/NagoyaHousingCityPlanningBureau/NagoyaSRT_AllLines.zip?date=20260911",
+        url: "https://api-public.odpt.org/api/v4/files/odpt/NagoyaHousingCityPlanningBureau/NagoyaSRT_AllLines.zip?date=current",
         requires_consumer_key: false,
     },
 ];
@@ -381,6 +381,19 @@ mod tests {
         download_and_extract(&feed, &path, None).unwrap();
         server.join().unwrap();
         fs::remove_dir(path).unwrap();
+    }
+
+    #[test]
+    fn nagoya_srt_requests_the_current_edition_without_a_key() {
+        let feed = GTFS_FEEDS
+            .iter()
+            .find(|feed| feed.id == "nagoya_srt")
+            .unwrap();
+        assert!(!feed.requires_consumer_key);
+        let url = reqwest::Url::parse(&download_url(feed).unwrap()).unwrap();
+        assert!(url
+            .query_pairs()
+            .any(|(key, value)| key == "date" && value == "current"));
     }
 
     #[test]
