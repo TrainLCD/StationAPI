@@ -103,8 +103,8 @@ Do you like this project? Join our Discord community!
 
 ## Development
 
-No database is required. The data is generated into `generated/*.csv` and embedded
-into the WASM binary at build time.
+The build packs rail data and search indexes into Wasm. Bus stop sequences and their
+service types are published alongside the Worker as versioned Static Assets.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -138,8 +138,7 @@ make deploy             # staging   -> stationapi-stg
 make deploy-production  # production -> stationapi
 ```
 
-The data lives inside the WASM binary, so **a data change needs a rebuild and a
-redeploy**; it is not picked up at runtime.
+A data update rebuilds and deploys the Wasm and bus assets together.
 
 ### Bus data credits
 

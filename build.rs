@@ -1,12 +1,12 @@
 //! station_station_types.csv と connections.csv を固定長バイナリへ事前変換する。
 //!
-//! station_station_types は 41,250 行あり、isolate 起動時の CSV パースが
-//! コールドスタートの大半を占める。全列が整数なので 1 行 = i32 x 4 の固定長に
-//! しておけば、ランタイムではスライスを読むだけで済む。
+//! 停車順の公開 ID を保持し、単一路線のバス系統は路線単位で Static Assets にまとめる。
 //!
 //! connections (隣り合う駅のあいだの線路の長さ) は駅の組で並べた 1 行 = i32 x 3 に
 //! しておき、ランタイムは索引を作らずに二分探索で引く。
 
+#[path = "src/pack_services.rs"]
+mod pack_services;
 #[path = "src/station_data.rs"]
 mod station_data;
 use station_data::{StationDetails, StationPlace, StationRecord, StationText};
@@ -88,7 +88,8 @@ fn main() {
             staged.len()
         );
     }
-    pack_stations(&out_dir).expect("pack station index");
+    println!("cargo:rerun-if-changed=src/pack_services.rs");
+    println!("cargo:rerun-if-changed=src/station_data.rs");
 
     // どちらのデータを埋め込んだか。所要時間のベンチマーク (src/travel_times.rs) の
     // 記録は生成データで作るので、data/*.csv のときは記録と比べない
@@ -128,9 +129,11 @@ fn main() {
             .unwrap_or(NULL_I32)
     };
 
-    let mut out: Vec<u8> = Vec::with_capacity(45_000 * 16);
+    let mut rows = Vec::new();
+    let mut first_groups = HashMap::new();
     let mut expected_id = 0i32;
-    for record in reader.records().flatten() {
+    for record in reader.records() {
+        let record = record.expect("invalid service row");
         let station_cd = num(&record, Some(i_station));
         let type_cd = num(&record, Some(i_type));
         // ランタイム側の CSV パースと同じく、必須列が壊れている行は落とす
@@ -147,38 +150,20 @@ fn main() {
                 "station_station_types.id が連番ではない (期待 {expected_id}, 実際 {actual})"
             );
         }
-        for value in [
+        let group = num(&record, i_group);
+        if group != NULL_I32 {
+            first_groups.entry(station_cd).or_insert(group);
+        }
+        rows.push([
             station_cd,
             type_cd,
-            num(&record, i_group),
+            group,
             num(&record, i_pass),
-        ] {
-            out.extend_from_slice(&value.to_le_bytes());
-        }
+            expected_id,
+        ]);
     }
-
-    // Store row numbers sorted by key, then input order (the public stop order).
-    for (file, column) in [("sst.station.idx", 0), ("sst.group.idx", 2)] {
-        let rows = out.as_chunks::<16>().0;
-        let key = |i: u32| {
-            let start = column * 4;
-            i32::from_le_bytes(rows[i as usize][start..start + 4].try_into().unwrap())
-        };
-        let mut ids: Vec<_> = (0..u32::try_from(rows.len()).unwrap())
-            .filter(|&i| key(i) != NULL_I32)
-            .collect();
-        ids.sort_unstable_by_key(|&i| (key(i), i));
-        fs::write(
-            out_dir.join(file),
-            ids.into_iter()
-                .flat_map(u32::to_le_bytes)
-                .collect::<Vec<_>>(),
-        )
-        .expect("write SST lookup index");
-    }
-    fs::write(out_dir.join("sst.bin"), &out).expect("sst.bin を書けない");
-    println!("cargo:warning=sst.bin: {} 行", out.len() / 16);
-
+    let bus_lines = pack_stations(&out_dir, &first_groups).expect("pack station index");
+    pack_services::write(&out_dir, rows, &bus_lines).expect("pack service tables");
     write_connections(&out_dir);
 }
 
@@ -256,7 +241,11 @@ impl PackedTable {
     }
 }
 
-fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
+fn pack_stations(
+    out: &Path,
+    first_groups: &HashMap<i32, i32>,
+) -> Result<HashMap<i32, i32>, Box<dyn std::error::Error>> {
+    let mut bus_lines = HashMap::new();
     let mut input = csv::Reader::from_path(out.join("stations.csv"))?;
     let headers = input.headers()?.clone();
     let col = |name| headers.iter().position(|h| h.trim() == name);
@@ -336,6 +325,11 @@ fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
         ) else {
             continue;
         };
+        if num(transport) == Some(1) {
+            bus_lines.insert(cd, num(line).unwrap_or(0));
+        } else {
+            bus_lines.remove(&cd);
+        }
         let name_set = names.intern(&[
             text(&r[kana]),
             text(field(roman).trim()),
@@ -372,6 +366,7 @@ fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
             line_cd: number(line),
             e_sort: number(sort),
             place: word(place),
+            first_group: signed(*first_groups.get(&cd).unwrap_or(&NULL_I32)),
         }))?;
     }
     rows.flush()?;
@@ -385,5 +380,5 @@ fn pack_stations(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
             .flat_map(u32::to_le_bytes)
             .collect::<Vec<_>>(),
     )?;
-    Ok(())
+    Ok(bus_lines)
 }

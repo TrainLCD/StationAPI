@@ -9,6 +9,7 @@ pub struct StationRecord {
     pub line_cd: i32,
     pub e_sort: i32,
     pub place: u32,
+    pub first_group: i32,
 }
 
 #[derive(Clone, Copy, Pod, Zeroable)]

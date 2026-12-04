@@ -179,11 +179,11 @@ runs:
 
     - name: Build worker
       shell: bash
-      run: worker-build --release
+      run: python3 scripts/build_worker.py
 
     # 公開スキーマから外れるとクライアントが壊れる。SDL を取り出して
     # schema/public.graphql と突き合わせる。
-    - name: Verify GraphQL schema
+    - name: Verify GraphQL schema and bus asset binding
       shell: bash
       run: |
         npx --yes "wrangler@${{ inputs.wrangler-version }}" dev --port 8787 &
@@ -192,6 +192,12 @@ runs:
           sleep 2
         done
         curl -sf http://127.0.0.1:8787/__schema -o /tmp/generated.graphql
+        # CI with C-758 also exercises the Wasm-to-assets read through Wrangler.
+        if grep -q ',152672049,' generated/station_station_types.csv; then
+          curl -fsS http://127.0.0.1:8787/ -H 'Content-Type: application/json' \
+            --data '{"query":"{ lineGroupStations(lineGroupId: 152672049) { name platformCode } }"}' |
+            jq -e '.errors == null and (.data.lineGroupStations[:2] | map(.platformCode)) == ["9", "21"]'
+        fi
         kill %1 || true
         python3 scripts/compare_schema.py schema/public.graphql /tmp/generated.graphql
 
