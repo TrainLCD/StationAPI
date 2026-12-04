@@ -13,6 +13,7 @@
 mod graphql;
 mod index;
 mod repository;
+mod station_data;
 #[cfg(test)]
 mod travel_times;
 
