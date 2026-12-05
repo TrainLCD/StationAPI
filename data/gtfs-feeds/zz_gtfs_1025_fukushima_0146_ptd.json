@@ -1,0 +1,39 @@
+{
+  "name": "みちのり空港連絡バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "0003",
+    "version": "20261126095159"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "agencies": {
+    "6050001006333": {
+      "company_cd": 1554,
+      "company": {
+        "name": "茨城交通",
+        "kana": "イバラキコウツウ",
+        "english": "Ibaraki Kotsu",
+        "url": "http://www.ibako.co.jp/"
+      }
+    },
+    "2400001005014": {
+      "company_cd": 1548,
+      "company": {
+        "name": "岩手県北バス",
+        "kana": "イワテケンポクバス",
+        "english": "Iwate Kenpoku Bus",
+        "url": "http://www.iwate-kenpokubus.co.jp/"
+      }
+    },
+    "9380001001389": {
+      "company_cd": 1553,
+      "company": {
+        "name": "福島交通",
+        "kana": "フクシマコウツウ",
+        "english": "Fukushima Transportation",
+        "url": "https://www.fukushima-koutu.co.jp/"
+      }
+    }
+  }
+}

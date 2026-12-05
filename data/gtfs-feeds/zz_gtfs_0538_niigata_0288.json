@@ -1,0 +1,14 @@
+{
+  "name": "燕市循環バス「スワロー号」、「やひこ号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsubamecity/feeds/tsubame_bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsubamecity*tsubame_bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1145,
+  "company": {
+    "name": "燕市",
+    "name_full": "燕市",
+    "kana": "ツバメシ",
+    "english": "Tsubame City",
+    "url": "https://www.city.tsubame.niigata.jp/kurashi/kotsu/3/index.html"
+  }
+}

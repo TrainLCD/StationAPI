@@ -1,0 +1,14 @@
+{
+  "name": "日野町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shiga-hinotown/feeds/choueibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shiga-hinotown*choueibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1308,
+  "company": {
+    "name": "日野町",
+    "name_full": "日野町",
+    "kana": "ヒノチョウ",
+    "english": "Hino Town",
+    "url": "https://www.town.shiga-hino.lg.jp/0000003577.html"
+  }
+}

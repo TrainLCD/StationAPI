@@ -7,12 +7,14 @@
 //! 突き合わせる。エンドポイントはクライアント互換のためサブドメイン直下
 //! (`/`) でクエリを受ける。`/__schema` などの内部向けは `__` を前置して区別する。
 //!
-//! データベースは持たず、ビルド時に埋め込んだ CSV をインメモリ索引にする。
+//! 鉄道と停留所の検索索引を埋め込み、バスの系統・停車順は Static Assets から取得する。
 //! UseCase 層は共有のまま、repository トレイトの実装だけを差し替えている。
 
+mod bus_assets;
 mod graphql;
 mod index;
 mod repository;
+mod station_data;
 #[cfg(test)]
 mod travel_times;
 
@@ -33,28 +35,34 @@ pub type Interactor = QueryInteractor<
     MemCompanyRepository,
 >;
 
-/// repository は状態を持たない (索引は OnceLock 側にある) ので毎回生成して問題ない。
+#[cfg(test)]
 fn interactor() -> Interactor {
+    interactor_with_assets(Default::default())
+}
+
+fn interactor_with_assets(assets: bus_assets::BusAssets) -> Interactor {
     QueryInteractor {
-        station_repository: MemStationRepository,
-        line_repository: MemLineRepository,
-        train_type_repository: MemTrainTypeRepository,
+        fields: Default::default(),
+        station_fields: Default::default(),
+        station_repository: MemStationRepository(assets.clone()),
+        line_repository: MemLineRepository(assets.clone()),
+        train_type_repository: MemTrainTypeRepository(assets),
         company_repository: MemCompanyRepository,
     }
 }
 
 #[event(fetch)]
-async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
+async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     console_error_panic_hook::set_once();
     // Workers は 500 の本文を伏せるので、失敗理由をログに残す
-    let result = route(req).await;
+    let result = route(req, env).await;
     if let Err(e) = &result {
         console_error!("request failed: {e}");
     }
     result
 }
 
-async fn route(req: Request) -> Result<Response> {
+async fn route(req: Request, env: Env) -> Result<Response> {
     let method = req.method();
     let path = req.path();
 
@@ -76,7 +84,7 @@ async fn route(req: Request) -> Result<Response> {
     }
     // スキーマを配る。CI はこれと schema/public.graphql を突き合わせる。
     if method == Method::Get && path == "/__schema" {
-        let schema = graphql::build_schema(interactor());
+        let schema = graphql::build_schema(interactor_with_assets(bus_assets::BusAssets::new(env)));
         return with_cors(Response::ok(schema.sdl())?);
     }
     // クライアント互換のため、サブドメイン直下で GraphQL を受ける
@@ -84,18 +92,18 @@ async fn route(req: Request) -> Result<Response> {
         return Response::from_html(GraphiQLSource::build().endpoint("/").finish());
     }
     if method == Method::Post && path == "/" {
-        return handle_graphql(req).await;
+        return handle_graphql(req, env).await;
     }
 
     Response::error("Not Found", 404)
 }
 
-async fn handle_graphql(mut req: Request) -> Result<Response> {
+async fn handle_graphql(mut req: Request, env: Env) -> Result<Response> {
     let body = req.text().await?;
     let request: GqlRequest = serde_json::from_str(&body)
         .map_err(|e| Error::RustError(format!("GraphQL リクエストを解釈できません: {e}")))?;
 
-    let schema = graphql::build_schema(interactor());
+    let schema = graphql::build_schema(interactor_with_assets(bus_assets::BusAssets::new(env)));
     let response = schema.execute(request).await;
 
     let payload = serde_json::to_string(&response)

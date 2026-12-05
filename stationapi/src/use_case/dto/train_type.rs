@@ -1,11 +1,17 @@
 use crate::{
     domain::{entity::train_type::TrainType, ipa::compute_ipa_cached},
     model::TrainType as ModelTrainType,
-    use_case::dto::tts::to_tts_segments,
+    use_case::dto::fields::Fields,
 };
 
 impl From<TrainType> for ModelTrainType {
     fn from(train_type: TrainType) -> Self {
+        Self::project(train_type, &Fields::All)
+    }
+}
+
+impl ModelTrainType {
+    pub fn project(train_type: TrainType, fields: &Fields) -> Self {
         let TrainType {
             id,
             station_cd: _,
@@ -23,10 +29,8 @@ impl From<TrainType> for ModelTrainType {
             lines,
             kind,
         } = train_type;
-        let ipa = compute_ipa_cached(&type_name_k, type_name_r.as_deref());
-        let name_ipa = ipa.name_ipa.clone();
-        let name_roman_ipa = ipa.name_roman_ipa.clone();
-        let name_tts_segments = to_tts_segments(&ipa.tts_segments);
+        let (name_ipa, name_roman_ipa, name_tts_segments) =
+            fields.pronunciation(|| compute_ipa_cached(&type_name_k, type_name_r.as_deref()));
         Self {
             id: id.map(|id| id as u32).unwrap_or(0),
             type_id: type_cd.map(|id| id as u32).unwrap_or(0),
@@ -37,8 +41,17 @@ impl From<TrainType> for ModelTrainType {
             name_chinese: type_name_zh,
             name_korean: type_name_ko,
             color,
-            line: line.map(|line| Box::new((*line).into())),
-            lines: lines.into_iter().map(|line| line.into()).collect(),
+            line: line
+                .filter(|_| fields.has("line"))
+                .map(|v| Box::new(crate::model::Line::project(*v, fields.child("line")))),
+            lines: if fields.has("lines") {
+                lines
+                    .into_iter()
+                    .map(|v| crate::model::Line::project(v, fields.child("lines")))
+                    .collect()
+            } else {
+                vec![]
+            },
             direction: direction.unwrap_or(0),
             kind: kind.unwrap_or(0),
             name_ipa,

@@ -22,7 +22,7 @@
 ## 概要
 
 日本の鉄道駅とバス停の情報を返す GraphQL API です。Cloudflare Workers 上で
-動作し、データはビルド時に WASM バイナリへ埋め込んで配布します。
+動作し、鉄道データと検索索引は WASM に置きます。バスの停車順と系統情報は、路線ごとに WASM か Static Assets に置きます。
 **サーバープロセスもデータベースもありません。**
 
 以前は、オンプレミスのサーバーが PostgreSQL からデータを読んで gRPC-Web で
@@ -36,12 +36,11 @@
 |---|---|
 | 実行環境 | Cloudflare Workers (wasm32-unknown-unknown) |
 | API | GraphQL ([async-graphql](https://github.com/async-graphql/async-graphql) 7) |
-| データ | ビルド時に WASM へ埋め込む CSV (`generated/*.csv`) |
+| データ | `generated/*.csv` から生成する WASM と Static Assets |
 | データ生成 | `preprocessor` crate (Rust のみで実装) |
 | デプロイ | wrangler |
 
-データベースを使わないので、`sqlx` も接続プールもありません。検索はすべて、
-埋め込みデータから isolate の中に組み立てたインメモリ索引に対して行います。
+データベースを使わないので、`sqlx` も接続プールもありません。駅名・座標検索には埋め込み索引を使い、バスの停車順は対象路線のファイルを取得して検索します。
 
 ---
 
@@ -70,15 +69,14 @@
                  │  worker-build      │
                  └─────────┬──────────┘
                            │
-                        WASM ────────► Cloudflare Workers
+             WASM + bus assets ──────► Cloudflare Workers
                                           │
                                      GraphQL (POST /)
                                           │
                                        TrainLCD
 ```
 
-データは WASM に埋め込まれるため、**データを更新するたびに再デプロイが
-必要です。** 起動時にデータを読み込んで自動的に反映する仕組みではありません。
+データの更新時は WASM とバスのファイルを同じ Worker バージョンとしてデプロイします。
 
 ---
 
@@ -283,8 +281,22 @@ PostgreSQL のクエリは、次のように置き換えています。
 |---|---|
 | `point(lat,lon) <-> point()` | グリッド索引 (`Grid`) で探索半径の内側だけを調べ、haversine で距離を計算する |
 | `pg_trgm` の GIN インデックス | 全件走査と `contains()` |
-| `station_station_types` の JOIN | `HashMap` による索引 |
+| `station_station_types` の JOIN | 駅ID順の停車表と系統ID順の索引を二分探索 |
 | `connections` の参照 | 並べ済みの固定長バイナリを二分探索 ([駅間の線路の長さ](#駅間の線路の長さ)) |
+
+駅・停留所のレコードはビルド時に入力順で固定長の表に書き出します。
+各行は駅ID・路線ID・並び順・属性表の参照先・最初の系統IDの20バイトです。座標、名称、
+のりばコードなどの属性がすべて一致する停留所は、同じ属性行を参照します。
+座標は元の `f64` の精度で保持します。Worker はこれらの表を WASM の
+埋め込み領域から直接読み、初回検索時の全駅分のヒープ確保を省きます。
+
+バス路線の全系統がその路線内で完結する場合、停車順と系統情報を路線単位で Static Assets にまとめます。
+Worker は WASM 内の索引で路線IDまたは系統IDからファイルを特定し、`BUS_ASSETS` で取得します。
+複数路線にまたがる系統が一つでもあれば、関係する各路線の全系統を WASM に埋め込みます。これには各路線内で完結する系統も含まれます。
+
+路線索引には全国の鉄道路線とバス系統を保持します。索引の各路線では、
+所属駅を表す `Line.station` にポインタ1個分の領域を使います。
+駅データ本体は、クエリの応答に駅を含めるときに確保します。
 
 ### 座標による検索
 
@@ -325,11 +337,10 @@ SQL (`ORDER BY transport_type, distance`) と同じく、鉄道駅を先に、�
 
 ### 停車駅 (`station_station_types`)
 
-`station_station_types.csv` は鉄道だけでも 4 万行を超え (`data/` で 41,976
-行)、バスを含めるとさらに増えます。CSV のパースがコールドスタート時間の
-大半を占めていたので、`build.rs` で 1 行を `i32` 4 つ (`station_cd`、
-`type_cd`、`line_group_cd`、`pass`) の固定長バイナリ (`sst.bin`) に事前変換して
-います。`id` は保存せず、読み込み時に行順で 1 から振り直します。
+ビルド時に停車表を駅ID順に整列し、系統IDと停車順で引ける索引を作ります。
+各行には `station_cd`、`type_cd`、`line_group_cd`、`pass`、元の `id` を
+32ビット整数で保存します。バスのファイルを分割しても、公開IDと系統内の停車順を保持できます。
+近くの停留所がどの路線に停車するかはビルド時に集計し、接続路線の一覧を返すときに使います。
 
 ---
 
@@ -827,8 +838,7 @@ wrangler 4 は、複数の環境が定義されている状態で `--env` を省
 
 ### 注意点
 
-- **データを更新するたびに再デプロイが必要。** データを WASM に埋め込んで
-  いるため
+- **データを更新するたびに再デプロイが必要。** WASM とバスのファイルをまとめて更新する
 - **custom domain は二重に登録できない。** ドメインを別の Worker に移すときは、
   先に元の Worker から外してデプロイしておく必要がある
 - **`generated/` は git 管理外。** クローンした直後には存在しないので、
@@ -848,7 +858,7 @@ wrangler 4 は、複数の環境が定義されている状態で `--env` を省
 
 ### 名古屋市SRT
 
-名古屋市住宅都市局の[GTFS（2026年9月11日版）](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines/resource/a7588aea-27fd-4962-b39a-912209f19a1b)を取り込みます。
+名古屋市住宅都市局が公開するSRTのGTFSを、ODPTの `date=current` で取得します。[公式データセット](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines)
 名駅－栄ルートと名駅－名城ルートはバスとして登録します。
 `nagoya_srt:` の接頭辞を使い、事業者コード256（名古屋市SRT）に割り当てます。
 GTFSの任意列の省略や列順の違いに対応するため、列名で読み込みます。
@@ -911,3 +921,7 @@ GTFS の `platform_code` は停留所名と別に保持し、GraphQL の `Statio
 
 [配布元のGTFS](https://bus.fujikyu.co.jp/rosen/gtfs/)を `ward_minato:` 名前空間に取り込み、事業者コード271を使います。
 同じ停車順に異なる線形IDが付く便があるため、便ごとの停車順を運行パターンのキーにします。
+
+### 登録GTFSの取得順と取り込み順
+
+前処理は登録ファイルを名前順に並べ、最大4件ずつ事業者別のキャッシュへ取得・展開します。同じ組の取得完了順にかかわらず、正規化・検証・事業者登録・路線の追加はファイル名順に実行します。取得失敗は該当フィードの警告になり、デプロイ時の欠損検査で検出されます。
