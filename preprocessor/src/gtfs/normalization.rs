@@ -9,15 +9,29 @@ pub(super) enum Normalization {
     #[serde(rename = "daito_2026")]
     Daito2026,
     AsakaNestedZip,
+    MihamaCsv,
 }
 
 impl Normalization {
     pub(super) fn prepare(self, directory: &Path) -> Result<()> {
         match self {
+            Self::MihamaCsv => normalize_mihama(directory),
             Self::AsakaNestedZip => unpack_asaka(directory),
             Self::Daito2026 => normalize_daito(directory),
         }
     }
+}
+
+/// 美浜町の配布ZIPでは一部のGTFSテーブルに .csv 拡張子が付く。
+fn normalize_mihama(directory: &Path) -> Result<()> {
+    for table in ["routes", "calendar_dates"] {
+        let source = directory.join(format!("{table}.csv"));
+        let target = directory.join(format!("{table}.txt"));
+        if !target.exists() && source.is_file() {
+            fs::rename(source, target)?;
+        }
+    }
+    Ok(())
 }
 
 fn unpack_asaka(directory: &Path) -> Result<()> {
