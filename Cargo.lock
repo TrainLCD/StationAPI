@@ -1750,6 +1750,7 @@ dependencies = [
  "csv",
  "serde_json",
  "stationapi",
+ "web-sys",
  "worker",
 ]
 

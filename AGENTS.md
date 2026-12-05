@@ -195,3 +195,5 @@ PR 本文には確認内容と指摘への対応を記載し、次の形式の�
 ```text
 Local-Agent-Review: PASS <head SHA> <base branch> by <agent name>
 ```
+
+StationAPI emits a server-generated UUID v4 as `stationapi.start <uuid>` at fetch entry. A GraphQL POST also emits `stationapi.graphql <uuid> unknown` before reading its body and a bounded schema-field label after parsing the selected operation. Use the optional `InvocationId` in the Functions memory webhook to find the producer logs. Missing or truncated logs can leave an alert without an ID. A timestamp alone cannot identify a concurrent request.
