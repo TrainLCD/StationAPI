@@ -52,7 +52,7 @@ data:
 	cargo run --profile tool -p stationapi-preprocessor
 
 build:
-	worker-build --release
+	python3 scripts/build_worker.py
 
 dev:
 	$(WRANGLER) dev

@@ -34,7 +34,8 @@ pub struct Line {
     pub e_status: i32,
     pub e_sort: i32,
     pub average_distance: Option<f64>,
-    pub station: Option<Station>,
+    // 路線索引では空のため、駅の領域は応答に駅を付けるときだけ確保する。
+    pub station: Option<Box<Station>>,
     pub train_type: Option<TrainType>,
     pub line_group_cd: Option<i32>,
     pub station_cd: Option<i32>,
@@ -108,7 +109,7 @@ impl Line {
             line_symbol4_shape,
             e_status,
             e_sort,
-            station,
+            station: station.map(Box::new),
             train_type,
             line_group_cd,
             station_cd,
@@ -456,7 +457,7 @@ mod tests {
         let _: i32 = line.e_status;
         let _: i32 = line.e_sort;
         let _: Option<f64> = line.average_distance;
-        let _: Option<Station> = line.station;
+        let _: Option<Box<Station>> = line.station;
         let _: Option<TrainType> = line.train_type;
         let _: Option<i32> = line.line_group_cd;
         let _: Option<i32> = line.station_cd;

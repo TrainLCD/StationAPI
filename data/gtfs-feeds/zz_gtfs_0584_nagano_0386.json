@@ -1,0 +1,14 @@
+{
+  "name": "喬木村民バス(南信州公共交通システム)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-takagi-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-takagi-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1176,
+  "company": {
+    "name": "喬木村",
+    "name_full": "喬木村",
+    "kana": "タカギムラ",
+    "english": "Takagi Village",
+    "url": "https://www.vill.takagi.lg.jp/doc/2025041000015/"
+  }
+}

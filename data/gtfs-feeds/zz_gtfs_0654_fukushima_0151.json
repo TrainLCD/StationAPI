@@ -1,0 +1,14 @@
+{
+  "name": "大玉村通勤通学バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/otamavillage/feeds/otamavillage-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=otamavillage*otamavillage-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1236,
+  "company": {
+    "name": "大玉村",
+    "name_full": "大玉村",
+    "kana": "オオタマムラ",
+    "english": "Otama Village",
+    "url": "https://www.vill.otama.fukushima.jp/profile/access/otamabus/"
+  }
+}

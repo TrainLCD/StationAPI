@@ -1,0 +1,14 @@
+{
+  "name": "黒石市 ぷらっと号",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kuroishicity/feeds/kuroishi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kuroishicity*kuroishi",
+  "license": "CC BY 4.0",
+  "company_cd": 1340,
+  "company": {
+    "name": "黒石市",
+    "name_full": "黒石市",
+    "kana": "クロイシシ",
+    "english": "Kuroishi City",
+    "url": "http://www.city.kuroishi.aomori.jp/kurashi/transportation/pra_main.html"
+  }
+}
