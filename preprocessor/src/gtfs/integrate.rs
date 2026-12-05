@@ -659,6 +659,7 @@ fn stops_to_stations(
                 .as_ref()
                 .and_then(|index| index.code_at(stop.stop_lon, stop.stop_lat))
                 .or(stop.prefecture_fallback)
+                .or_else(|| super::prefecture::is_legacy_kanto_stop(&stop.stop_id).then_some(13))
                 .unwrap_or(0)
         } else if stop.stop_id.starts_with("hokkaido_chuo:")
             || stop.stop_id.starts_with("hokkaido_express:")
