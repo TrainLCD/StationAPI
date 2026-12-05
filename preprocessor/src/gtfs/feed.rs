@@ -1,7 +1,7 @@
 //! GTFS フィードの定義とダウンロード。
 
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
 use anyhow::{bail, Result};
@@ -312,7 +312,13 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &st
         }
     };
 
-    let mut archive = ZipArchive::new(Cursor::new(bytes))?;
+    extract_archive(Cursor::new(bytes), path)?;
+    info!("{} を展開した", feed.name);
+    Ok(())
+}
+
+pub(super) fn extract_archive(reader: impl Read + Seek, path: &Path) -> Result<()> {
+    let mut archive = ZipArchive::new(reader)?;
     fs::create_dir_all(path)?;
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
@@ -332,7 +338,6 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &st
         fs::write(path.join(&output_name), &contents)?;
     }
 
-    info!("{} を展開した", feed.name);
     Ok(())
 }
 

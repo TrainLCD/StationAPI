@@ -24,6 +24,8 @@ struct Registration {
     ptd_hs: Option<PtdHsEdition>,
     license: String,
     #[serde(default)]
+    bundled_archive: bool,
+    #[serde(default)]
     excluded_route_ids: Vec<String>,
     #[serde(default)]
     stop_prefecture_fallbacks: BTreeMap<String, i32>,
@@ -136,11 +138,15 @@ impl<'a> RegisteredFeed<'a> {
             "ファイル名は zz_gtfs_ に続く英小文字・数字・アンダースコアを使う"
         );
         let registration: Registration = serde_json::from_reader(fs::File::open(path)?)?;
+        let valid_url = |url: &str| {
+            url.starts_with("https://")
+                || (registration.bundled_archive && url.starts_with("http://"))
+        };
         ensure!(
-            registration.url.starts_with("https://")
-                && registration.source.starts_with("https://")
+            valid_url(&registration.url)
+                && valid_url(&registration.source)
                 && !registration.license.trim().is_empty(),
-            "HTTPS の配布先・出典とライセンスが必要"
+            "配布先・出典・ライセンスが必要（ネットワーク取得はHTTPSのみ）"
         );
         validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
         let mut cache = format!("data/gtfs-cache/{id}");
@@ -168,6 +174,9 @@ impl<'a> RegisteredFeed<'a> {
     }
 
     fn download(&self) -> Result<()> {
+        if self.registration.bundled_archive {
+            return Ok(());
+        }
         let feed = self.feed();
         match &self.registration.ptd_hs {
             Some(edition) => feed::download_ptd_hs(&feed, &edition.agency_id, &edition.version),
@@ -193,11 +202,28 @@ fn load_registration(
     downloaded: Result<()>,
 ) -> Result<()> {
     let registration = &registered.registration;
-    let feed = registered.feed();
+    let temporary = registration
+        .bundled_archive
+        .then(tempfile::tempdir)
+        .transpose()?;
+    let mut feed = registered.feed();
+    if let Some(directory) = &temporary {
+        feed.path = directory
+            .path()
+            .to_str()
+            .context("GTFS 展開先が UTF-8 ではない")?;
+    }
     let Some(mut feed_data) = read_complete_feed_prepared(
         &feed,
         || {
             downloaded?;
+            if registration.bundled_archive {
+                let archive =
+                    Path::new("data/gtfs-archives").join(format!("{}.zip", registered.id));
+                let file = fs::File::open(&archive)
+                    .with_context(|| format!("同梱原本 {}", archive.display()))?;
+                feed::extract_archive(file, Path::new(feed.path))?;
+            }
             registration
                 .normalization
                 .map_or(Ok(()), |profile| profile.prepare(Path::new(feed.path)))
