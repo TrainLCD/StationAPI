@@ -1,0 +1,51 @@
+{
+  "name": "高速バス（大分交通幹事）",
+  "url": "https://data.bodik.jp/dataset/4e332c7a-3ac9-4c7a-a4b0-f78665e635da/resource/3ece7365-9739-4c5d-92a8-f008922325ff/download/gtfs10_highway02oitakotsu.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs10_highwaybus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "4320001000062": {
+      "company_cd": 1360,
+      "company": {
+        "name": "大分交通",
+        "name_full": "大分交通株式会社",
+        "kana": "オオイタコウツウ",
+        "english": "Oita Kotsu",
+        "url": "https://www.oitakotsu.co.jp/"
+      }
+    },
+    "4290001009413": {
+      "company_cd": 26
+    },
+    "3320001000286": {
+      "company_cd": 1356,
+      "company": {
+        "name": "大分バス",
+        "name_full": "大分バス株式会社",
+        "kana": "オオイタバス",
+        "english": "Oita Bus",
+        "url": "https://www.oitabus.co.jp/"
+      }
+    },
+    "3310005001091": {
+      "company_cd": 1320,
+      "company": {
+        "name": "長崎県交通局",
+        "name_full": "長崎県交通局",
+        "kana": "ナガサキケンコウツウキョク",
+        "english": "Nagasaki Prefectural Transportation Bureau",
+        "url": "https://keneibus.com/"
+      }
+    },
+    "2310001001369": {
+      "company_cd": 1361,
+      "company": {
+        "name": "長崎バス",
+        "name_full": "長崎自動車株式会社",
+        "kana": "ナガサキバス",
+        "english": "Nagasaki Bus",
+        "url": "https://www.nagasaki-bus.co.jp/bus/"
+      }
+    }
+  }
+}
