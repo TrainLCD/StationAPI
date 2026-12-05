@@ -104,7 +104,14 @@ fn routes_to_lines(dataset: &mut Dataset, gtfs: &GtfsData, codes: &mut BusCodes)
         );
         let feed_id = route.route_id.split_once(':').map_or("", |(id, _)| id);
         let search_name = if super::registered::is_registered(feed_id) {
-            stationapi::domain::normalize::normalize_for_search(&line_name)
+            let short = stationapi::domain::normalize::normalize_for_search(&line_name);
+            if let Some(long_name) = &route.route_long_name {
+                let long = stationapi::domain::normalize::normalize_for_search(long_name);
+                if !long.is_empty() && long != short {
+                    set(&dataset.lines, &mut row, "line_name_rn", text(long));
+                }
+            }
+            short
         } else {
             line_name.clone()
         };
