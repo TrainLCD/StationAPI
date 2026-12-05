@@ -1,0 +1,19 @@
+{
+  "name": "両備バス",
+  "url": "https://loc.bus-vision.jp/gtfs/ryobi/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/ryobi/view/opendata.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1218,
+  "company": {
+    "name": "両備バス",
+    "name_full": "両備バス",
+    "kana": "リョウビバス",
+    "english": "Ryobi Bus",
+    "url": "http://www.ryobi-holdings.jp/bus/"
+  },
+  "stop_prefecture_fallbacks": {
+    "1000019_1": 33,
+    "749_2": 33
+  }
+}
