@@ -21,6 +21,7 @@ struct Registration {
     name: String,
     url: String,
     source: String,
+    ptd_hs: Option<PtdHsEdition>,
     license: String,
     #[serde(default)]
     bundled_archive: bool,
@@ -36,6 +37,13 @@ struct Registration {
     allow_routes_without_trips: bool,
     #[serde(default)]
     normalization: Option<Normalization>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PtdHsEdition {
+    agency_id: String,
+    version: String,
 }
 
 #[derive(Deserialize)]
@@ -75,11 +83,7 @@ pub(super) fn load(data: &mut GtfsData, companies: &mut Table) -> Result<()> {
                 .map(|path| {
                     scope.spawn(move || {
                         let registration = RegisteredFeed::read(path)?;
-                        let downloaded = if registration.registration.bundled_archive {
-                            Ok(())
-                        } else {
-                            feed::download(&registration.feed())
-                        };
+                        let downloaded = registration.download();
                         Ok::<_, anyhow::Error>((registration, downloaded))
                     })
                 })
@@ -145,12 +149,39 @@ impl<'a> RegisteredFeed<'a> {
             "配布先・出典・ライセンスが必要（ネットワーク取得はHTTPSのみ）"
         );
         validate_prefecture_fallbacks(id, &registration.stop_prefecture_fallbacks)?;
-        let cache = format!("data/gtfs-cache/{id}");
+        let mut cache = format!("data/gtfs-cache/{id}");
+        ensure!(
+            (registration.url == feed::PTD_HS_URL) == registration.ptd_hs.is_some(),
+            "PTD-HS の配布先には事業者 ID と版を指定してください"
+        );
+        if let Some(edition) = &registration.ptd_hs {
+            ensure!(
+                edition
+                    .agency_id
+                    .split('_')
+                    .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
+                    && edition.version.len() == 14
+                    && edition.version.bytes().all(|b| b.is_ascii_digit()),
+                "PTD-HS の配布先・事業者 ID・版が不正"
+            );
+            cache = format!("{cache}/{}-{}", edition.agency_id, edition.version);
+        }
         Ok(Self {
             id,
             cache,
             registration,
         })
+    }
+
+    fn download(&self) -> Result<()> {
+        if self.registration.bundled_archive {
+            return Ok(());
+        }
+        let feed = self.feed();
+        match &self.registration.ptd_hs {
+            Some(edition) => feed::download_ptd_hs(&feed, &edition.agency_id, &edition.version),
+            None => feed::download(&feed),
+        }
     }
 
     fn feed(&self) -> feed::GtfsFeed<'_> {

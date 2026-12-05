@@ -5,7 +5,7 @@ This guide explains how automation agents and human contributors should work wit
 ## Project Layout
 - `src/` – The Worker itself (`stationapi-worker`, wasm32 only). `lib.rs` holds the endpoints, `index.rs` parses the embedded CSVs into in-memory indexes, `repository.rs` implements the repository traits against those indexes, and `graphql/` holds the async-graphql types and resolvers. `index.rs` also holds the spatial grid used by every coordinate lookup — see **Coordinate lookups** below.
 - `schema/public.graphql` – The published GraphQL schema. CI diffs the Worker's SDL against this file, so an unintended change fails the build.
-- `build.rs` – Stages `generated/*.csv` (falling back to `data/*.csv`) into `OUT_DIR` and pre-converts `station_station_types` and `connections` into fixed-width binaries. Station strings are interned at build time. The station CSV containing string IDs is compressed and decoded as a stream when building the station index.
+- `build.rs` – Stages `generated/*.csv` (falling back to `data/*.csv`) into `OUT_DIR` and pre-converts `station_station_types` and `connections` into fixed-width binaries. Station rows, shared stop attributes, and station strings are packed at build time. The Worker borrows these tables directly from the WASM module. Keep the shared record layout in `src/station_data.rs` and preserve the input order and f64 coordinates.
 - `wrangler.jsonc` – Staging and production deployment settings.
 - `stationapi/src/domain/` – Entity definitions and repository abstractions. `repository/` provides `async_trait`-based interfaces, and `normalize.rs` contains text normalization for search.
 - `stationapi/src/use_case/` – Application logic. `interactor/query.rs` implements the `QueryUseCase` contract defined in `traits/query.rs`; `dto/` converts entities into `model` types (this is where IPA and TTS segments are built).
@@ -20,9 +20,10 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
 ## Tooling and Environment
 - Rust: Use the stable toolchain (`rustup default stable`) plus the wasm target (`rustup target add wasm32-unknown-unknown`).
 - `worker-build` (`cargo install worker-build --locked`) and `wrangler` are needed to build and run the Worker.
-- No database. The data is embedded into the WASM binary at build time.
+- Rail data and stop search indexes are embedded in WASM. A bus line uses versioned Workers Static Assets for its stop sequences and service types only if all its service groups stay on that line. If any group spans multiple lines, every group on each participating line stays embedded. The repository loads asset pages for the requested lines or service groups through the internal BUS_ASSETS binding.
 - Environment variables:
   - `ODPT_ACCESS_TOKEN` – ODPT consumer key used to download authenticated data such as Seibu Bus GTFS, Keio Bus GTFS, Tokyu Bus JSON, and the Tokyu-operated Ota, Shinagawa, and Meguro community bus GTFS feeds. Only used by `preprocessor`.
+  - `PTD_HS_ACCESS_KEY` – repository secret for authenticated PTD-HS static GTFS. The preprocessor posts to the fixed HUB endpoint and caches each registered agency/version separately. Deploy builds reuse registered PTD-HS editions via a symmetric GPG-encrypted Actions cache. See `data/gtfs-feeds/README.md`.
   - `DISABLE_BUS_FEATURE` – set to `true` to build rail-only data.
 - Keep local secrets in `.env.local` (git-ignored) and export them before running `make data`.
 - `make data` also downloads the MLIT National Land Numerical Information railway data (N02, about 13 MB, no token) and caches its track GeoJSON under `data/N02-25/` (git-ignored). Unlike a bus feed, a failed download fails `preprocessor` — silently shipping data without track lengths would turn every `trackDistanceFromPrevious` into `null`.
@@ -34,23 +35,24 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
   3. `GET /__ping` answers without touching the data, `GET /__health` reports index sizes, `GET /` serves GraphiQL, and `GET /__schema` returns the SDL.
 - **Deploying**
   - **A branch determines the target, and the workflow file encodes it.** `dev` triggers `deploy_staging.yml` (staging, `stationapi-stg`); `master` triggers `deploy_production.yml` (production, `stationapi`). No other branch deploys anywhere. `build_worker.yml` only builds and verifies; it runs on pull requests and on pushes to every branch except `dev` and `master`, which the deploy workflows already cover.
+  - Each eligible deploy job cancels any in-progress deploy to the same environment before building. Staging and production have separate concurrency groups.
   - **Never pick the environment with an expression.** Unlike `if:`, a job's `environment` applies whenever the job runs, so a computed name puts every branch and pull request into that environment's deployment history and hands them every secret it holds, `CLOUDFLARE_API_TOKEN` included. Each deploy workflow therefore hard-codes one `environment`, and `build_worker.yml` declares none. `workflow_dispatch` has no branch filter, so the deploy jobs also carry an `if:` pinning them to their branch.
   - **The build steps live in `.github/actions/build-worker`,** a composite action all three workflows share, so verification and deployment build identically. A local action needs a checkout first, so each workflow runs `actions/checkout` with `persist-credentials: false` (the default leaves `GITHUB_TOKEN` in `.git/config`, readable by the third-party code `cargo install` and `npx` execute) and then calls the action.
   - Registered GTFS downloads and extraction run in batches of up to four. Imports and company registration follow sorted filename order. CI caches the pinned worker-build executable by runner platform, image OS and tool version.
-  - The build retrieves registered Saitama Open Data feeds before preprocessing. On a publisher HTTP 403, it can use an unmodified official ZIP from `data/gtfs-archives/saitama/` only after checking the harvested publisher revision, source URL, license, archive digest and GTFS service dates. Refresh its manifest and original ZIP together when the publisher changes the edition.
+  - The build retrieves registered Saitama Open Data feeds before preprocessing. On a publisher HTTP 403, it can use an unmodified official ZIP from `data/gtfs-archives/saitama/` only after checking the harvested publisher revision, source URL, license, archive digest and GTFS service dates. If the catalog returns HTTP 5xx, warn that the revision could not be confirmed and validate the registered source URL, digest, service dates and required files locally. Refresh its manifest and original ZIP together when the publisher changes the edition.
   - Registered feeds with `bundled_archive: true` read their licensed publisher ZIP from `data/gtfs-archives/<registration-id>.zip`. Update the ZIP when the publisher changes the feed.
   - **A deploy must not ship truncated data.** `preprocessor` only warns when a feed fails, so the deploy workflows pass `fail-on-missing-bus-feeds: true` and fail on any feed that did not import or any missing required GTFS file or directory. Without it, an empty or expired `ODPT_ACCESS_TOKEN` silently produces a dataset holding only the unauthenticated bus feeds and ships it. `build_worker.yml` has no environment and therefore no token, so it warns instead — the schema check still runs and the size check measures the data included in that build.
   - **Worker size.** CI packages the Worker with a Wrangler dry run and checks the uncompressed size of its upload modules against the 64 MiB limit. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/#worker-size).
   - **Required secrets.** `CLOUDFLARE_ACCOUNT_ID` is a repository secret. `CLOUDFLARE_API_TOKEN` and `ODPT_ACCESS_TOKEN` are environment secrets in both `staging` and `production`. wrangler cannot mint the API token — it has no such command, and the `wrangler login` OAuth token lacks the `API Tokens Write` scope that `POST /user/tokens` requires — so create it in the dashboard.
-  - **Scope the API token to what a deploy actually needs.** The `Edit Cloudflare Workers` template is convenient but also grants `Workers KV Storage: Edit`, `Workers R2 Storage: Edit`, and `Workers Tail: Read`, none of which this Worker uses — `wrangler.jsonc` declares no bindings at all. Build a custom token holding only:
+  - **Scope the API token to what a deploy actually needs.** The `Edit Cloudflare Workers` template is convenient but also grants `Workers KV Storage: Edit`, `Workers R2 Storage: Edit`, and `Workers Tail: Read`, none of which this Worker uses. Build a custom token holding only:
     - Account — `Workers Scripts: Edit`, `Account Settings: Read`
     - Zone (`trainlcd.app`) — `Workers Routes: Edit`, which registers the custom domains
     - User — `User Details: Read`, `User Memberships: Read`
 
     Do not trim below that. Wrangler resolves the account through the user endpoints, and dropping them surfaces as an opaque `code 10000` authentication error rather than a permission message. Setting `CLOUDFLARE_ACCOUNT_ID` reduces how often wrangler needs the membership lookup but does not remove it.
   - **Local deploys** use `make deploy` (staging) and `make deploy-production` (production). Both refuse to run outside their branch. wrangler is invoked through `npx` pinned to `WRANGLER_VERSION`, which appears in the `Makefile`, in both deploy workflows, and as the composite action's default; keep the four in step. wrangler 4 warns when `--env` is omitted with multiple environments defined, so the staging target passes `--env=""` explicitly.
-  - `wrangler deploy` always runs the `build.command` in `wrangler.jsonc` (`worker-build --release`); wrangler offers no flag to skip it. Anything that deploys therefore needs the Rust toolchain, the wasm32 target, and `worker-build` on `PATH`.
-  - The data lives inside the WASM binary, so **a data change needs a rebuild and a redeploy**. It is not picked up at runtime.
+  - `wrangler deploy` always runs the `build.command` in `wrangler.jsonc` (`python3 scripts/build_worker.py`); wrangler offers no flag to skip it. Anything that deploys therefore needs the Rust toolchain, the wasm32 target, and `worker-build` on `PATH`.
+  - The bus assets and Wasm module are deployed together, so **a data change needs a rebuild and a redeploy**. It is not picked up at runtime.
   - A custom domain cannot be registered twice. When moving a domain, remove it from the old Worker and deploy that first.
 
 ## Data Management
@@ -75,6 +77,7 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
 - **Endpoint benchmarks** – `make bench` (or `python3 .claude/skills/benchmark-gql/bench.py`) replays every `Query` field against production (`gql.trainlcd.app`, script `stationapi`) and staging (`gql-stg.trainlcd.app`, script `stationapi-stg`) and writes a Markdown report under `benchmarks/`. Both environments embed the same data, so any difference is implementation — which makes this the way to see what a `dev`-to-`master` release will do to performance before it ships. Besides client latency it records the Worker's `cpuTime`, read from `wrangler tail --format json` and matched to each request by `cf-ray`; the tail is filtered on a per-run request header, so production's live traffic does not leak into the sample. Collecting CPU time needs the `workers_tail (read)` scope, and the run sends hundreds of real requests to production — it is not a routine check. Add a case to `.claude/skills/benchmark-gql/queries.json` whenever a `Query` field is added, and never edit an existing case's variables: the reports are meant to stay comparable across runs.
 
 ## GraphQL Query Overview
+- **GraphQL field selection** – Each root field gets its own projection. Use the selected child fields when converting nested DTOs or adding presentation-only data. Keep lookups and validation that determine row membership, order, or a requested calculation even when their intermediate values are not returned. Non-GraphQL callers default to all fields. Compare a projected query with full enrichment when changing dependencies.
 - **Station name search ranking** – `index::search_by_name` ranks exact matches before prefixes before substrings, taking the best match across the existing name/readings/translations. Rank is computed once per candidate; ties use station group ID, name, and station ID. Apply reachability filtering before the result limit, preserving this order.
 - **Stations** – `station`, `stations`, `stationGroupStations`, `stationsNearby`, `lineStations`, `stationsByName`, `lineGroupStations`, `lineListStations`, `lineGroupListStations`. `QueryInteractor` enriches stations with lines, companies, station numbers, and train types. `lineStations` resolves the line's local train-type group (rail `kind` 0/1 or a `priority > 0` type; a bullet-train line, which has no local service, takes the group of its stopping train type with the smallest `types.id`, e.g. Nozomi or Hayabusa) and returns its stops carrying that group's train type, with or without `stationId`, so a client that never picked a train type still has the `lineGroupId` `trainRoute` requires; when no such group exists — bus lines only carry `BusRoute` (`kind` 7, `priority` 0) variants — it falls back to the line's plain typeless station list so bus stop listings never return empty. `stationsByName` with `fromStationGroupId` returns the stations reachable from there: stations sharing a line group with the origin (`line_group_cd` set, `has_train_types` true), same-line stations when either side has no line group, and — for rail — stations reachable by transferring, i.e. those for which `connectedRoutes` with `viaLineId` set to the station's line returns a route (`line_group_cd` empty, `has_train_types` false). The transfer check uses `RouteTopology` (`stationapi/src/domain/route_topology.rs`), a time-free copy of the `connectedRoutes` network built straight from the index without `Station` entities or time estimates (about 20 ms instead of about 190 ms, cached in its own `OnceLock`); `RouteNetwork` holds the same topology, both share `trim_pattern` and `line_group_rows`, and a real-data test asserts the two are equal. The check is a ride-limited BFS over line groups (a few ms) plus, only for destinations that are cut vertices of the station–line-group graph, a check that arrives without stopping over at the destination group — otherwise a branch's junction station (Ishibashi-handai-mae on the Minoo Line) would be listed although reaching it on that branch means riding out and back.
 - **Lines** – `line`, `lines`, `linesByName`. Results include company data and computed line symbols based on repository helpers.
@@ -171,3 +174,24 @@ Nearby bus stops are stored as per-line records, so do not truncate candidates a
 - **Report evidence precisely.** Separate planned checks from completed checks and automated tests from real UI or deployed-service verification. Do not call behavior unchanged, data unused, or a fix verified until the relevant path has been checked. State any remaining validation limits in the PR.
 
 For this API, trace GraphQL resolvers through use cases, repositories, indexes, and DTOs to the returned fields and known client consumers. Check rail and bus paths, stop groups, candidate limits and distance filters together; preserve IDs, ordering, and null behavior outside the approved fix.
+
+## PR 提出前のローカルレビュー
+
+すべての PR で、提出前にコーディングエージェントがローカルの作業ツリーでベースブランチとの全差分をレビューする。人・Bot・エージェントによる提出、ドラフト、依存更新、リリース・カナリアも対象とする。自動作成元で実行できない場合は、担当者がローカルレビューを手配する。
+
+レビュー前に提出対象の変更をコミットし、`git status --porcelain --untracked-files=all` の出力が空であることを確認する。レビュー直前に `base` を実際の PR のベースブランチ名に設定し、次のコマンドで全差分を確認する。
+
+```bash
+base=dev  # PR のベースブランチ名
+head_sha=$(git rev-parse HEAD) &&
+  git fetch origin "+refs/heads/${base}:refs/remotes/origin/${base}" &&
+  git diff "refs/remotes/origin/${base}...${head_sha}"
+```
+
+`...` は更新したベースとの merge-base から対象 SHA までの差分を示す。指摘を修正した場合はコミットし、新しい SHA で同じ手順を繰り返す。新しいコミットを push した場合やベースブランチを変更した場合は再レビューし、本文の記録を更新する。テストや GitHub 上のレビューは別途、既存の要件に従う。
+
+PR 本文には確認内容と指摘への対応を記載し、次の形式の行を1つ添える。SHA はレビュー時に控えた完全な値を使い、プレースホルダーは実際の値に置き換える。
+
+```text
+Local-Agent-Review: PASS <head SHA> <base branch> by <agent name>
+```

@@ -1,0 +1,17 @@
+{
+  "name": "白井市コミュニティ",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "1000020122327",
+    "version": "20261118141303"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1560,
+  "company": {
+    "name": "白井市コミュニティバス「ナッシー号」",
+    "kana": "シロイシコミュニティバスナッシーゴウ",
+    "english": "Shiroi City Bus",
+    "url": "https://www.city.shiroi.chiba.jp/kurashi/norimono/nashigo/7876.html"
+  }
+}

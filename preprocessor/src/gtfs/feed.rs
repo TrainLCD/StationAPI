@@ -171,7 +171,7 @@ pub const GTFS_FEEDS: &[GtfsFeed<'static>] = &[
         id: "nagoya_srt",
         name: "名古屋市SRT",
         path: "data/NagoyaSRT-GTFS",
-        url: "https://api-public.odpt.org/api/v4/files/odpt/NagoyaHousingCityPlanningBureau/NagoyaSRT_AllLines.zip?date=20260911",
+        url: "https://api-public.odpt.org/api/v4/files/odpt/NagoyaHousingCityPlanningBureau/NagoyaSRT_AllLines.zip?date=current",
         requires_consumer_key: false,
     },
 ];
@@ -203,6 +203,16 @@ fn download_url(feed: &GtfsFeed) -> Result<String> {
 /// 途中で失敗したら展開先を消す。中途半端なディレクトリを次回の実行が
 /// 正常なフィードと見なしてしまうため。
 pub fn download(feed: &GtfsFeed) -> Result<()> {
+    download_with(feed, None)
+}
+
+pub(super) const PTD_HS_URL: &str = "https://www.ptd-hs.jp/GetContentData";
+
+pub(super) fn download_ptd_hs(feed: &GtfsFeed, agency: &str, version: &str) -> Result<()> {
+    download_with(feed, Some((agency, version)))
+}
+
+fn download_with(feed: &GtfsFeed, edition: Option<(&str, &str)>) -> Result<()> {
     if std::env::var("REJECTED_SAITAMA_GTFS")
         .is_ok_and(|ids| ids.split(',').any(|id| id == feed.id))
     {
@@ -214,7 +224,7 @@ pub fn download(feed: &GtfsFeed) -> Result<()> {
         return Ok(());
     }
 
-    match download_and_extract(feed, path) {
+    match download_and_extract(feed, path, edition) {
         Ok(()) => Ok(()),
         Err(e) => {
             if path.exists() {
@@ -227,17 +237,36 @@ pub fn download(feed: &GtfsFeed) -> Result<()> {
     }
 }
 
-fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
+fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &str)>) -> Result<()> {
     info!("{} の GTFS を取得する", feed.name);
 
     // `without_url()` で URL を落とす。付けたままだと acl:consumerKey が
     // エラーメッセージ経由でログへ出る。
     let url = download_url(feed)?;
     // 埼玉県の配布サーバーは User-Agent のないリクエストを HTTP 403 で拒否する。
-    let client = reqwest::blocking::Client::builder().build()?;
+    let mut builder = reqwest::blocking::Client::builder();
+    let body = if let Some((agency, version)) = edition {
+        builder = builder.redirect(reqwest::redirect::Policy::none());
+        let key = std::env::var("PTD_HS_ACCESS_KEY").unwrap_or_default();
+        if key.is_empty() {
+            bail!("{} には PTD_HS_ACCESS_KEY が要る", feed.name);
+        }
+        Some(serde_json::to_vec(&serde_json::json!({
+            "uid": key, "agency_id": agency, "type": "static", "version": version,
+        }))?)
+    } else {
+        None
+    };
+    let client = builder.build()?;
     let mut retries = 0;
     let bytes = loop {
-        let mut request = client.get(&url);
+        let mut request = match &body {
+            Some(body) => client
+                .post(PTD_HS_URL)
+                .header(reqwest::header::CONTENT_TYPE, "application/json")
+                .body(body.clone()),
+            None => client.get(&url),
+        };
         if feed.url.starts_with("https://opendata.pref.saitama.lg.jp/") {
             request = request.header(
                 reqwest::header::USER_AGENT,
@@ -289,8 +318,8 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
 }
 
 pub(super) fn extract_archive(reader: impl Read + Seek, path: &Path) -> Result<()> {
-    fs::create_dir_all(path)?;
     let mut archive = ZipArchive::new(reader)?;
+    fs::create_dir_all(path)?;
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
         let Some(name) = file.enclosed_name().map(|n| n.to_owned()) else {
@@ -354,9 +383,22 @@ mod tests {
             url: &url,
             ..NAGOYA_CITY_BUS
         };
-        download_and_extract(&feed, &path).unwrap();
+        download_and_extract(&feed, &path, None).unwrap();
         server.join().unwrap();
         fs::remove_dir(path).unwrap();
+    }
+
+    #[test]
+    fn nagoya_srt_requests_the_current_edition_without_a_key() {
+        let feed = GTFS_FEEDS
+            .iter()
+            .find(|feed| feed.id == "nagoya_srt")
+            .unwrap();
+        assert!(!feed.requires_consumer_key);
+        let url = reqwest::Url::parse(&download_url(feed).unwrap()).unwrap();
+        assert!(url
+            .query_pairs()
+            .any(|(key, value)| key == "date" && value == "current"));
     }
 
     #[test]

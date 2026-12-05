@@ -1,0 +1,17 @@
+{
+  "name": "高山村たかやまバス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "3000020104281",
+    "version": "20260903110016"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1557,
+  "company": {
+    "name": "高山村コミュニティバス",
+    "kana": "タカヤマムラコミュニティバス",
+    "english": "Takayama Village Bus",
+    "url": "https://www.vill.takayama.gunma.jp/02chiiki/rosen-bus/schedule.html"
+  }
+}
