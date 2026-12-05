@@ -4,15 +4,20 @@ use crate::{
         ipa::compute_line_ipa_cached,
     },
     model::{Line as ModelLine, TransportType as ModelTransportType},
-    use_case::dto::tts::to_tts_segments,
+    use_case::dto::fields::Fields,
 };
 
 impl From<Line> for ModelLine {
     fn from(line: Line) -> Self {
-        let ipa = compute_line_ipa_cached(&line.line_name_k, line.line_name_r.as_deref());
-        let name_ipa = ipa.name_ipa.clone();
-        let name_roman_ipa = ipa.name_roman_ipa.clone();
-        let name_tts_segments = to_tts_segments(&ipa.tts_segments);
+        Self::project(line, &Fields::All)
+    }
+}
+
+impl ModelLine {
+    pub fn project(line: Line, fields: &Fields) -> Self {
+        let (name_ipa, name_roman_ipa, name_tts_segments) = fields.pronunciation(|| {
+            compute_line_ipa_cached(&line.line_name_k, line.line_name_r.as_deref())
+        });
         // バス路線の場合は line_type を OtherLineType (0) に強制
         // (鉄道用の line_type が誤って設定されている可能性があるため)
         let line_type = if line.transport_type == TransportType::Bus {
@@ -31,13 +36,29 @@ impl From<Line> for ModelLine {
             name_korean: line.line_name_ko,
             color: line.line_color_c.unwrap_or_default(),
             line_type,
-            line_symbols: line.line_symbols.into_iter().map(|s| s.into()).collect(),
+            line_symbols: if fields.has("lineSymbols") {
+                line.line_symbols.into_iter().map(|v| v.into()).collect()
+            } else {
+                vec![]
+            },
             status: line.e_status,
-            station: line.station.map(|s| Box::new(s.into())),
-            company: line.company.map(|c| c.into()),
+            station: line
+                .station
+                .filter(|_| fields.has("station"))
+                .map(|v| Box::new(crate::model::Station::project(*v, fields.child("station")))),
+            company: line
+                .company
+                .filter(|_| fields.has("company"))
+                .map(|c| c.into()),
             train_type: line
                 .train_type
-                .map(|train_type| Box::new(train_type.into())),
+                .filter(|_| fields.has("trainType"))
+                .map(|v| {
+                    Box::new(crate::model::TrainType::project(
+                        v,
+                        fields.child("trainType"),
+                    ))
+                }),
             average_distance: line.average_distance.unwrap_or(0.0),
             transport_type: convert_transport_type(line.transport_type),
             name_ipa,

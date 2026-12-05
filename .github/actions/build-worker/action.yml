@@ -5,6 +5,10 @@ description: >-
   手順を使うため composite action に切り出してある。
 
 inputs:
+  ptd-hs-access-key:
+    description: PTD-HS 静的 GTFS のアクセスキー
+    required: false
+    default: ""
   odpt-access-token:
     description: >-
       ODPT の consumer key。空にすると西武バス・京王バス・東急バスと
@@ -57,6 +61,31 @@ runs:
         path: data/N02-25
         key: n02-25
 
+    # HUB ZIP は未入手の改正版だけを取得する。公開リポジトリのキャッシュには暗号文だけを置く。
+    - name: Restore encrypted PTD-HS editions
+      if: inputs.ptd-hs-access-key != ''
+      id: ptd-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/ptd-gtfs.tar.gpg
+        key: ptd-gtfs-v1-${{ hashFiles('data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json', 'data/gtfs-feeds/*_ptd.json') }}
+        restore-keys: ptd-gtfs-v1-
+
+    - name: Unpack cached PTD-HS editions
+      if: steps.ptd-cache.outputs.cache-matched-key != ''
+      shell: bash
+      env:
+        PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
+      run: |
+        dest=data/gtfs-cache
+        mkdir -p "$dest"
+        if ! gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/ptd-gtfs.tar" --decrypt "$RUNNER_TEMP/ptd-gtfs.tar.gpg"; then
+          echo "::warning::PTD-HSのキャッシュを復号できないため配布元から再取得します"
+        else
+          tar -xf "$RUNNER_TEMP/ptd-gtfs.tar" -C "$dest"
+        fi
+
     - name: Fetch registered Saitama Open Data GTFS
       shell: bash
       env:
@@ -71,6 +100,7 @@ runs:
     - name: Build generated data
       shell: bash
       env:
+        PTD_HS_ACCESS_KEY: ${{ inputs.ptd-hs-access-key }}
         ODPT_ACCESS_TOKEN: ${{ inputs.odpt-access-token }}
       run: cargo run --profile tool -p stationapi-preprocessor 2>&1 | tee /tmp/preprocessor.log
 
@@ -94,6 +124,29 @@ runs:
         else
           echo "すべてのバスフィードを取り込んだ"
         fi
+
+    - name: Encrypt imported PTD-HS editions
+      if: inputs.ptd-hs-access-key != '' && steps.ptd-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PASSPHRASE: ${{ inputs.ptd-hs-access-key }}
+      run: |
+        for manifest in data/gtfs-feeds/zz_gtfs_1020_fukushima_0148.json data/gtfs-feeds/*_ptd.json; do
+          [[ -f "$manifest" ]] || continue
+          edition=$(jq -er '.ptd_hs | .agency_id + "-" + .version' "$manifest")
+          name=$(basename "$manifest" .json)
+          echo "$name/$edition"
+        done > "$RUNNER_TEMP/ptd-editions"
+        tar -C data/gtfs-cache -cf - -T "$RUNNER_TEMP/ptd-editions" |
+          gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 3<<<"$PASSPHRASE" \
+            --output "$RUNNER_TEMP/ptd-gtfs.tar.gpg" --symmetric
+
+    - name: Cache encrypted PTD-HS editions
+      if: inputs.ptd-hs-access-key != '' && steps.ptd-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/ptd-gtfs.tar.gpg
+        key: ${{ steps.ptd-cache.outputs.cache-primary-key }}
 
     - name: Verify generated data
       shell: bash
@@ -126,11 +179,11 @@ runs:
 
     - name: Build worker
       shell: bash
-      run: worker-build --release
+      run: python3 scripts/build_worker.py
 
     # 公開スキーマから外れるとクライアントが壊れる。SDL を取り出して
     # schema/public.graphql と突き合わせる。
-    - name: Verify GraphQL schema
+    - name: Verify GraphQL schema and bus asset binding
       shell: bash
       run: |
         npx --yes "wrangler@${{ inputs.wrangler-version }}" dev --port 8787 &
@@ -139,6 +192,12 @@ runs:
           sleep 2
         done
         curl -sf http://127.0.0.1:8787/__schema -o /tmp/generated.graphql
+        # CI with C-758 also exercises the Wasm-to-assets read through Wrangler.
+        if grep -q ',152672049,' generated/station_station_types.csv; then
+          curl -fsS http://127.0.0.1:8787/ -H 'Content-Type: application/json' \
+            --data '{"query":"{ lineGroupStations(lineGroupId: 152672049) { name platformCode } }"}' |
+            jq -e '.errors == null and (.data.lineGroupStations[:2] | map(.platformCode)) == ["9", "21"]'
+        fi
         kill %1 || true
         python3 scripts/compare_schema.py schema/public.graphql /tmp/generated.graphql
 

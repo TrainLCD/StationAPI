@@ -49,8 +49,8 @@ This project includes a comprehensive dataset of Japanese railway information in
 - Bunkyo B-guru routes and stops use the [GTFS feed from Hitachi Automobile Transportation](https://ckan.odpt.org/dataset/hitachi_automobile_transportation_all_lines)
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), processed for TrainLCD.
 - Nagoya City SRT bus routes and stops use the Nagoya City Housing and City Planning
-  Bureau GTFS (2026-09-11), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-  [source](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines/resource/a7588aea-27fd-4962-b39a-912209f19a1b), processed for TrainLCD.
+  Bureau GTFS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  [source](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines), processed for TrainLCD.
 - Odakyu Bus routes and stops use the [GTFS feed from Odakyu Bus Co., Ltd.](https://ckan.odpt.org/dataset/odakyu_bus_aii_lines)
   ([Public Transportation Open Data Basic License](https://developer.odpt.org/terms/data_basic_license.html)), processed for TrainLCD.
 - Nishi Tokyo Bus routes and stops use the [GTFS feed from Nishi Tokyo Bus Co., Ltd.](https://ckan.odpt.org/dataset/nishi_tokyo_bus_nt_bus)
@@ -103,8 +103,9 @@ Do you like this project? Join our Discord community!
 
 ## Development
 
-No database is required. The data is generated into `generated/*.csv` and embedded
-into the WASM binary at build time.
+The build packs rail data and search indexes into Wasm. Bus lines whose services
+all stay on one line use versioned Static Assets for stop sequences and service
+types. Lines with a service that spans multiple lines keep all their services in Wasm.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -138,8 +139,7 @@ make deploy             # staging   -> stationapi-stg
 make deploy-production  # production -> stationapi
 ```
 
-The data lives inside the WASM binary, so **a data change needs a rebuild and a
-redeploy**; it is not picked up at runtime.
+A data update rebuilds and deploys the Wasm and bus assets together.
 
 ### Bus data credits
 
