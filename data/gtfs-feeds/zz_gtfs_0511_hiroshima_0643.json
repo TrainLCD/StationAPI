@@ -1,0 +1,32 @@
+{
+  "name": "江田島バス",
+  "url": "https://etajimabus.jp/relays/download/43/250/13/396/?file=/files/libs/396/202003041224545547.zip",
+  "source": "https://etajimabus.jp/publics/index/43/#page-content",
+  "license": "CC BY 4.0",
+  "company_cd": 1130,
+  "company": {
+    "name": "江田島バス",
+    "name_full": "江田島バス株式会社",
+    "kana": "エタジマバス",
+    "english": "Etajima Bus",
+    "url": "https://etajimabus.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "128_02": 34,
+    "115_02": 34,
+    "85_01": 34,
+    "27_01": 34,
+    "14_01": 34,
+    "86_02": 34,
+    "73_01": 34,
+    "73_02": 34,
+    "27_02": 34,
+    "115_01": 34,
+    "89_01": 34,
+    "14_02": 34,
+    "86_01": 34,
+    "116_02": 34,
+    "116_01": 34,
+    "14_03": 34
+  }
+}

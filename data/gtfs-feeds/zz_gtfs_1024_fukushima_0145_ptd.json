@@ -1,0 +1,57 @@
+{
+  "name": "福島交通",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "0704",
+    "version": "20261201084948"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "agencies": {
+    "2380002000917": {
+      "company_cd": 1550,
+      "company": {
+        "name": "カネハチタクシー",
+        "kana": "カネハチタクシー",
+        "english": "Kanehachi Taxi",
+        "url": "https://jumbo-taxi.net/"
+      }
+    },
+    "2380002028999": {
+      "company_cd": 1551,
+      "company": {
+        "name": "東北アクセス",
+        "kana": "トウホクアクセス",
+        "english": "Tohoku Access",
+        "url": "https://touhoku-access.com/index.php"
+      }
+    },
+    "7000020075213": {
+      "company_cd": 1552,
+      "company": {
+        "name": "三春町",
+        "kana": "ミハルマチ",
+        "english": "Miharu Town",
+        "url": "https://www.town.miharu.fukushima.jp/"
+      }
+    },
+    "8000020075213": {
+      "company_cd": 1552,
+      "company": {
+        "name": "三春町",
+        "kana": "ミハルマチ",
+        "english": "Miharu Town",
+        "url": "https://www.town.miharu.fukushima.jp/"
+      }
+    },
+    "9380001001389": {
+      "company_cd": 1553,
+      "company": {
+        "name": "福島交通",
+        "kana": "フクシマコウツウ",
+        "english": "Fukushima Transportation",
+        "url": "https://www.fukushima-koutu.co.jp/"
+      }
+    }
+  }
+}

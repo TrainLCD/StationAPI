@@ -1,0 +1,17 @@
+{
+  "name": "七尾市コミュニティ",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "4000020172022",
+    "version": "20250131094122"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1564,
+  "company": {
+    "name": "七尾市コミュニティ",
+    "kana": "ナナオシコミュニティ",
+    "english": "Nanao City Bus",
+    "url": "https://www.city.nanao.lg.jp/kikakuzaisei/aramashi/shisetsu/b-jikoku/index.html"
+  }
+}

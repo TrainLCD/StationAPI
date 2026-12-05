@@ -1,0 +1,14 @@
+{
+  "name": "伊豆箱根バス",
+  "url": "https://api.odpt.org/api/v4/files/odpt/IzuhakoneBus/IZHB.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/izuhakone_bus_izhb",
+  "license": "公共交通オープンデータ基本ライセンス",
+  "company_cd": 1110,
+  "company": {
+    "name": "伊豆箱根バス",
+    "name_full": "伊豆箱根バス株式会社",
+    "kana": "イズハコネバス",
+    "english": "Izuhakone Bus",
+    "url": "https://www.izuhakone.co.jp/bus/"
+  }
+}

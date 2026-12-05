@@ -1,0 +1,18 @@
+{
+  "name": "三豊市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/mitoyocity/feeds/mitoyocommunitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=mitoyocity*mitoyocommunitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1429,
+  "company": {
+    "name": "三豊市",
+    "name_full": "三豊市",
+    "kana": "ミトヨシ",
+    "english": "Mitoyo City",
+    "url": "https://www.city.mitoyo.lg.jp/kurashi/kotsu/11697.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "256_01": 37,
+    "250_01": 37
+  }
+}
