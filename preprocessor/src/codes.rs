@@ -96,6 +96,15 @@ const PUBLISHED_BUS_STOPS: &[(&str, &str, i32)] = include!("published_bus_stops.
 
 impl Default for BusCodes {
     fn default() -> Self {
+        let mut line = Allocator::new("line_cd", 100_000_000, 10_000_000);
+        // staging で公開済みの衝突ペア。片方だけ取り込むビルドでも同じ ID を保つ。
+        for (route, code) in [
+            ("jotetsu:R010800837", 106_094_082),
+            ("zz_gtfs_0404_fukuoka_0757:60", 106_094_083),
+        ] {
+            line.by_input.insert(route.to_owned(), code);
+            line.used.insert(code);
+        }
         let mut station = Allocator::new("station_cd", 200_000_000, 100_000_000);
         for &(stop, route, code) in PUBLISHED_BUS_STOPS {
             station.used.insert(code);
@@ -103,7 +112,7 @@ impl Default for BusCodes {
         }
         BusCodes {
             // 既存の鉄道データと重ならない値域
-            line: Allocator::new("line_cd", 100_000_000, 10_000_000),
+            line,
             station,
             train_type: Allocator::new("type_cd", 100_000_000, 100_000_000),
             line_group: Allocator::new("line_group_cd", 100_000_000, 100_000_000),
@@ -229,6 +238,18 @@ mod tests {
                 .unwrap(),
             published
         );
+    }
+
+    #[test]
+    fn published_line_codes_survive_feed_selection_and_order() {
+        let jotetsu = ("jotetsu:R010800837", 106_094_082);
+        let tagawa = ("zz_gtfs_0404_fukuoka_0757:60", 106_094_083);
+        for pair in [[jotetsu, tagawa], [tagawa, jotetsu]] {
+            let mut codes = BusCodes::default();
+            for (route, expected) in pair {
+                assert_eq!(codes.line_cd(route).unwrap(), expected);
+            }
+        }
     }
 
     #[test]
