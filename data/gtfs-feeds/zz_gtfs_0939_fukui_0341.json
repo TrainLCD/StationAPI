@@ -1,0 +1,14 @@
+{
+  "name": "若狭町営バス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/wakasa_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1479,
+  "company": {
+    "name": "若狭町",
+    "name_full": "若狭町",
+    "kana": "ワカサチョウ",
+    "english": "Wakasa Town",
+    "url": "http://www.town.fukui-wakasa.lg.jp/town/category/page.asp?Page=1231"
+  }
+}

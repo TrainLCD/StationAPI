@@ -1,0 +1,14 @@
+{
+  "name": "羽島市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hashimacity/feeds/HashimaCityCommunityBus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=hashimacity",
+  "license": "CC BY 4.0",
+  "company_cd": 1188,
+  "company": {
+    "name": "羽島市",
+    "name_full": "羽島市",
+    "kana": "ハシマシ",
+    "english": "Hashima City",
+    "url": "https://www.city.hashima.lg.jp/4043.html"
+  }
+}

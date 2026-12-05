@@ -1,0 +1,14 @@
+{
+  "name": "美濃加茂市コミュニティバス「あい愛バス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minokamocity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=minokamocity",
+  "license": "CC BY 4.0",
+  "company_cd": 1192,
+  "company": {
+    "name": "美濃加茂市",
+    "name_full": "岐阜県美濃加茂市",
+    "kana": "ミノカモシ",
+    "english": "Minokamo City",
+    "url": "https://aiai-bus.com/"
+  }
+}

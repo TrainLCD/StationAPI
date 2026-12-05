@@ -1,0 +1,14 @@
+{
+  "name": "揖斐川町ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ibigawatown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=ibigawatown",
+  "license": "CC BY 4.0",
+  "company_cd": 1200,
+  "company": {
+    "name": "揖斐川町",
+    "name_full": "揖斐川町",
+    "kana": "イビガワチョウ",
+    "english": "Ibigawa Town",
+    "url": "https://www.town.ibigawa.lg.jp/page/2080.html"
+  }
+}

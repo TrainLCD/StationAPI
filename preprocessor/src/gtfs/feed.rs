@@ -1,7 +1,7 @@
 //! GTFS フィードの定義とダウンロード。
 
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
 use anyhow::{bail, Result};
@@ -171,7 +171,7 @@ pub const GTFS_FEEDS: &[GtfsFeed<'static>] = &[
         id: "nagoya_srt",
         name: "名古屋市SRT",
         path: "data/NagoyaSRT-GTFS",
-        url: "https://api-public.odpt.org/api/v4/files/odpt/NagoyaHousingCityPlanningBureau/NagoyaSRT_AllLines.zip?date=20260911",
+        url: "https://api-public.odpt.org/api/v4/files/odpt/NagoyaHousingCityPlanningBureau/NagoyaSRT_AllLines.zip?date=current",
         requires_consumer_key: false,
     },
 ];
@@ -203,6 +203,16 @@ fn download_url(feed: &GtfsFeed) -> Result<String> {
 /// 途中で失敗したら展開先を消す。中途半端なディレクトリを次回の実行が
 /// 正常なフィードと見なしてしまうため。
 pub fn download(feed: &GtfsFeed) -> Result<()> {
+    download_with(feed, None)
+}
+
+pub(super) const PTD_HS_URL: &str = "https://www.ptd-hs.jp/GetContentData";
+
+pub(super) fn download_ptd_hs(feed: &GtfsFeed, agency: &str, version: &str) -> Result<()> {
+    download_with(feed, Some((agency, version)))
+}
+
+fn download_with(feed: &GtfsFeed, edition: Option<(&str, &str)>) -> Result<()> {
     if std::env::var("REJECTED_SAITAMA_GTFS")
         .is_ok_and(|ids| ids.split(',').any(|id| id == feed.id))
     {
@@ -214,7 +224,7 @@ pub fn download(feed: &GtfsFeed) -> Result<()> {
         return Ok(());
     }
 
-    match download_and_extract(feed, path) {
+    match download_and_extract(feed, path, edition) {
         Ok(()) => Ok(()),
         Err(e) => {
             if path.exists() {
@@ -227,32 +237,89 @@ pub fn download(feed: &GtfsFeed) -> Result<()> {
     }
 }
 
-fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
+fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &str)>) -> Result<()> {
     info!("{} の GTFS を取得する", feed.name);
 
     // `without_url()` で URL を落とす。付けたままだと acl:consumerKey が
     // エラーメッセージ経由でログへ出る。
     let url = download_url(feed)?;
     // 埼玉県の配布サーバーは User-Agent のないリクエストを HTTP 403 で拒否する。
-    let response = if feed.url.starts_with("https://opendata.pref.saitama.lg.jp/") {
-        reqwest::blocking::Client::new()
-            .get(url)
-            .header(
+    let mut builder = reqwest::blocking::Client::builder();
+    let body = if let Some((agency, version)) = edition {
+        builder = builder.redirect(reqwest::redirect::Policy::none());
+        let key = std::env::var("PTD_HS_ACCESS_KEY").unwrap_or_default();
+        if key.is_empty() {
+            bail!("{} には PTD_HS_ACCESS_KEY が要る", feed.name);
+        }
+        Some(serde_json::to_vec(&serde_json::json!({
+            "uid": key, "agency_id": agency, "type": "static", "version": version,
+        }))?)
+    } else {
+        None
+    };
+    let client = builder.build()?;
+    let mut retries = 0;
+    let bytes = loop {
+        let mut request = match &body {
+            Some(body) => client
+                .post(PTD_HS_URL)
+                .header(reqwest::header::CONTENT_TYPE, "application/json")
+                .body(body.clone()),
+            None => client.get(&url),
+        };
+        if feed.url.starts_with("https://opendata.pref.saitama.lg.jp/") {
+            request = request.header(
                 reqwest::header::USER_AGENT,
                 "TrainLCD/StationAPI (GTFS data importer)",
-            )
-            .send()
-    } else {
-        reqwest::blocking::get(url)
-    }
-    .map_err(|e| e.without_url())?;
-    if !response.status().is_success() {
-        bail!("{} の取得に失敗: HTTP {}", feed.name, response.status());
-    }
-    let bytes = response.bytes().map_err(|e| e.without_url())?;
+            );
+        }
+        let result = match request.send() {
+            Ok(response) => {
+                let status = response.status();
+                if !status.is_success() && !status.is_client_error() && !status.is_server_error() {
+                    bail!("{} の取得に失敗: HTTP {status}", feed.name);
+                }
+                response
+                    .error_for_status()
+                    .and_then(|response| response.bytes())
+            }
+            Err(error) => Err(error),
+        };
+        match result {
+            Ok(bytes) => break bytes,
+            Err(error) => {
+                let error = error.without_url();
+                let retryable = match error.status() {
+                    Some(status) => {
+                        status.is_server_error() || matches!(status.as_u16(), 408 | 429)
+                    }
+                    None => {
+                        error.is_request()
+                            || error.is_timeout()
+                            || error.is_body()
+                            || error.is_decode()
+                    }
+                };
+                // 呼び出し元は通常の Display で記録するため、ここで下位原因まで含める。
+                let error = anyhow::Error::new(error);
+                if !retryable || retries == 2 {
+                    bail!("{error:#}");
+                }
+                retries += 1;
+                warn!("{} の取得を再試行する ({retries}/2): {error:#}", feed.name);
+                std::thread::sleep(std::time::Duration::from_secs(retries));
+            }
+        }
+    };
 
+    extract_archive(Cursor::new(bytes), path)?;
+    info!("{} を展開した", feed.name);
+    Ok(())
+}
+
+pub(super) fn extract_archive(reader: impl Read + Seek, path: &Path) -> Result<()> {
+    let mut archive = ZipArchive::new(reader)?;
     fs::create_dir_all(path)?;
-    let mut archive = ZipArchive::new(Cursor::new(bytes))?;
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
         let Some(name) = file.enclosed_name().map(|n| n.to_owned()) else {
@@ -271,13 +338,68 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path) -> Result<()> {
         fs::write(path.join(&output_name), &contents)?;
     }
 
-    info!("{} を展開した", feed.name);
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retries_a_temporary_failure_before_extracting() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            for attempt in 1..=2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                let reader = BufReader::new(&stream);
+                for line in reader.lines() {
+                    if line.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                if attempt == 1 {
+                    // レスポンスを送信せず切断し、取得時の通信エラーを再現する。
+                    continue;
+                }
+                // 空の ZIP の end-of-central-directory レコード。
+                let zip = b"PK\x05\x06\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    zip.len()
+                )
+                .unwrap();
+                stream.write_all(zip).unwrap();
+            }
+        });
+        let url = format!("http://127.0.0.1:{port}/feed.zip");
+        let path =
+            std::env::temp_dir().join(format!("stationapi-gtfs-{}-{port}", std::process::id()));
+        let feed = GtfsFeed {
+            url: &url,
+            ..NAGOYA_CITY_BUS
+        };
+        download_and_extract(&feed, &path, None).unwrap();
+        server.join().unwrap();
+        fs::remove_dir(path).unwrap();
+    }
+
+    #[test]
+    fn nagoya_srt_requests_the_current_edition_without_a_key() {
+        let feed = GTFS_FEEDS
+            .iter()
+            .find(|feed| feed.id == "nagoya_srt")
+            .unwrap();
+        assert!(!feed.requires_consumer_key);
+        let url = reqwest::Url::parse(&download_url(feed).unwrap()).unwrap();
+        assert!(url
+            .query_pairs()
+            .any(|(key, value)| key == "date" && value == "current"));
+    }
 
     #[test]
     fn consumer_key_uses_the_right_separator() {

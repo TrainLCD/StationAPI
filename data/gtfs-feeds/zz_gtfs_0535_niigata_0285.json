@@ -1,0 +1,14 @@
+{
+  "name": "新潟市住民バス",
+  "url": "https://www.city.niigata.lg.jp/shisei/seisaku/it/open-data/opendata-kankou/od-busgtfsjp.files/20261201_bus-niigatacity-niigata-jp.zip",
+  "source": "https://www.city.niigata.lg.jp/shisei/seisaku/it/open-data/opendata-kankou/od-busgtfsjp.html",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 1143,
+  "company": {
+    "name": "新潟市",
+    "name_full": "新潟市",
+    "kana": "ニイガタシ",
+    "english": "Niigata City",
+    "url": "https://www.city.niigata.lg.jp/"
+  }
+}

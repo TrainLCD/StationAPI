@@ -1,0 +1,21 @@
+{
+  "name": "国頭村営バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/5000020473014",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1291,
+  "company": {
+    "name": "国頭村",
+    "name_full": "国頭村役場",
+    "kana": "クニガミソン",
+    "english": "Kunigami Village",
+    "url": "http://www.vill.kunigami.okinawa.jp/access/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S4880": 47,
+    "S4881": 47,
+    "S4888": 47,
+    "S5910": 47,
+    "S4875": 47
+  }
+}
