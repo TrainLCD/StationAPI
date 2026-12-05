@@ -1,7 +1,7 @@
 //! GTFS フィードの定義とダウンロード。
 
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
 use anyhow::{bail, Result};
@@ -258,7 +258,9 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &st
         if !output.status.success() {
             bail!("{} の取得に失敗: curl {}", feed.name, output.status);
         }
-        return extract_archive(feed, path, output.stdout);
+        extract_archive(Cursor::new(output.stdout), path)?;
+        info!("{} を展開した", feed.name);
+        return Ok(());
     }
 
     // `without_url()` で URL を落とす。付けたままだと acl:consumerKey が
@@ -333,11 +335,13 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &st
         }
     };
 
-    extract_archive(feed, path, bytes)
+    extract_archive(Cursor::new(bytes), path)?;
+    info!("{} を展開した", feed.name);
+    Ok(())
 }
 
-fn extract_archive(feed: &GtfsFeed, path: &Path, bytes: impl AsRef<[u8]>) -> Result<()> {
-    let mut archive = ZipArchive::new(Cursor::new(bytes))?;
+pub(super) fn extract_archive(reader: impl Read + Seek, path: &Path) -> Result<()> {
+    let mut archive = ZipArchive::new(reader)?;
     fs::create_dir_all(path)?;
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
@@ -357,7 +361,6 @@ fn extract_archive(feed: &GtfsFeed, path: &Path, bytes: impl AsRef<[u8]>) -> Res
         fs::write(path.join(&output_name), &contents)?;
     }
 
-    info!("{} を展開した", feed.name);
     Ok(())
 }
 
