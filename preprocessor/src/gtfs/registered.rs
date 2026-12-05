@@ -327,6 +327,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn registered_company_definitions_are_consistent() {
+        let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data");
+        let mut companies = crate::rail::Dataset::load(&data_dir).unwrap().companies;
+        let mut paths: Vec<_> = fs::read_dir(data_dir.join("gtfs-feeds"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|ext| ext == "json"))
+            .collect();
+        paths.sort();
+        for path in paths {
+            let entry = RegisteredFeed::read(&path).unwrap();
+            let registration = entry.registration;
+            let mut check = |code, company: &Company| {
+                register_company(&mut companies, code, Some(company))
+                    .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+            };
+            if let (Some(code), Some(company)) = (registration.company_cd, &registration.company) {
+                check(code, company);
+            }
+            for agency in registration.agencies.values() {
+                check(agency.company_cd, &agency.company);
+            }
+        }
+    }
+
+    #[test]
     fn prefecture_fallbacks_require_a_coordinate_feed_and_valid_code() {
         let ako = "zz_gtfs_0362_hyogo_0560";
         let tokyo = "zz_gtfs_0237_chuo_edobus";
