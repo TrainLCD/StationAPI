@@ -1,0 +1,14 @@
+{
+  "name": "十勝バス(空港連絡バス)",
+  "url": "https://www.tokachibus.jp/download/20261201GTFS-airport.zip",
+  "source": "https://www.tokachibus.jp/rosenbus/opendata/",
+  "license": "十勝バス公式オープンデータ（乗換案内提供事業者向けに利用可）",
+  "company_cd": 1549,
+  "company": {
+    "name": "十勝バス",
+    "name_full": "十勝バス株式会社",
+    "kana": "トカチバス",
+    "english": "Tokachi Bus",
+    "url": "https://www.tokachibus.jp/"
+  }
+}
