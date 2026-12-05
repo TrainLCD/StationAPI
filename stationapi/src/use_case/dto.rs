@@ -1,4 +1,5 @@
 pub mod company;
+pub mod fields;
 pub mod line;
 pub mod line_symbol;
 pub mod simulation;

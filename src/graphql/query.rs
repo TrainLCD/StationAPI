@@ -1,4 +1,4 @@
-//! Query リゾルバ。公開スキーマの 18 クエリを提供する。
+//! 公開スキーマの Query リゾルバ。
 //!
 //! 各リゾルバは UseCase 層を呼び、返ってきた domain エンティティを
 //! モデルへ変換してから GraphQL 型にする。モデルを経由するのは、
@@ -8,6 +8,7 @@ use async_graphql::{Context, Object, Result as GqlResult};
 use stationapi::domain::entity::gtfs::TransportTypeFilter;
 use stationapi::domain::route_search;
 use stationapi::model;
+use stationapi::use_case::dto::fields::Fields;
 use stationapi::use_case::traits::query::QueryUseCase;
 
 use super::enums::{ConnectedRouteSort, TrainRouteModel, TransportType as GqlTransportType};
@@ -94,15 +95,57 @@ fn route_legs(
     Ok(legs)
 }
 
-fn use_case<'a>(ctx: &Context<'a>) -> &'a Interactor {
-    ctx.data_unchecked::<Interactor>()
+fn collect_fields(field: async_graphql::SelectionField<'_>, fields: &mut Fields) {
+    for child in field.selection_set() {
+        collect_fields(child, fields.include(child.name()));
+    }
+}
+
+#[cfg(test)]
+pub(super) struct FullFields;
+
+fn use_case(ctx: &Context<'_>) -> Interactor {
+    let mut interactor = ctx.data_unchecked::<Interactor>().clone();
+    #[cfg(test)]
+    if ctx.data_opt::<FullFields>().is_some() {
+        return interactor;
+    }
+    let root = ctx.field();
+    let mut fields = Fields::EMPTY;
+    collect_fields(root, &mut fields);
+    interactor.station_fields = match root.name() {
+        "connectedRoutes" => {
+            let mut stations = Fields::EMPTY;
+            for legs in root.selection_set().filter(|f| f.name() == "legs") {
+                for field in legs
+                    .selection_set()
+                    .filter(|f| matches!(f.name(), "fromStation" | "toStation"))
+                {
+                    collect_fields(field, &mut stations);
+                }
+            }
+            stations
+        }
+        "trainRoute" => {
+            let mut station = fields.child("segments").child("station").clone();
+            // 速度プロファイルは通過駅のある路線の種別を参照する。
+            station.include("trainType");
+            station
+        }
+        _ => fields.clone(),
+    };
+    interactor.fields = fields;
+    interactor
 }
 
 /// domain エンティティ列を GraphQL の Station 列へ変換する
-fn stations_to_gql(stations: Vec<stationapi::domain::entity::station::Station>) -> Vec<Station> {
+fn stations_to_gql(
+    stations: Vec<stationapi::domain::entity::station::Station>,
+    fields: &Fields,
+) -> Vec<Station> {
     stations
         .into_iter()
-        .map(|s| Station::from(model::Station::from(s)))
+        .map(|s| Station::from(model::Station::project(s, fields)))
         .collect()
 }
 
@@ -116,10 +159,11 @@ impl QueryRoot {
         id: i32,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Option<Station>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .find_station_by_id(to_id(id, "id")?, to_filter(transport_type))
             .await?;
-        Ok(found.map(|s| Station::from(model::Station::from(s))))
+        Ok(found.map(|s| Station::from(model::Station::project(s, &interactor.fields))))
     }
 
     async fn stations(
@@ -128,14 +172,15 @@ impl QueryRoot {
         ids: Vec<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
+        let interactor = use_case(ctx);
         let ids: Vec<u32> = ids
             .into_iter()
             .map(|v| to_id(v, "ids"))
             .collect::<Result<_, _>>()?;
-        let found = use_case(ctx)
+        let found = interactor
             .get_stations_by_id_vec(&ids, to_filter(transport_type))
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn nearby_bus_stops(
@@ -144,10 +189,9 @@ impl QueryRoot {
         latitude: f64,
         longitude: f64,
     ) -> GqlResult<Vec<Station>> {
-        let stops = use_case(ctx)
-            .get_nearby_bus_stops(latitude, longitude)
-            .await?;
-        Ok(stations_to_gql(stops))
+        let interactor = use_case(ctx);
+        let stops = interactor.get_nearby_bus_stops(latitude, longitude).await?;
+        Ok(stations_to_gql(stops, &interactor.fields))
     }
 
     async fn stations_nearby(
@@ -158,7 +202,8 @@ impl QueryRoot {
         limit: Option<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_stations_by_coordinates(
                 latitude,
                 longitude,
@@ -166,7 +211,7 @@ impl QueryRoot {
                 to_filter(transport_type),
             )
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn stations_by_name(
@@ -177,7 +222,8 @@ impl QueryRoot {
         from_station_group_id: Option<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_stations_by_name(
                 name,
                 to_limit(limit)?,
@@ -185,7 +231,7 @@ impl QueryRoot {
                 to_filter(transport_type),
             )
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn station_group_stations(
@@ -194,10 +240,11 @@ impl QueryRoot {
         group_id: i32,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_stations_by_group_id(to_id(group_id, "groupId")?, to_filter(transport_type))
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn line_group_stations(
@@ -208,31 +255,34 @@ impl QueryRoot {
         #[graphql(name = "directionId")] _direction_id: Option<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_stations_by_line_group_id(
                 to_id(line_group_id, "lineGroupId")?,
                 to_filter(transport_type),
             )
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn line(&self, ctx: &Context<'_>, line_id: i32) -> GqlResult<Option<Line>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .find_line_by_id(to_id(line_id, "lineId")?)
             .await?;
-        Ok(found.map(|l| Line::from(model::Line::from(l))))
+        Ok(found.map(|l| Line::from(model::Line::project(l, &interactor.fields))))
     }
 
     async fn lines(&self, ctx: &Context<'_>, line_ids: Vec<i32>) -> GqlResult<Vec<Line>> {
+        let interactor = use_case(ctx);
         let ids: Vec<u32> = line_ids
             .into_iter()
             .map(|v| to_id(v, "lineIds"))
             .collect::<Result<_, _>>()?;
-        let found = use_case(ctx).get_lines_by_id_vec(&ids).await?;
+        let found = interactor.get_lines_by_id_vec(&ids).await?;
         Ok(found
             .into_iter()
-            .map(|l| Line::from(model::Line::from(l)))
+            .map(|l| Line::from(model::Line::project(l, &interactor.fields)))
             .collect())
     }
 
@@ -242,12 +292,13 @@ impl QueryRoot {
         name: String,
         limit: Option<i32>,
     ) -> GqlResult<Vec<Line>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_lines_by_name(name, limit.map(|v| v as u32))
             .await?;
         Ok(found
             .into_iter()
-            .map(|l| Line::from(model::Line::from(l)))
+            .map(|l| Line::from(model::Line::project(l, &interactor.fields)))
             .collect())
     }
 
@@ -259,7 +310,8 @@ impl QueryRoot {
         direction_id: Option<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_stations_by_line_id(
                 to_id(line_id, "lineId")?,
                 to_opt_id(station_id, "stationId")?,
@@ -267,7 +319,7 @@ impl QueryRoot {
                 to_filter(transport_type),
             )
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn line_list_stations(
@@ -276,14 +328,15 @@ impl QueryRoot {
         line_ids: Vec<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
+        let interactor = use_case(ctx);
         let ids: Vec<u32> = line_ids
             .into_iter()
             .map(|v| to_id(v, "lineIds"))
             .collect::<Result<_, _>>()?;
-        let found = use_case(ctx)
+        let found = interactor
             .get_stations_by_line_id_vec(&ids, to_filter(transport_type))
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn line_group_list_stations(
@@ -292,14 +345,15 @@ impl QueryRoot {
         line_group_ids: Vec<i32>,
         transport_type: Option<GqlTransportType>,
     ) -> GqlResult<Vec<Station>> {
+        let interactor = use_case(ctx);
         let ids: Vec<u32> = line_group_ids
             .into_iter()
             .map(|v| to_id(v, "lineGroupIds"))
             .collect::<Result<_, _>>()?;
-        let found = use_case(ctx)
+        let found = interactor
             .get_stations_by_line_group_id_vec(&ids, to_filter(transport_type))
             .await?;
-        Ok(stations_to_gql(found))
+        Ok(stations_to_gql(found, &interactor.fields))
     }
 
     async fn station_train_types(
@@ -307,12 +361,13 @@ impl QueryRoot {
         ctx: &Context<'_>,
         station_id: i32,
     ) -> GqlResult<Vec<TrainType>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_train_types_by_station_id(to_id(station_id, "stationId")?)
             .await?;
         Ok(found
             .into_iter()
-            .map(|t| TrainType::from(model::TrainType::from(t)))
+            .map(|t| TrainType::from(model::TrainType::project(t, &interactor.fields)))
             .collect())
     }
 
@@ -326,13 +381,15 @@ impl QueryRoot {
         #[graphql(name = "pageSize")] _page_size: Option<i32>,
         #[graphql(name = "pageToken")] _page_token: Option<String>,
     ) -> GqlResult<RoutePage> {
-        let found = use_case(ctx)
-            .get_routes(
-                to_id(from_station_group_id, "fromStationGroupId")?,
-                to_id(to_station_group_id, "toStationGroupId")?,
-                to_opt_id(via_line_id, "viaLineId")?,
-            )
-            .await?;
+        let interactor = use_case(ctx);
+        let from = to_id(from_station_group_id, "fromStationGroupId")?;
+        let to = to_id(to_station_group_id, "toStationGroupId")?;
+        let via = to_opt_id(via_line_id, "viaLineId")?;
+        let found = if interactor.fields.has("routes") {
+            interactor.get_routes(from, to, via).await?
+        } else {
+            vec![]
+        };
         Ok(RoutePage {
             routes: Some(found.into_iter().map(Into::into).collect()),
             next_page_token: Some(String::new()),
@@ -348,18 +405,25 @@ impl QueryRoot {
         #[graphql(name = "pageSize")] _page_size: Option<i32>,
         #[graphql(name = "pageToken")] _page_token: Option<String>,
     ) -> GqlResult<RouteTypePage> {
-        let found = use_case(ctx)
-            .get_train_types(
-                to_id(from_station_group_id, "fromStationGroupId")?,
-                to_id(to_station_group_id, "toStationGroupId")?,
-                to_opt_id(via_line_id, "viaLineId")?,
-            )
-            .await?;
+        let interactor = use_case(ctx);
+        let from = to_id(from_station_group_id, "fromStationGroupId")?;
+        let to = to_id(to_station_group_id, "toStationGroupId")?;
+        let via = to_opt_id(via_line_id, "viaLineId")?;
+        let found = if interactor.fields.has("trainTypes") {
+            interactor.get_train_types(from, to, via).await?
+        } else {
+            vec![]
+        };
         Ok(RouteTypePage {
             train_types: Some(
                 found
                     .into_iter()
-                    .map(|t| TrainType::from(model::TrainType::from(t)))
+                    .map(|t| {
+                        TrainType::from(model::TrainType::project(
+                            t,
+                            interactor.fields.child("trainTypes"),
+                        ))
+                    })
                     .collect(),
             ),
             next_page_token: Some(String::new()),
@@ -374,7 +438,8 @@ impl QueryRoot {
         via_line_id: Option<i32>,
         sort_by: Option<ConnectedRouteSort>,
     ) -> GqlResult<Vec<ConnectedRoute>> {
-        let found = use_case(ctx)
+        let interactor = use_case(ctx);
+        let found = interactor
             .get_connected_routes(
                 to_id(from_station_group_id, "fromStationGroupId")?,
                 to_id(to_station_group_id, "toStationGroupId")?,
@@ -394,6 +459,7 @@ impl QueryRoot {
         direction_id: Option<i32>,
         legs: Option<Vec<RouteLegInput>>,
     ) -> GqlResult<EstimatedArrivalPage> {
+        let interactor = use_case(ctx);
         // 乗換経路: 区間をつないだ 1 本の経路を、出発駅からの累積で返す。
         // 経路は legs で決まるので、経路を絞る viaLineIds / directionId とは併用しない
         if let Some(legs) = legs {
@@ -407,14 +473,14 @@ impl QueryRoot {
                 to_id(from_station_id, "fromStationId")?,
                 to_id(to_station_id, "toStationId")?,
             )?;
-            let stops = use_case(ctx)
+            let stops = interactor
                 .estimate_connected_route_arrival_times(&legs)
                 .await?;
             return Ok(EstimatedArrivalPage {
                 routes: Some(vec![EstimatedArrivalRoute {
                     // 系統をまたぐので 1 つの系統 ID では表せない
                     id: None,
-                    stops: Some(
+                    stops: interactor.fields.child("routes").has("stops").then(|| {
                         stops
                             .iter()
                             .map(|stop| EstimatedArrivalStop {
@@ -426,8 +492,8 @@ impl QueryRoot {
                                     stop.departure_cumulative_minutes,
                                 ),
                             })
-                            .collect(),
-                    ),
+                            .collect()
+                    }),
                 }]),
             });
         }
@@ -437,7 +503,7 @@ impl QueryRoot {
             .into_iter()
             .map(|v| to_id(v, "viaLineIds"))
             .collect::<Result<_, _>>()?;
-        let stops = use_case(ctx)
+        let stops = interactor
             .estimate_route_arrival_times(
                 to_id(from_station_id, "fromStationId")?,
                 to_id(to_station_id, "toStationId")?,
@@ -448,8 +514,9 @@ impl QueryRoot {
 
         // presentation 層と同じ畳み込み: line_group_cd が連続する区間を 1 ルートにまとめる
         let mut routes: Vec<EstimatedArrivalRoute> = Vec::new();
+        let include_stops = interactor.fields.child("routes").has("stops");
         for stop in &stops {
-            let gql_stop = EstimatedArrivalStop {
+            let gql_stop = || EstimatedArrivalStop {
                 station_id: Some(stop.station_cd),
                 station_group_id: Some(UInt32(stop.station_g_cd as u32)),
                 cumulative_minutes: Some(stop.cumulative_minutes),
@@ -463,13 +530,19 @@ impl QueryRoot {
             if merge {
                 if let Some(last) = routes.last_mut() {
                     if let Some(list) = last.stops.as_mut() {
-                        list.push(gql_stop);
+                        if include_stops {
+                            list.push(gql_stop());
+                        }
                     }
                 }
             } else {
                 routes.push(EstimatedArrivalRoute {
                     id: Some(route_id),
-                    stops: Some(vec![gql_stop]),
+                    stops: Some(if include_stops {
+                        vec![gql_stop()]
+                    } else {
+                        vec![]
+                    }),
                 });
             }
         }
@@ -487,6 +560,7 @@ impl QueryRoot {
         legs: Option<Vec<RouteLegInput>>,
         model: Option<TrainRouteModel>,
     ) -> GqlResult<TrainRouteResponse> {
+        let interactor = use_case(ctx);
         let route_model = model.map(Into::into).unwrap_or_default();
         // 乗換経路: 区間ごとの走行区間を順につなげる。系統は区間ごとに決まるので
         // lineGroupId とは併用しない
@@ -501,14 +575,14 @@ impl QueryRoot {
                 to_id(from_station_id, "fromStationId")?,
                 to_id(to_station_id, "toStationId")?,
             )?;
-            let segments = use_case(ctx)
+            let segments = interactor
                 .get_connected_train_route(&legs, route_model)
                 .await?;
             return Ok(TrainRouteResponse {
                 segments: Some(segments.into_iter().map(Into::into).collect()),
             });
         }
-        let segments = use_case(ctx)
+        let segments = interactor
             .get_train_route(
                 to_id(from_station_id, "fromStationId")?,
                 to_id(to_station_id, "toStationId")?,

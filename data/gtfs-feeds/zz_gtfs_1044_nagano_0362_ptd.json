@@ -1,0 +1,77 @@
+{
+  "name": "飯山市内バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "4000020202134_0",
+    "version": "20261126095200"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "agencies": {
+    "5100001002583": {
+      "company": {
+        "name": "長電バス",
+        "name_full": "長電バス株式会社",
+        "kana": "ナガデンバス",
+        "english": "Nagaden Bus",
+        "url": "https://www.nagadenbus.co.jp/"
+      },
+      "company_cd": 1149
+    },
+    "4000020202134": {
+      "company": {
+        "name": "飯山市",
+        "name_full": "飯山市",
+        "kana": "イイヤマシ",
+        "english": "Iiyama City",
+        "url": "https://www.city.iiyama.nagano.jp/soshiki/kikakuzaisei/54359/public_traffic/bus-all.htm"
+      },
+      "company_cd": 1154
+    },
+    "7000020205621": {
+      "company_cd": 1571,
+      "company": {
+        "name": "木島平村",
+        "kana": "キジマダイラムラ",
+        "english": "Kijimadaira Village",
+        "url": "http://www.vill.kijimadaira.lg.jp/"
+      }
+    },
+    "6000020205630": {
+      "company_cd": 1572,
+      "company": {
+        "name": "野沢温泉村",
+        "kana": "ノザワオンセンムラ",
+        "english": "Nozawaonsen Village",
+        "url": "http://www.vill.nozawaonsen.nagano.jp/"
+      }
+    },
+    "6000020152170": {
+      "company_cd": 1573,
+      "company": {
+        "name": "妙高市",
+        "kana": "ミョウコウシ",
+        "english": "Myoko City",
+        "url": "https://www.city.myoko.niigata.jp/"
+      }
+    },
+    "2100001012288": {
+      "company_cd": 1574,
+      "company": {
+        "name": "北志賀竜王マウンテンパーク",
+        "kana": "キタシガリュウオウマウンテンパーク",
+        "english": "Ryuoo Mountain Park",
+        "url": "https://www.ryuoo.com/"
+      }
+    },
+    "2110002025189": {
+      "company_cd": 1575,
+      "company": {
+        "name": "妙高高原観光バス",
+        "kana": "ミョウコウコウゲンカンコウバス",
+        "english": "Myoko Kogen Kanko Bus",
+        "url": "https://www.mkkbus.com/"
+      }
+    }
+  }
+}
