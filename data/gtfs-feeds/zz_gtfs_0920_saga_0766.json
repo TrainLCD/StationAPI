@@ -1,0 +1,66 @@
+{
+  "name": "佐賀県の路線バス（佐賀市交通局ほか）",
+  "url": "https://s3.ap-northeast-1.amazonaws.com/opendata.sagabus.info/saga-current.zip",
+  "source": "https://s3.ap-northeast-1.amazonaws.com/opendata.sagabus.info/index.html",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "3000020412015": {
+      "company_cd": 1457,
+      "company": {
+        "name": "佐賀市交通局",
+        "name_full": "佐賀市交通局",
+        "kana": "サガシコウツウキョク",
+        "english": "Saga City Transportation Bureau",
+        "url": "http://www.bus.saga.saga.jp/"
+      }
+    },
+    "9300001007204": {
+      "company_cd": 1458,
+      "company": {
+        "name": "昭和自動車",
+        "name_full": "昭和自動車株式会社",
+        "kana": "ショウワジドウシャ",
+        "english": "Showa Bus",
+        "url": "https://www.showa-bus.jp"
+      }
+    },
+    "6300001004996": {
+      "company_cd": 1459,
+      "company": {
+        "name": "祐徳自動車",
+        "name_full": "祐徳自動車株式会社",
+        "kana": "ユウトクジドウシャ",
+        "english": "Yutoku Bus",
+        "url": "https://www.yutoku.jp/"
+      }
+    },
+    "3000020412025": {
+      "company_cd": 1460,
+      "company": {
+        "name": "佐賀市",
+        "name_full": "佐賀市",
+        "kana": "サガシ",
+        "english": "Saga City",
+        "url": "https://www.city.saga.lg.jp/main/27462.html"
+      }
+    },
+    "9000020412091": {
+      "company_cd": 1461,
+      "company": {
+        "name": "嬉野市",
+        "name_full": "佐賀県嬉野市",
+        "kana": "ウレシノシ",
+        "english": "Ureshino City",
+        "url": "https://www.city.ureshino.lg.jp/kurashi/sumai/_24606.html"
+      }
+    }
+  },
+  "stop_prefecture_fallbacks": {
+    "3009057-00": 41,
+    "3009057": 41,
+    "3606031": 40,
+    "4020208": 41,
+    "4020202": 41,
+    "3606032": 40
+  }
+}

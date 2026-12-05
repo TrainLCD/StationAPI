@@ -83,6 +83,25 @@ make test     # テスト
 
 ### 5. Pull Requestの作成
 
+ドラフトを含むすべてのPRで、提出前にコーディングエージェントにローカルの作業ツリーでベースブランチとの全差分をレビューしてもらってください。レビュー前に提出対象の変更をコミットし、`git status --porcelain --untracked-files=all` の出力が空であることを確認してください。レビュー直前に `base` を実際の PR のベースブランチ名に設定し、次のコマンドで全差分を確認してください。
+
+```bash
+base=dev  # PR のベースブランチ名
+head_sha=$(git rev-parse HEAD) &&
+  git fetch origin "+refs/heads/${base}:refs/remotes/origin/${base}" &&
+  git diff "refs/remotes/origin/${base}...${head_sha}"
+```
+
+`...` は更新したベースとの merge-base から対象 SHA までの差分を示します。指摘を修正した場合はコミットし、新しい SHA で同じ手順を繰り返してください。レビューが通ったら、PR本文に確認内容と指摘への対応を記載してください。
+
+本文には次の形式の行を1つ入れます。各欄にはレビュー時に控えた完全なコミットSHA、実際のベースブランチ名、レビューしたエージェント名を記入してください。
+
+```text
+Local-Agent-Review: PASS <head SHA> <base branch> by <agent name>
+```
+
+追加コミットをpushした場合やベースブランチを変更した場合は、再レビューして本文の記録を更新してください。詳細は [AGENTS.md の「PR 提出前のローカルレビュー」](AGENTS.md#pr-提出前のローカルレビュー) を参照してください。
+
 - `dev` ブランチに向けてPRを作成してください
 - PRテンプレートに従って説明を記入してください
 - 「関連Issue」節に必ずIssueを記載してください。完了する場合は `Closes #123`、部分対応は `Refs #123` を使います。他リポジトリの場合は `TrainLCD/Repository#123` 形式で指定します。
