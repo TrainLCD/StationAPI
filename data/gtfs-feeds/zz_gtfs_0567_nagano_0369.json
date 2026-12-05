@@ -1,0 +1,14 @@
+{
+  "name": "南木曽町 地域バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagisotown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagisotown*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1160,
+  "company": {
+    "name": "南木曽町",
+    "name_full": "南木曽町",
+    "kana": "ナギソマチ",
+    "english": "Nagiso Town",
+    "url": "http://www.town.nagiso.nagano.jp/gennkinamatidukuri/tiikisinnkoukyougikai/busdia.html"
+  }
+}

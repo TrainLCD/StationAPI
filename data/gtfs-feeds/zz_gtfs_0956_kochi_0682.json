@@ -1,0 +1,14 @@
+{
+  "name": "高知観光コンベンション協会 MY遊バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-kanko-convention/feeds/GTFS-KVCA_MY-YUbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-kanko-convention*GTFS-KVCA_MY-YUbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1495,
+  "company": {
+    "name": "高知県観光コンベンション協会",
+    "name_full": "公益財団法人高知県観光コンベンション協会",
+    "kana": "コウチケンカンコウコンベンションキョウカイ",
+    "english": "Kochi Visitors and Convention Association",
+    "url": "https://kochi-tabi.jp/lp/my-bus/"
+  }
+}

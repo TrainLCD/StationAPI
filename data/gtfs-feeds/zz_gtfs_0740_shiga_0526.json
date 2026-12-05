@@ -1,0 +1,14 @@
+{
+  "name": "近江八幡市「あかこんバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/omihachimancity/feeds/akakonbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=omihachimancity*akakonbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1306,
+  "company": {
+    "name": "近江八幡市",
+    "name_full": "近江八幡市",
+    "kana": "オウミハチマンシ",
+    "english": "Omihachiman City",
+    "url": "https://www.city.omihachiman.lg.jp/soshiki/kotsu/1/1/index.html"
+  }
+}

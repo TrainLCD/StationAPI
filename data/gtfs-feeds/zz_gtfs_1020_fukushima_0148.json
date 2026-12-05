@@ -1,0 +1,18 @@
+{
+  "name": "会津バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "0702",
+    "version": "20261126095155"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1545,
+  "company": {
+    "name": "会津バス",
+    "name_full": "会津乗合自動車株式会社",
+    "kana": "アイヅバス",
+    "english": "Aizu Bus",
+    "url": "https://www.aizubus.com/"
+  }
+}

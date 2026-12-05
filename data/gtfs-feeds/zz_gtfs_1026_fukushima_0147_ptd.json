@@ -1,0 +1,57 @@
+{
+  "name": "みちのり高速バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "0002",
+    "version": "20261126095157"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "agencies": {
+    "6050001006333": {
+      "company_cd": 1554,
+      "company": {
+        "name": "茨城交通",
+        "kana": "イバラキコウツウ",
+        "english": "Ibaraki Kotsu",
+        "url": "http://www.ibako.co.jp/"
+      }
+    },
+    "9380001001389": {
+      "company_cd": 1553,
+      "company": {
+        "name": "福島交通",
+        "kana": "フクシマコウツウ",
+        "english": "Fukushima Transportation",
+        "url": "https://www.fukushima-koutu.co.jp/"
+      }
+    },
+    "1420001006267": {
+      "company_cd": 1546,
+      "company": {
+        "name": "南部バス",
+        "kana": "ナンブバス",
+        "english": "Nanbu Bus",
+        "url": "http://www.nanbubus.co.jp/"
+      }
+    },
+    "2400001005014": {
+      "company_cd": 1548,
+      "company": {
+        "name": "岩手県北バス",
+        "kana": "イワテケンポクバス",
+        "english": "Iwate Kenpoku Bus",
+        "url": "http://www.iwate-kenpokubus.co.jp/"
+      }
+    },
+    "5060001001128": {
+      "company_cd": 1555,
+      "company": {
+        "name": "関東自動車",
+        "kana": "カントウジドウシャ",
+        "english": "Kanto Transportation",
+        "url": "http://www.kantobus.co.jp/"
+      }
+    }
+  }
+}
