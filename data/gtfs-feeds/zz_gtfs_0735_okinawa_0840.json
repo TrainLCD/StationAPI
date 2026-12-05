@@ -1,0 +1,17 @@
+{
+  "name": "与那国生活路線バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/7000020473821",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1302,
+  "company": {
+    "name": "与那国町",
+    "name_full": "与那国町",
+    "kana": "ヨナグニチョウ",
+    "english": "Yonaguni Town",
+    "url": "https://www.town.yonaguni.okinawa.jp"
+  },
+  "stop_prefecture_fallbacks": {
+    "S2686": 47
+  }
+}

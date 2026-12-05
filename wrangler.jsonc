@@ -13,12 +13,17 @@
   "main": "build/worker/shim.mjs",
   "compatibility_date": "2026-08-01",
 
-  // データは WASM に埋め込まれるため、ビルドが実質のデータ更新になる。
+  // バスの停車順・系統情報と WASM を同じビルドで生成する。
   // generated/ があればそれを使う (CI が書き出す本番相当データ)。
   "build": {
-    "command": "worker-build --release"
+    "command": "python3 scripts/build_worker.py"
   },
 
+  "assets": {
+    "directory": "./build/bus-assets",
+    "binding": "BUS_ASSETS",
+    "run_worker_first": true
+  },
   "workers_dev": true,
   "observability": {
     "enabled": true
@@ -36,6 +41,11 @@
   "env": {
     "production": {
       "name": "stationapi",
+      "assets": {
+        "directory": "./build/bus-assets",
+        "binding": "BUS_ASSETS",
+        "run_worker_first": true
+      },
       "workers_dev": true,
       "observability": {
         "enabled": true

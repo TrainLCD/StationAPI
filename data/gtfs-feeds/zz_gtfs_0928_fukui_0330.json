@@ -1,0 +1,22 @@
+{
+  "name": "京福バス",
+  "url": "https://api-public.odpt.org/api/v4/files/odpt/KeifukuBus/keifuku_rosen.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/keifuku_bus_keifuku_rosen",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1468,
+  "company": {
+    "name": "京福バス",
+    "name_full": "京福バス株式会社",
+    "kana": "ケイフクバス",
+    "english": "Keifuku Bus",
+    "url": "https://bus.keifuku.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "592_02": 18,
+    "5799_02": 18,
+    "591_02": 18,
+    "594_02": 18,
+    "5799_01": 18
+  }
+}
