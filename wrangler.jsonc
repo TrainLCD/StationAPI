@@ -10,6 +10,7 @@
   // name / main / compatibility_date / routes は env に継承されるが、
   // それ以外は継承されない可能性があるため各環境で明示している。
   "name": "stationapi-stg",
+  "tail_consumers": [{ "service": "trainlcd-worker-alerts" }],
   "main": "build/worker/shim.mjs",
   "compatibility_date": "2026-08-01",
 
@@ -41,6 +42,7 @@
   "env": {
     "production": {
       "name": "stationapi",
+      "tail_consumers": [{ "service": "trainlcd-worker-alerts" }],
       "assets": {
         "directory": "./build/bus-assets",
         "binding": "BUS_ASSETS",
