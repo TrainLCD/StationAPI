@@ -1,0 +1,14 @@
+{
+  "name": "吉野川市代替バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yoshinogawacity/feeds/yoshinogawacitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yoshinogawacity*yoshinogawacitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1486,
+  "company": {
+    "name": "吉野川市",
+    "name_full": "吉野川市",
+    "kana": "ヨシノガワシ",
+    "english": "Yoshinogawa City",
+    "url": "https://www.city.yoshinogawa.lg.jp/docs/2025030300034/"
+  }
+}

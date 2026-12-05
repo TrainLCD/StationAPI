@@ -1,0 +1,14 @@
+{
+  "name": "田野町 たのくるバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tanotown/feeds/GTFS-Tanotown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tanotown*GTFS-Tanotown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1507,
+  "company": {
+    "name": "田野町",
+    "name_full": "田野町",
+    "kana": "タノチョウ",
+    "english": "Tano Town",
+    "url": "https://tanocho.jp/living/traffic_bus"
+  }
+}

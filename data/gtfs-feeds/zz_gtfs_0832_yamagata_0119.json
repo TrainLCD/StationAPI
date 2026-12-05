@@ -1,0 +1,14 @@
+{
+  "name": "天童市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tendocity/feeds/TendoCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tendocity*TendoCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1381,
+  "company": {
+    "name": "天童市",
+    "name_full": "天童市",
+    "kana": "テンドウシ",
+    "english": "Tendo City",
+    "url": "https://www.city.tendo.yamagata.jp/lifeinfo/shisetsu/siminnbasu.html"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "頸城自動車",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "4110001018968",
+    "version": "20261126102957"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1562,
+  "company": {
+    "name": "頸城自動車",
+    "kana": "クビキジドウシャ",
+    "english": "Kubiki Jidosha",
+    "url": "https://www.marukei-g.com/"
+  }
+}
