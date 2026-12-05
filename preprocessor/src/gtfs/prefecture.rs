@@ -196,6 +196,7 @@ mod tests {
         assert!(!uses_coordinates("zz_gtfs_0752_ehimeextra_0678:s1"));
         assert!(uses_coordinates("zz_gtfs_0520_miyagi_0094:s1"));
         assert!(uses_coordinates("zz_gtfs_0858_toyama_0296:s1"));
+        assert!(uses_coordinates("zz_gtfs_0997_shimane_0605:s1"));
         assert!(uses_coordinates("zz_gtfs_0889_akita_0102:s1"));
         assert!(!uses_coordinates("tokyu:s1"));
         assert!(uses_coordinates("zz_gtfs_0262_osaka_0535_limonbus:1001_05"));
