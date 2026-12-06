@@ -702,14 +702,23 @@ where
                     .collect::<Vec<Line>>();
 
                 for line in lines.iter_mut() {
-                    line.company = company_map.get(&line.company_cd).copied().cloned();
+                    line.company = company_map
+                        .get(&line.company_cd)
+                        .copied()
+                        .cloned()
+                        .map(Box::new);
                     line.line_symbols = self.get_line_symbols(line);
                     line.train_type = tt_by_pair
                         .get(&(line_group_cd as u32, line.line_cd as u32))
-                        .cloned();
+                        .cloned()
+                        .map(Box::new);
                 }
 
-                line.company = company_map.get(&line.company_cd).copied().cloned();
+                line.company = company_map
+                    .get(&line.company_cd)
+                    .copied()
+                    .cloned()
+                    .map(Box::new);
                 line.line_symbols = self.get_line_symbols(&line);
 
                 tt.lines = lines;
@@ -1745,7 +1754,7 @@ where
                 if seen_lines.insert(station.line_cd) {
                     let mut line = self.extract_line_from_station(station);
                     line.line_symbols = self.get_line_symbols(&line);
-                    line.company = companies.get(&line.company_cd).cloned();
+                    line.company = companies.get(&line.company_cd).cloned().map(Box::new);
                     if include_station {
                         let mut station = station.clone();
                         station.station_numbers = self.get_station_numbers(&station);
@@ -2023,7 +2032,7 @@ where
             if line.has("lineSymbols") {
                 own_line.line_symbols = self.get_line_symbols(&own_line);
             }
-            own_line.company = company_map.get(&own_line.company_cd).cloned();
+            own_line.company = company_map.get(&own_line.company_cd).cloned().map(Box::new);
 
             if fields.has("stationNumbers")
                 || line.child("station").has("stationNumbers")
@@ -2134,7 +2143,7 @@ where
             }
 
             for line in station_lines.iter_mut() {
-                line.company = company_map.get(&line.company_cd).cloned();
+                line.company = company_map.get(&line.company_cd).cloned().map(Box::new);
                 if transfer.has("lineSymbols") {
                     line.line_symbols = self.get_line_symbols(line);
                 }
@@ -2242,7 +2251,8 @@ where
                 station: None,
                 train_type: line
                     .type_cd
-                    .and_then(|cd| train_type_by_type_cd.get(&cd).cloned()),
+                    .and_then(|cd| train_type_by_type_cd.get(&cd).cloned())
+                    .map(Box::new),
                 line_group_cd: line.line_group_cd,
                 station_cd: line.station_cd,
                 station_g_cd: line.station_g_cd,

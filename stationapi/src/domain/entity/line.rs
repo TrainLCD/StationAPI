@@ -9,7 +9,8 @@ use super::{
 pub struct Line {
     pub line_cd: i32,
     pub company_cd: i32,
-    pub company: Option<Company>,
+    // The resident line index has no enrichment. Allocate company and train type only when attached.
+    pub company: Option<Box<Company>>,
     pub line_name: String,
     pub line_name_k: String,
     pub line_name_h: String,
@@ -36,7 +37,7 @@ pub struct Line {
     pub average_distance: Option<f64>,
     // 路線索引では空のため、駅の領域は応答に駅を付けるときだけ確保する。
     pub station: Option<Box<Station>>,
-    pub train_type: Option<TrainType>,
+    pub train_type: Option<Box<TrainType>>,
     pub line_group_cd: Option<i32>,
     pub station_cd: Option<i32>,
     pub station_g_cd: Option<i32>,
@@ -85,7 +86,7 @@ impl Line {
         Self {
             line_cd,
             company_cd,
-            company,
+            company: company.map(Box::new),
             line_name,
             line_name_k,
             line_name_h,
@@ -110,7 +111,7 @@ impl Line {
             e_status,
             e_sort,
             station: station.map(Box::new),
-            train_type,
+            train_type: train_type.map(Box::new),
             line_group_cd,
             station_cd,
             station_g_cd,
@@ -432,7 +433,7 @@ mod tests {
         // 各フィールドの型が期待されるものであることを確認
         let _: i32 = line.line_cd;
         let _: i32 = line.company_cd;
-        let _: Option<Company> = line.company;
+        let _: Option<Box<Company>> = line.company;
         let _: String = line.line_name;
         let _: String = line.line_name_k;
         let _: String = line.line_name_h;
@@ -458,7 +459,7 @@ mod tests {
         let _: i32 = line.e_sort;
         let _: Option<f64> = line.average_distance;
         let _: Option<Box<Station>> = line.station;
-        let _: Option<TrainType> = line.train_type;
+        let _: Option<Box<TrainType>> = line.train_type;
         let _: Option<i32> = line.line_group_cd;
         let _: Option<i32> = line.station_cd;
         let _: Option<i32> = line.station_g_cd;
