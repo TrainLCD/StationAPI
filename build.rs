@@ -10,7 +10,13 @@ mod pack_services;
 #[path = "src/station_data.rs"]
 mod station_data;
 use station_data::{StationDetails, StationPlace, StationRecord, StationText};
-use std::{collections::HashMap, env, fs, io::Write, path::Path, path::PathBuf};
+use std::{
+    collections::{BTreeMap, HashMap},
+    env, fs,
+    io::Write,
+    path::Path,
+    path::PathBuf,
+};
 
 /// CSV に NULL 表現が無いため、欠損値を i32::MIN で表す
 const NULL_I32: i32 = i32::MIN;
@@ -241,6 +247,51 @@ impl PackedTable {
     }
 }
 
+/// Write only occupied cells so an outlying coordinate costs one entry.
+fn pack_grid(
+    out: &Path,
+    name: &str,
+    cells: BTreeMap<(i32, i32), Vec<u32>>,
+    word: impl Fn(u32) -> u32,
+) -> std::io::Result<()> {
+    let mut directory =
+        std::io::BufWriter::new(fs::File::create(out.join(format!("{name}.cells")))?);
+    let mut items = std::io::BufWriter::new(fs::File::create(out.join(format!("{name}.items")))?);
+    let mut bounds = station_data::GridBounds::default();
+    let mut start = 0u32;
+    for ((lat, lon), rows) in cells {
+        if start == 0 {
+            bounds.min_lat = lat;
+            bounds.min_lon = lon;
+            bounds.max_lon = lon;
+        }
+        bounds.max_lat = lat;
+        bounds.min_lon = bounds.min_lon.min(lon);
+        bounds.max_lon = bounds.max_lon.max(lon);
+        let cell = station_data::GridCell {
+            lat: word(lat as u32) as i32,
+            lon: word(lon as u32) as i32,
+            start: word(start),
+        };
+        directory.write_all(bytemuck::bytes_of(&cell))?;
+        for row in rows {
+            items.write_all(&word(row).to_ne_bytes())?;
+            start += 1;
+        }
+    }
+    directory.flush()?;
+    items.flush()?;
+    fs::write(
+        out.join(format!("{name}.bounds")),
+        bytemuck::bytes_of(&station_data::GridBounds {
+            min_lat: word(bounds.min_lat as u32) as i32,
+            max_lat: word(bounds.max_lat as u32) as i32,
+            min_lon: word(bounds.min_lon as u32) as i32,
+            max_lon: word(bounds.max_lon as u32) as i32,
+        }),
+    )
+}
+
 fn pack_stations(
     out: &Path,
     first_groups: &HashMap<i32, i32>,
@@ -313,6 +364,7 @@ fn pack_stations(
     let mut details = PackedTable::default();
     let mut places = PackedTable::default();
     let mut rows = std::io::BufWriter::new(fs::File::create(out.join("stations.rows"))?);
+    let mut grids = [BTreeMap::new(), BTreeMap::new()];
     let mut station_keys = Vec::new();
     for record in input.records() {
         let r = record?;
@@ -362,6 +414,16 @@ fn pack_stations(
             platform_code: text(field(platform).trim()),
             details: word(detail_id),
         });
+        if num(status).unwrap_or(0) == 0 && station_data::indexable_coords(latitude, longitude) {
+            let cell = (
+                station_data::cell_index(latitude),
+                station_data::cell_index(longitude),
+            );
+            grids[usize::from(num(transport) == Some(1))]
+                .entry(cell)
+                .or_insert_with(Vec::new)
+                .push(u32::try_from(station_keys.len())?);
+        }
         station_keys.push([cd, group_cd, num(line).unwrap_or(0)]);
         rows.write_all(bytemuck::bytes_of(&StationRecord {
             station_cd: signed(cd),
@@ -372,6 +434,9 @@ fn pack_stations(
         }))?;
     }
     rows.flush()?;
+    for (name, cells) in ["rail", "bus"].into_iter().zip(grids) {
+        pack_grid(out, name, cells, word)?;
+    }
     for (column, name) in ["station", "group", "line"].into_iter().enumerate() {
         let mut order: Vec<u32> = (0..u32::try_from(station_keys.len())?).collect();
         order.sort_unstable_by_key(|&i| (station_keys[i as usize][column], i));
