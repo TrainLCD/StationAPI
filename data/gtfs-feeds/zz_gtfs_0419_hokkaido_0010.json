@@ -1,0 +1,15 @@
+{
+  "name": "ふらのバス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/3623aa5b-7d0b-4621-a3c8-b09e55863d27/download/furano_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/3623aa5b-7d0b-4621-a3c8-b09e55863d27",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 3010,
+  "company": {
+    "name": "ふらのバス",
+    "name_full": "ふらのバス　株式会社",
+    "kana": "フラノバス",
+    "english": "Furano Bus",
+    "url": "https://www.furanobus.jp/"
+  }
+}

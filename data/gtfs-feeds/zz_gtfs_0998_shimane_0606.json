@@ -1,0 +1,15 @@
+{
+  "name": "松江市コミュニティバス(八雲線)",
+  "url": "http://www.docodemo-bus.net/opendata/yakumo_2026.zip",
+  "source": "http://www.docodemo-bus.net/opendata/opendata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1531,
+  "company": {
+    "name": "松江市",
+    "name_full": "松江市",
+    "kana": "マツエシ",
+    "english": "Matsue City",
+    "url": "https://www.city.matsue.lg.jp/kurashi_tetsuzuki/dorokotsu/kokyokotsu/1/index.html"
+  },
+  "bundled_archive": true
+}

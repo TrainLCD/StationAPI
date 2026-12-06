@@ -1,7 +1,7 @@
 //! GTFS フィードの定義とダウンロード。
 
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
 use anyhow::{bail, Result};
@@ -240,6 +240,29 @@ fn download_with(feed: &GtfsFeed, edition: Option<(&str, &str)>) -> Result<()> {
 fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &str)>) -> Result<()> {
     info!("{} の GTFS を取得する", feed.name);
 
+    if feed.url.starts_with("https://yamaguchi-opendata.jp/") && edition.is_none() {
+        // 山口県の配布元は rustls がサポートしない TLS 1.2 の暗号スイートを使用する。
+        let output = std::process::Command::new("curl")
+            .args([
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--location",
+                "--proto",
+                "=https",
+                "--retry",
+                "2",
+                feed.url,
+            ])
+            .output()?;
+        if !output.status.success() {
+            bail!("{} の取得に失敗: curl {}", feed.name, output.status);
+        }
+        extract_archive(Cursor::new(output.stdout), path)?;
+        info!("{} を展開した", feed.name);
+        return Ok(());
+    }
+
     // `without_url()` で URL を落とす。付けたままだと acl:consumerKey が
     // エラーメッセージ経由でログへ出る。
     let url = download_url(feed)?;
@@ -312,7 +335,13 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &st
         }
     };
 
-    let mut archive = ZipArchive::new(Cursor::new(bytes))?;
+    extract_archive(Cursor::new(bytes), path)?;
+    info!("{} を展開した", feed.name);
+    Ok(())
+}
+
+pub(super) fn extract_archive(reader: impl Read + Seek, path: &Path) -> Result<()> {
+    let mut archive = ZipArchive::new(reader)?;
     fs::create_dir_all(path)?;
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
@@ -332,7 +361,6 @@ fn download_and_extract(feed: &GtfsFeed, path: &Path, edition: Option<(&str, &st
         fs::write(path.join(&output_name), &contents)?;
     }
 
-    info!("{} を展開した", feed.name);
     Ok(())
 }
 

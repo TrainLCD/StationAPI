@@ -44,3 +44,29 @@ pub struct StationDetails {
     pub opened_at: StationText,
     pub closed_at: StationText,
 }
+
+/// Fixed 0.05-degree cells shared by the packer and the spatial queries.
+pub fn cell_index(degrees: f64) -> i32 {
+    (degrees / 0.05).floor() as i32
+}
+
+pub fn indexable_coords(lat: f64, lon: f64) -> bool {
+    lat.abs() <= 90.0 && lon.abs() <= 180.0
+}
+
+#[derive(Clone, Copy, Pod, Zeroable)]
+#[repr(C)]
+pub struct GridCell {
+    pub lat: i32,
+    pub lon: i32,
+    pub start: u32,
+}
+
+#[derive(Clone, Copy, Default, Pod, Zeroable)]
+#[repr(C)]
+pub struct GridBounds {
+    pub min_lat: i32,
+    pub max_lat: i32,
+    pub min_lon: i32,
+    pub max_lon: i32,
+}

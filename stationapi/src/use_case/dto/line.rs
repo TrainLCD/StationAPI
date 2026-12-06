@@ -49,13 +49,13 @@ impl ModelLine {
             company: line
                 .company
                 .filter(|_| fields.has("company"))
-                .map(|c| c.into()),
+                .map(|c| (*c).into()),
             train_type: line
                 .train_type
                 .filter(|_| fields.has("trainType"))
                 .map(|v| {
                     Box::new(crate::model::TrainType::project(
-                        v,
+                        *v,
                         fields.child("trainType"),
                     ))
                 }),
