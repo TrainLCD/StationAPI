@@ -11,7 +11,9 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 pub use crate::station_data::StationRecord;
-use crate::station_data::{StationDetails, StationPlace, StationText};
+use crate::station_data::{
+    cell_index, indexable_coords, GridBounds, GridCell, StationDetails, StationPlace, StationText,
+};
 
 const LINES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/lines.csv"));
 const COMPANIES_CSV: &str = include_str!(concat!(env!("OUT_DIR"), "/companies.csv"));
@@ -458,29 +460,10 @@ pub fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
     2.0 * EARTH_RADIUS_KM * a.sqrt().clamp(-1.0, 1.0).asin()
 }
 
-/// グリッド 1 マスの一辺 (度)。約 5.5km 四方。
-/// 細かくするとマスの数 (= 索引の大きさ) が増え、粗くすると 1 マスあたりの
-/// 走査件数が増える。近傍バス停の検索 (半径 300m) が 1 マスで収まる大きさ。
-const GRID_CELL_DEG: f64 = 0.05;
-/// マス数の上限。`offsets` は外接矩形に比例して確保するため、外れ値の座標が
-/// 1 件混ざるだけで確保量が跳ね上がる。GTFS 由来のデータは外部入力なので、
-/// 上限を超える場合はマスを粗くして収める (索引の役目は候補を絞ることなので、
-/// 粗くしても返す結果は変わらない)。
-const GRID_MAX_CELLS: usize = 1 << 22;
 /// 最初に見る半径 (km)。市街地ならこの範囲で近傍バス停 50 件がそろう。
 const INITIAL_SEARCH_RADIUS_KM: f64 = 1.0;
 /// 半径の内側で件数が足りなかったときに広げる倍率。
 const SEARCH_RADIUS_GROWTH: f64 = 4.0;
-
-/// 索引に載せられる座標か。NaN・無限大や WGS84 の範囲外は、距離計算に使えない
-/// うえに外接矩形だけを広げるので載せない。
-fn indexable_coords(lat: f64, lon: f64) -> bool {
-    lat.is_finite() && lon.is_finite() && lat.abs() <= 90.0 && lon.abs() <= 180.0
-}
-
-fn cell_index(deg: f64, cell_deg: f64) -> i32 {
-    (deg / cell_deg).floor() as i32
-}
 
 /// 駅を緯度経度のマスへ割り当てた索引。
 ///
@@ -488,104 +471,16 @@ fn cell_index(deg: f64, cell_deg: f64) -> i32 {
 /// `trainRoute` は経路上の駅ごとに近傍バス停を引くため、経路が長いほど
 /// (駅数 × 駅総数) で効いていた。マスに区切っておけば探索半径の内側だけで済む。
 ///
-/// 添字は `stations()` のもの。CSR 形式で、`offsets[c]..offsets[c + 1]` が
-/// マス c に属する駅の `items` 上の範囲を表す。
+/// Only occupied cells are stored. Consecutive cells delimit slices of station row IDs.
 struct Grid {
-    cell_deg: f64,
-    min_i: i32,
-    min_j: i32,
-    rows: usize,
-    cols: usize,
-    offsets: Vec<u32>,
-    items: Vec<u32>,
+    bounds: GridBounds,
+    cells: &'static [GridCell],
+    items: &'static [u32],
 }
 
 impl Grid {
-    fn empty() -> Self {
-        Grid {
-            cell_deg: GRID_CELL_DEG,
-            min_i: 0,
-            min_j: 0,
-            rows: 0,
-            cols: 0,
-            offsets: vec![0],
-            items: Vec::new(),
-        }
-    }
-
     fn is_empty(&self) -> bool {
         self.items.is_empty()
-    }
-
-    fn build(want: i32) -> Self {
-        let members: Vec<u32> = stations()
-            .iter()
-            .enumerate()
-            .filter(|(_, s)| s.e_status == 0 && s.transport_type() as i32 == want)
-            .filter(|(_, s)| indexable_coords(s.lat, s.lon))
-            .map(|(i, _)| i as u32)
-            .collect();
-        if members.is_empty() {
-            return Grid::empty();
-        }
-
-        // 外接矩形がマス数の上限に収まるまでマスを粗くする。座標は WGS84 の
-        // 範囲に収まっているので、この繰り返しは必ず終わる。
-        let bounds = |cell_deg: f64| -> (i32, i32, usize, usize) {
-            let (mut lo_i, mut hi_i) = (i32::MAX, i32::MIN);
-            let (mut lo_j, mut hi_j) = (i32::MAX, i32::MIN);
-            for &m in &members {
-                let s = &stations()[m as usize];
-                let (i, j) = (cell_index(s.lat, cell_deg), cell_index(s.lon, cell_deg));
-                lo_i = lo_i.min(i);
-                hi_i = hi_i.max(i);
-                lo_j = lo_j.min(j);
-                hi_j = hi_j.max(j);
-            }
-            (
-                lo_i,
-                lo_j,
-                (hi_i - lo_i + 1) as usize,
-                (hi_j - lo_j + 1) as usize,
-            )
-        };
-        let mut cell_deg = GRID_CELL_DEG;
-        let (mut min_i, mut min_j, mut rows, mut cols) = bounds(cell_deg);
-        while rows.saturating_mul(cols) > GRID_MAX_CELLS {
-            cell_deg *= 2.0;
-            (min_i, min_j, rows, cols) = bounds(cell_deg);
-        }
-
-        // 度数分布 -> 累積和 -> 配置の 3 パスで CSR を組む
-        let mut offsets = vec![0u32; rows * cols + 1];
-        let cell_of = |s: &StationRecord| -> usize {
-            let i = (cell_index(s.lat, cell_deg) - min_i) as usize;
-            let j = (cell_index(s.lon, cell_deg) - min_j) as usize;
-            i * cols + j
-        };
-        for &m in &members {
-            offsets[cell_of(&stations()[m as usize]) + 1] += 1;
-        }
-        for c in 0..rows * cols {
-            offsets[c + 1] += offsets[c];
-        }
-        let mut cursor = offsets.clone();
-        let mut items = vec![0u32; members.len()];
-        for &m in &members {
-            let c = cell_of(&stations()[m as usize]);
-            items[cursor[c] as usize] = m;
-            cursor[c] += 1;
-        }
-
-        Grid {
-            cell_deg,
-            min_i,
-            min_j,
-            rows,
-            cols,
-            offsets,
-            items,
-        }
     }
 
     /// 半径 radius_km の円を必ず覆うマスの範囲 (両端を含む) を返す。
@@ -609,14 +504,11 @@ impl Grid {
         let (j0, j1) = if dlon_deg >= 180.0 || lon - dlon_deg < -180.0 || lon + dlon_deg > 180.0 {
             (i32::MIN, i32::MAX)
         } else {
-            (
-                cell_index(lon - dlon_deg, self.cell_deg),
-                cell_index(lon + dlon_deg, self.cell_deg),
-            )
+            (cell_index(lon - dlon_deg), cell_index(lon + dlon_deg))
         };
         (
-            cell_index(lat - dlat_deg, self.cell_deg),
-            cell_index(lat + dlat_deg, self.cell_deg),
+            cell_index(lat - dlat_deg),
+            cell_index(lat + dlat_deg),
             j0,
             j1,
         )
@@ -625,10 +517,10 @@ impl Grid {
     /// この半径で索引の全域を覆うか。覆っていればこれ以上広げても増えない。
     fn covers_all(&self, lat: f64, lon: f64, radius_km: f64) -> bool {
         let (i0, i1, j0, j1) = self.range(lat, lon, radius_km);
-        i0 <= self.min_i
-            && i1 >= self.min_i + self.rows as i32 - 1
-            && j0 <= self.min_j
-            && j1 >= self.min_j + self.cols as i32 - 1
+        i0 <= self.bounds.min_lat
+            && i1 >= self.bounds.max_lat
+            && j0 <= self.bounds.min_lon
+            && j1 >= self.bounds.max_lon
     }
 
     /// 半径 radius_km の円を覆うマスに属する駅を渡す。円の外の駅も混ざる。
@@ -643,15 +535,23 @@ impl Grid {
             return;
         }
         let (i0, i1, j0, j1) = self.range(lat, lon, radius_km);
-        let i0 = i0.max(self.min_i);
-        let i1 = i1.min(self.min_i + self.rows as i32 - 1);
-        let j0 = j0.max(self.min_j);
-        let j1 = j1.min(self.min_j + self.cols as i32 - 1);
+        let i0 = i0.max(self.bounds.min_lat);
+        let i1 = i1.min(self.bounds.max_lat);
+        let j0 = j0.max(self.bounds.min_lon);
+        let j1 = j1.min(self.bounds.max_lon);
+        if j0 > j1 {
+            return;
+        }
         for i in i0..=i1 {
-            let row = (i - self.min_i) as usize * self.cols;
-            for j in j0..=j1 {
-                let c = row + (j - self.min_j) as usize;
-                for &m in &self.items[self.offsets[c] as usize..self.offsets[c + 1] as usize] {
+            let lo = self.cells.partition_point(|c| (c.lat, c.lon) < (i, j0));
+            let hi = self.cells[lo..].partition_point(|c| (c.lat, c.lon) <= (i, j1)) + lo;
+            if lo < hi {
+                let start = self.cells[lo].start as usize;
+                let end = self
+                    .cells
+                    .get(hi)
+                    .map_or(self.items.len(), |c| c.start as usize);
+                for &m in &self.items[start..end] {
                     f(&stations()[m as usize]);
                 }
             }
@@ -660,18 +560,26 @@ impl Grid {
 }
 
 /// 種別ごとのグリッド。TransportType は 0 = 鉄道 / 1 = バスの 2 値。
-static RAIL_GRID: OnceLock<Grid> = OnceLock::new();
-static BUS_GRID: OnceLock<Grid> = OnceLock::new();
-
-fn grid_of(want: i32) -> &'static Grid {
+fn grid_of(want: i32) -> Grid {
+    macro_rules! grid {
+        ($bounds:literal, $cells:literal, $items:literal) => {
+            Grid {
+                bounds: station_table!($bounds, GridBounds)[0],
+                cells: station_table!($cells, GridCell),
+                items: station_table!($items, u32),
+            }
+        };
+    }
     match want {
-        w if w == TransportType::Bus as i32 => BUS_GRID.get_or_init(|| Grid::build(want)),
-        w if w == TransportType::Rail as i32 => RAIL_GRID.get_or_init(|| Grid::build(want)),
-        _ => EMPTY_GRID.get_or_init(Grid::empty),
+        0 => grid!("rail.bounds", "rail.cells", "rail.items"),
+        1 => grid!("bus.bounds", "bus.cells", "bus.items"),
+        _ => Grid {
+            bounds: GridBounds::default(),
+            cells: &[],
+            items: &[],
+        },
     }
 }
-
-static EMPTY_GRID: OnceLock<Grid> = OnceLock::new();
 
 /// 最近傍 limit 件を返す。路線を引けない駅は除く。
 ///
@@ -1570,16 +1478,37 @@ mod tests {
         assert!(!indexable_coords(35.0, 180.1));
     }
 
-    /// 実データのグリッドがマス数の上限に収まっている。
     #[test]
-    fn grid_stays_within_the_cell_cap() {
-        for want in [TransportType::Rail as i32, TransportType::Bus as i32] {
-            let grid = grid_of(want);
-            assert!(
-                grid.rows * grid.cols <= GRID_MAX_CELLS,
-                "種別 {want} のマス数 {} が上限を超えている",
-                grid.rows * grid.cols
-            );
+    fn packed_grid_indexes_each_eligible_station_once() {
+        for want in [TransportType::Rail, TransportType::Bus] {
+            let grid = grid_of(want as i32);
+            let mut seen = vec![false; stations().len()];
+            let mut previous = None;
+            for (index, cell) in grid.cells.iter().enumerate() {
+                let key = (cell.lat, cell.lon);
+                assert!(previous.is_none_or(|p| p < key));
+                previous = Some(key);
+                let end = grid
+                    .cells
+                    .get(index + 1)
+                    .map_or(grid.items.len(), |c| c.start as usize);
+                let rows = &grid.items[cell.start as usize..end];
+                assert!(!rows.is_empty());
+                assert!(rows.windows(2).all(|pair| pair[0] < pair[1]));
+                for &row in rows {
+                    assert!(!std::mem::replace(&mut seen[row as usize], true));
+                    let station = &stations()[row as usize];
+                    assert_eq!(key, (cell_index(station.lat), cell_index(station.lon)));
+                }
+            }
+            for (station, indexed) in stations().iter().zip(seen) {
+                assert_eq!(
+                    indexed,
+                    station.e_status == 0
+                        && station.transport_type() == want
+                        && indexable_coords(station.lat, station.lon)
+                );
+            }
         }
     }
 
