@@ -313,6 +313,7 @@ fn pack_stations(
     let mut details = PackedTable::default();
     let mut places = PackedTable::default();
     let mut rows = std::io::BufWriter::new(fs::File::create(out.join("stations.rows"))?);
+    let mut station_keys = Vec::new();
     for record in input.records() {
         let r = record?;
         let field = |col: Option<usize>| col.and_then(|i| r.get(i)).unwrap_or("");
@@ -361,6 +362,7 @@ fn pack_stations(
             platform_code: text(field(platform).trim()),
             details: word(detail_id),
         });
+        station_keys.push([cd, group_cd, num(line).unwrap_or(0)]);
         rows.write_all(bytemuck::bytes_of(&StationRecord {
             station_cd: signed(cd),
             line_cd: number(line),
@@ -370,6 +372,16 @@ fn pack_stations(
         }))?;
     }
     rows.flush()?;
+    for (column, name) in ["station", "group", "line"].into_iter().enumerate() {
+        let mut order: Vec<u32> = (0..u32::try_from(station_keys.len())?).collect();
+        order.sort_unstable_by_key(|&i| (station_keys[i as usize][column], i));
+        let mut file =
+            std::io::BufWriter::new(fs::File::create(out.join(format!("stations.{name}.idx")))?);
+        for row in order {
+            file.write_all(&word(row).to_ne_bytes())?;
+        }
+        file.flush()?;
+    }
     fs::write(out.join("stations.places"), places.bytes)?;
     fs::write(out.join("stations.details"), details.bytes)?;
     fs::write(out.join("stations.names"), names.bytes)?;
