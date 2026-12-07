@@ -1,0 +1,14 @@
+{
+  "name": "空知中央バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/671debb1-44c5-4dea-99eb-be693911c50c/download/sorachi_chuo_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/671debb1-44c5-4dea-99eb-be693911c50c",
+  "license": "CC BY 4.0",
+  "company_cd": 1546,
+  "company": {
+    "name": "空知中央バス",
+    "name_full": "空知中央バス",
+    "kana": "ソラチチュウオウバス",
+    "english": "Sorachi Chuo Bus",
+    "url": "https://www.sorachi.chuo-bus.co.jp/"
+  }
+}
