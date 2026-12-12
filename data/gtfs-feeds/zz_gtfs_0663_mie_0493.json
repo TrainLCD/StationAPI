@@ -1,0 +1,18 @@
+{
+  "name": "三重交通(志摩営業所)",
+  "url": "https://bus-vision.jp/gtfs_v2/shima/gtfsFeed",
+  "source": "https://bus-vision.jp/sanco/view/opendataSanco.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1238,
+  "company": {
+    "name": "三重交通",
+    "name_full": "三重交通株式会社",
+    "kana": "ミエコウツウ",
+    "english": "Mie Kotsu",
+    "url": "https://www.sanco.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "8400_2": 24,
+    "8606_2": 24
+  }
+}
