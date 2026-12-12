@@ -1,0 +1,20 @@
+{
+  "name": "井笠バスカンパニー",
+  "url": "https://bus-vision.jp/gtfs_v2/ikasabus/gtfsFeed",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1222,
+  "company": {
+    "name": "井笠バスカンパニー",
+    "name_full": "井笠バスカンパニー",
+    "kana": "イカサバスカンパニー",
+    "english": "Ikasa Bus Company",
+    "url": "https://www.ikasabusco.jp/routebus/"
+  },
+  "stop_prefecture_fallbacks": {
+    "2018_4121": 33,
+    "1666_3418": 33,
+    "255_522": 33
+  }
+}
