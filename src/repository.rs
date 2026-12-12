@@ -2115,6 +2115,29 @@ mod tests {
         }
     }
 
+    #[test]
+    fn kurama_line_defaults_to_the_through_service() {
+        let repo = MemStationRepository::default();
+        for station_id in [None, Some(9960701), Some(9960710)] {
+            let stations = block_on(repo.get_by_line_id(99607, station_id, None)).unwrap();
+            assert_eq!(stations.first().unwrap().station_cd, 9960601);
+            assert_eq!(stations.last().unwrap().station_cd, 9960710);
+            assert!(stations.iter().all(|s| s.line_group_cd == Some(1201)));
+        }
+    }
+
+    #[test]
+    fn kurama_routes_do_not_split_the_through_service_at_takaragaike() {
+        let network = route_network();
+        for (from, to, line) in [(9960710, 3300401, 99606), (3300401, 9960710, 99607)] {
+            let journeys = network.search(from, to, Some(line));
+            assert!(!journeys.is_empty());
+            assert!(journeys.iter().all(|journey| {
+                journey.legs.len() == 1 && journey.legs[0].line_group_id == 1201
+            }));
+        }
+    }
+
     const TOKAIDO_SHINKANSEN: u32 = 1002;
     const ODAWARA_SHINKANSEN: u32 = 100204;
 
