@@ -2138,6 +2138,54 @@ mod tests {
         }
     }
 
+    #[test]
+    fn thunderbird_roster_starts_at_tsuruga_and_excludes_discontinued_service() {
+        let repo = MemStationRepository::default();
+        let stations = block_on(repo.get_by_line_group_id(301)).unwrap();
+        assert_eq!(stations.first().unwrap().station_cd, 1141512);
+        assert_eq!(stations.last().unwrap().station_cd, 1160214);
+
+        let types = MemTrainTypeRepository::default();
+        for station in [1141901, 1141546, 9942601, 1141534] {
+            assert!(block_on(types.get_by_station_id(station))
+                .unwrap()
+                .iter()
+                .all(|ty| ty.line_group_cd != Some(301)));
+        }
+        for station in [1141512, 1160214] {
+            assert!(block_on(types.get_by_station_id(station))
+                .unwrap()
+                .iter()
+                .any(|ty| ty.line_group_cd == Some(301)));
+        }
+    }
+
+    #[test]
+    fn thunderbird_routes_keep_osaka_tsuruga_and_do_not_serve_nanao() {
+        use stationapi::use_case::traits::query::QueryUseCase;
+        let interactor = crate::interactor();
+        let routes = |from, to, via| {
+            block_on(interactor.get_connected_routes(from, to, via, JourneySort::Recommended))
+                .unwrap()
+        };
+        for (from, to) in [(1141907, 1141534), (1141534, 1141907)] {
+            let routes = routes(from, to, Some(99426));
+            assert!(routes.iter().flat_map(|route| &route.legs).all(|leg| {
+                leg.recommended_group_id != 301
+                    && leg.train_types.iter().all(|ty| ty.group_id != 301)
+            }));
+        }
+        for (from, to) in [(1141512, 1160214), (1160214, 1141512)] {
+            assert!(routes(from, to, None).iter().any(|route| {
+                route.legs.len() == 1
+                    && route.legs[0]
+                        .train_types
+                        .iter()
+                        .any(|ty| ty.group_id == 301)
+            }));
+        }
+    }
+
     const TOKAIDO_SHINKANSEN: u32 = 1002;
     const ODAWARA_SHINKANSEN: u32 = 100204;
 
