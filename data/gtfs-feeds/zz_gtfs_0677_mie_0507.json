@@ -1,0 +1,19 @@
+{
+  "name": "鳥羽市 かもめバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tobacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=tobacity",
+  "license": "CC BY 4.0",
+  "company_cd": 1251,
+  "company": {
+    "name": "鳥羽市",
+    "name_full": "鳥羽市",
+    "kana": "トバシ",
+    "english": "Toba City",
+    "url": "https://www.city.toba.mie.jp/soshiki/t_kanri/gyomu/doro_kotsu/kokyo_kotsu/1910.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "73_01": 24,
+    "2_01": 24,
+    "83_01": 24
+  }
+}
