@@ -9,15 +9,52 @@ pub(super) enum Normalization {
     #[serde(rename = "daito_2026")]
     Daito2026,
     AsakaNestedZip,
+    SabaeShiftJis,
 }
 
 impl Normalization {
     pub(super) fn prepare(self, directory: &Path) -> Result<()> {
         match self {
+            Self::SabaeShiftJis => normalize_sabae(directory),
             Self::AsakaNestedZip => unpack_asaka(directory),
             Self::Daito2026 => normalize_daito(directory),
         }
     }
+}
+
+fn normalize_sabae(directory: &Path) -> Result<()> {
+    for table in ["stops.txt", "translations.txt"] {
+        let path = directory.join(table);
+        if !path.exists() {
+            continue;
+        }
+        let bytes = fs::read(&path)?;
+        let text = encoding_rs::SHIFT_JIS;
+        let decoded = match std::str::from_utf8(&bytes) {
+            Ok(value) => std::borrow::Cow::Borrowed(value),
+            Err(_) => text
+                .decode_without_bom_handling_and_without_replacement(&bytes)
+                .with_context(|| format!("鯖江市 {table} の文字コードを変換できない"))?,
+        };
+        if decoded
+            .lines()
+            .next()
+            .is_some_and(|header| header.contains('\t'))
+        {
+            let mut input = csv::ReaderBuilder::new()
+                .delimiter(b'\t')
+                .from_reader(decoded.as_bytes());
+            let mut output = csv::Writer::from_writer(Vec::new());
+            output.write_record(input.headers()?.iter().map(str::trim))?;
+            for row in input.records() {
+                output.write_record(&row?)?;
+            }
+            fs::write(path, output.into_inner()?)?;
+        } else if std::str::from_utf8(&bytes).is_err() {
+            fs::write(path, decoded.as_bytes())?;
+        }
+    }
+    Ok(())
 }
 
 fn unpack_asaka(directory: &Path) -> Result<()> {
