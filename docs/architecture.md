@@ -918,6 +918,8 @@ GTFS の `platform_code` は停留所名と別に保持し、GraphQL の `Statio
 [西東京バスのODPT GTFS](https://ckan.odpt.org/dataset/nishi_tokyo_bus_nt_bus)を `west_tokyo_nishi:` 名前空間に取り込み、事業者コード270を使います。
 取得には既存の `ODPT_ACCESS_TOKEN` を使い、運行パターンは便ごとの停車順から作ります。
 
+[2026年12月13日に運行終了した奥12の直通](https://www.nisitokyobus.co.jp/info/32966.html)が旧版に残る場合に備え、西東京バスの奥12で全便が奥多摩駅〜小菅の湯を結ぶ路線だけを取り込み時に除外します。奥09・奥10や小菅村営バス、同じ番号で異なる区間を走る路線は対象外です。
+
 ### 港区「ちぃばす」
 
 [配布元のGTFS](https://bus.fujikyu.co.jp/rosen/gtfs/)を `ward_minato:` 名前空間に取り込み、事業者コード271を使います。
