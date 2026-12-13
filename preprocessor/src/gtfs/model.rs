@@ -91,16 +91,45 @@ impl GtfsData {
         if self.route_ids.is_disjoint(excluded) {
             return;
         }
+        self.exclude_service(excluded, &HashSet::new());
+    }
+
+    /// 指定便を除外し、そのために全便がなくなった路線だけを除外する。
+    pub(super) fn exclude_trips(&mut self, excluded: &HashSet<String>) {
+        if self.trip_ids.is_disjoint(excluded) {
+            return;
+        }
+        let mut affected = HashSet::new();
+        let mut surviving = HashSet::new();
+        for trip in &self.trips {
+            if excluded.contains(&trip.trip_id) {
+                affected.insert(trip.route_id.as_str());
+            } else {
+                surviving.insert(trip.route_id.as_str());
+            }
+        }
+        let empty_routes = affected
+            .difference(&surviving)
+            .map(|id| (*id).to_owned())
+            .collect();
+        self.exclude_service(&empty_routes, excluded);
+    }
+
+    fn exclude_service(
+        &mut self,
+        excluded_routes: &HashSet<String>,
+        excluded_trips: &HashSet<String>,
+    ) {
         let previously_used: HashSet<_> = self
             .stops_with_parents(self.stop_times.iter().map(|time| time.stop_id.as_str()))
             .into_iter()
             .map(str::to_owned)
             .collect();
         self.routes
-            .retain(|route| !excluded.contains(&route.route_id));
-        self.route_ids.retain(|id| !excluded.contains(id));
+            .retain(|route| !excluded_routes.contains(&route.route_id));
+        self.route_ids.retain(|id| !excluded_routes.contains(id));
         self.trips.retain(|trip| {
-            if excluded.contains(&trip.route_id) {
+            if excluded_routes.contains(&trip.route_id) || excluded_trips.contains(&trip.trip_id) {
                 self.trip_ids.remove(&trip.trip_id);
                 false
             } else {

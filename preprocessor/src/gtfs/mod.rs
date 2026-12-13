@@ -79,7 +79,7 @@ fn verify_patterns(data: &GtfsData) -> Result<()> {
 }
 
 /// 2026-12-13 に運行を終了した西東京バス奥12の直通を、旧版GTFSから除く。
-/// 同じ系統番号の再利用や存続する区間を巻き込まないよう、全便の両端が一致する路線だけに限る。
+/// 両端が該当する便だけを除き、同じ route_id に残っている別区間の便は保持する。
 fn exclude_retired_nishi_tokyo_oku12(data: &mut GtfsData) {
     let prefix = format!("{}:", feed::NISHI_TOKYO_BUS.id);
     let candidates: HashSet<_> = data
@@ -121,32 +121,23 @@ fn exclude_retired_nishi_tokyo_oku12(data: &mut GtfsData) {
         .iter()
         .map(|stop| (stop.stop_id.as_str(), stop.stop_name.as_str()))
         .collect();
-    let mut matches = HashSet::new();
-    let mut nonmatches = HashSet::new();
-    for trip in &data.trips {
-        let Some((first, last)) = endpoints.get(trip.trip_id.as_str()) else {
-            continue;
-        };
-        let terminal_name = |time: Option<&model::StopTime>| {
-            time.and_then(|stop| stop_names.get(stop.stop_id.as_str()).copied())
-        };
-        if matches!(
-            (terminal_name(*first), terminal_name(*last)),
-            (Some("奥多摩駅"), Some("小菅の湯")) | (Some("小菅の湯"), Some("奥多摩駅"))
-        ) {
-            matches.insert(trip.route_id.as_str());
-        } else {
-            nonmatches.insert(trip.route_id.as_str());
-        }
-    }
-    let excluded: HashSet<_> = matches
-        .difference(&nonmatches)
-        .map(|id| (*id).to_owned())
+    let terminal_name = |time: Option<&model::StopTime>| {
+        time.and_then(|stop| stop_names.get(stop.stop_id.as_str()).copied())
+    };
+    let excluded: HashSet<_> = endpoints
+        .into_iter()
+        .filter(|(_, (first, last))| {
+            matches!(
+                (terminal_name(*first), terminal_name(*last)),
+                (Some("奥多摩駅"), Some("小菅の湯")) | (Some("小菅の湯"), Some("奥多摩駅"))
+            )
+        })
+        .map(|(trip_id, _)| trip_id.to_owned())
         .collect();
-    for route_id in &excluded {
-        crate::info!("廃止済みの西東京バス奥12を除外: {route_id}");
+    if !excluded.is_empty() {
+        crate::info!("廃止済みの西東京バス奥12を {} 便除外した", excluded.len());
     }
-    data.exclude_routes(&excluded);
+    data.exclude_trips(&excluded);
 }
 
 /// 全フィードを取得して読み込む。
@@ -217,7 +208,7 @@ mod tests {
         };
         fs::write(
             dir.path().join("routes.txt"),
-            "route_id,route_short_name,route_type\nold,奥12,3\nnew,奥12,3\nother,奥09,3\n",
+            "route_id,route_short_name,route_type\nold,奥12,3\nnew,奥12,3\nmixed,奥12,3\nother,奥09,3\nunused,奥10,3\n",
         )
         .unwrap();
         fs::write(
@@ -227,12 +218,12 @@ mod tests {
         .unwrap();
         fs::write(
             dir.path().join("trips.txt"),
-            "route_id,trip_id\nold,out\nold,back\nnew,short\nother,local\n",
+            "route_id,trip_id\nold,out\nold,back\nnew,short\nmixed,mixed_old\nmixed,mixed_short\nother,local\n",
         )
         .unwrap();
         fs::write(
             dir.path().join("stop_times.txt"),
-            "trip_id,stop_id,stop_sequence\nout,c,3\nout,a,1\nout,b,2\nback,c,1\nback,a,2\nshort,a,1\nshort,b,2\nlocal,a,1\nlocal,b,2\n",
+            "trip_id,stop_id,stop_sequence\nout,c,3\nout,a,1\nout,b,2\nback,c,1\nback,a,2\nshort,a,1\nshort,b,2\nmixed_old,a,1\nmixed_old,c,2\nmixed_short,a,1\nmixed_short,b,2\nlocal,a,1\nlocal,b,2\n",
         )
         .unwrap();
 
@@ -248,6 +239,8 @@ mod tests {
         exclude_retired_nishi_tokyo_oku12(&mut data);
         assert!(!data.has_trip(&feed::scoped_id(&feed, "out")));
         assert!(!data.has_trip(&feed::scoped_id(&feed, "back")));
+        assert!(!data.has_trip(&feed::scoped_id(&feed, "mixed_old")));
+        assert!(data.has_trip(&feed::scoped_id(&feed, "mixed_short")));
         assert!(!data.has_stop(&feed::scoped_id(&feed, "c")));
         assert!(data.has_stop(&feed::scoped_id(&feed, "b")));
         assert!(data.has_trip(&feed::scoped_id(&feed, "short")));
@@ -258,8 +251,14 @@ mod tests {
             .routes
             .iter()
             .any(|route| route.route_id == feed::scoped_id(&feed, "old")));
-        assert_eq!(data.routes.len(), 5);
-        assert_eq!(data.stop_times.len(), 13);
+        for kept in ["mixed", "unused"] {
+            assert!(data
+                .routes
+                .iter()
+                .any(|route| route.route_id == feed::scoped_id(&feed, kept)));
+        }
+        assert_eq!(data.routes.len(), 9);
+        assert_eq!(data.stop_times.len(), 19);
     }
 
     #[test]
