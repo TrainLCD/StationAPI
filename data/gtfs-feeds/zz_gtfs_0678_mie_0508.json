@@ -1,0 +1,20 @@
+{
+  "name": "南伊勢町 町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamiisetown/feeds/choeibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=minamiisetown",
+  "license": "CC BY 4.0",
+  "company_cd": 1252,
+  "company": {
+    "name": "南伊勢町",
+    "name_full": "南伊勢町",
+    "kana": "ミナミイセチョウ",
+    "english": "Minamiise Town",
+    "url": "https://www.town.minamiise.lg.jp/admin/shoshiki/kankyou/seikatsu/bus/512.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "198_01": 24,
+    "113_01": 24,
+    "140_01": 24,
+    "139_01": 24
+  }
+}
