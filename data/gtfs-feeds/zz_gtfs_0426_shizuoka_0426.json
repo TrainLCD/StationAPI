@@ -1,0 +1,15 @@
+{
+  "name": "富士急モビリティ",
+  "source": "https://bus.fujikyu.co.jp/rosen/gtfs/",
+  "url": "https://gtfs-jp.buskita.com/fmo/gtfs.zip",
+  "license": "配布元がオープンデータとして公開",
+  "company_cd": 3426,
+  "company": {
+    "name": "富士急モビリティ",
+    "kana": "フジキュウモビリティ",
+    "english": "Fujikyu Mobility",
+    "url": "https://www.fujikyumobility.com/",
+    "name_full": "富士急モビリティ株式会社"
+  },
+  "allow_routes_without_trips": true
+}
