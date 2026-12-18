@@ -654,7 +654,13 @@ fn stops_to_stations(
             .map(hiragana_to_katakana)
             .unwrap_or_else(|| stop.stop_name.clone());
 
-        let pref_cd = if super::prefecture::uses_coordinates(&stop.stop_id) {
+        // 県境沿いの「日向」は国土地理院の逆ジオコーダで南部町万沢（19366）。
+        let pref_cd = if stop.stop_id == "zz_gtfs_0925_yamanashi_0345:118_0"
+            && (stop.stop_lat - 35.1901532714102).abs() < 1e-7
+            && (stop.stop_lon - 138.513087932441).abs() < 1e-7
+        {
+            19
+        } else if super::prefecture::uses_coordinates(&stop.stop_id) {
             prefectures
                 .as_ref()
                 .and_then(|index| index.code_at(stop.stop_lon, stop.stop_lat))
