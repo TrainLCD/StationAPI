@@ -1,0 +1,8 @@
+{
+  "name": "道北バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a89a7707-f346-45e7-8f98-0da0f3332531/download/dohoku_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/a89a7707-f346-45e7-8f98-0da0f3332531",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 261
+}
