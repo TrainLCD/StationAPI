@@ -1,0 +1,14 @@
+{
+  "name": "日光市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nikkocity/feeds/nikkocity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nikkocity*nikkocity",
+  "license": "CC BY 4.0",
+  "company_cd": 1547,
+  "company": {
+    "name": "日光市",
+    "name_full": "日光市",
+    "kana": "ニッコウシ",
+    "english": "Nikko City",
+    "url": "https://www.city.nikko.lg.jp/"
+  }
+}
