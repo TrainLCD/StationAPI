@@ -1,0 +1,31 @@
+{
+  "name": "高速バス（日田バス幹事）",
+  "url": "https://data.bodik.jp/dataset/4e332c7a-3ac9-4c7a-a4b0-f78665e635da/resource/17806124-f3bd-4146-b276-675133184953/download/gtfs10_highway04hita.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs10_highwaybus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "6320001010183": {
+      "company_cd": 1363,
+      "company": {
+        "name": "日田バス",
+        "name_full": "日田バス株式会社",
+        "kana": "ヒタバス",
+        "english": "Hita Bus",
+        "url": "https://hitabus.com/"
+      }
+    },
+    "4290001009413": {
+      "company_cd": 26
+    },
+    "9330001006723": {
+      "company_cd": 1265,
+      "company": {
+        "name": "九州産交バス",
+        "name_full": "九州産交バス",
+        "kana": "キュウシュウサンコウバス",
+        "english": "Kyushu Sanko Bus",
+        "url": "https://www.sankobus.jp/"
+      }
+    }
+  }
+}
