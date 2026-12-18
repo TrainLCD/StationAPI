@@ -1,0 +1,15 @@
+{
+  "name": "永平寺町コミュニティバス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/eiheiji_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1474,
+  "company": {
+    "name": "永平寺町",
+    "name_full": "永平寺町",
+    "kana": "エイヘイジチョウ",
+    "english": "Eiheiji Town",
+    "url": "https://www.town.eiheiji.lg.jp/900/905/p011763.html"
+  },
+  "normalization": "eiheiji_csv"
+}
