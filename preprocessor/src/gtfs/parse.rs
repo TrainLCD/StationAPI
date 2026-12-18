@@ -325,6 +325,13 @@ fn load_stops(
         let original_stop_id = record.get(0).unwrap_or("");
         let stop_name = record.get(2).unwrap_or("").to_string();
 
+        let (stop_lat, stop_lon) = stop_coordinates(
+            feed.id,
+            original_stop_id,
+            coordinate(&record, 4, original_stop_id, "stop_lat"),
+            coordinate(&record, 5, original_stop_id, "stop_lon"),
+        );
+
         // 訳語は record_id (= stop_id) 起点のフィードと field_value (= 日本語名)
         // 起点のフィードがあるので両方引く。
         let translation = translations
@@ -351,8 +358,8 @@ fn load_stops(
             stop_name_r,
             stop_name_zh: translation.and_then(|t| t.zh.clone()),
             stop_name_ko: translation.and_then(|t| t.ko.clone()),
-            stop_lat: coordinate(&record, 4, original_stop_id, "stop_lat"),
-            stop_lon: coordinate(&record, 5, original_stop_id, "stop_lon"),
+            stop_lat,
+            stop_lon,
             platform_code: cell(&record, 10)
                 .map(str::trim)
                 .filter(|code| !code.is_empty())
@@ -361,6 +368,19 @@ fn load_stops(
         });
     }
     Ok(())
+}
+
+// 淡路市の禅坊靖寧前の2標柱は、原本で緯度・経度が逆。配布元で直った値はそのまま使う。
+fn stop_coordinates(feed: &str, stop: &str, lat: f64, lon: f64) -> (f64, f64) {
+    if feed == "zz_gtfs_0370_hyogo_0568"
+        && matches!(stop, "131_01" | "131_02")
+        && (134.0..135.0).contains(&lat)
+        && (34.0..35.0).contains(&lon)
+    {
+        (lon, lat)
+    } else {
+        (lat, lon)
+    }
 }
 
 /// 座標を読む。読めない値を黙って 0.0 にすると、ギニア湾の座標として
@@ -613,6 +633,25 @@ fn set_language(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn awaji_zenbo_coordinates_preserve_a_corrected_source() {
+        for pole in ["131_01", "131_02"] {
+            let feed = "zz_gtfs_0370_hyogo_0568";
+            assert_eq!(
+                super::stop_coordinates(feed, pole, 134.9854, 34.5792),
+                (34.5792, 134.9854)
+            );
+            assert_eq!(
+                super::stop_coordinates(feed, pole, 34.5792, 134.9854),
+                (34.5792, 134.9854)
+            );
+            assert_eq!(
+                super::stop_coordinates("another", pole, 134.9854, 34.5792),
+                (134.9854, 34.5792)
+            );
+        }
+    }
+
     use super::*;
 
     #[test]
