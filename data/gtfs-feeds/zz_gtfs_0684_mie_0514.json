@@ -1,0 +1,27 @@
+{
+  "name": "尾鷲市ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/owasecity/feeds/fureaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=owasecity*fureaibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1257,
+  "company": {
+    "name": "尾鷲市",
+    "name_full": "尾鷲市",
+    "kana": "オワセシ",
+    "english": "Owase City",
+    "url": "https://www.city.owase.lg.jp/category/7-3-10-2-0-0-0-0-0-0.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "177_01": 24,
+    "174_01": 24,
+    "180_02": 24,
+    "175_02": 24,
+    "173_02": 24,
+    "178_01": 24,
+    "165_02": 24,
+    "165_01": 24,
+    "174_02": 24,
+    "173_01": 24,
+    "157_01": 24
+  }
+}
