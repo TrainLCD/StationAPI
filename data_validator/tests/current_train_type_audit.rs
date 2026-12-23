@@ -23,8 +23,8 @@ fn matsuura_preserves_local_and_registers_the_rapid_pattern() {
     }
     let rapid: Vec<_> = rows.iter().filter(|row| &row[3] == "1310").collect();
     let stops = [
-        9991130, 9991131, 9991133, 9991134, 9991135, 9991136, 9991137, 9991141, 9991142,
-        9991144, 9991146, 9991147,
+        9991130, 9991131, 9991133, 9991134, 9991135, 9991136, 9991137, 9991141, 9991142, 9991144,
+        9991146, 9991147,
     ];
     assert_eq!(rapid.len(), 18);
     for (r, id) in rapid.into_iter().zip(9991130..=9991147) {
@@ -39,7 +39,11 @@ fn matsuura_preserves_local_and_registers_the_rapid_pattern() {
         };
         assert_eq!(&r[4], expected);
     }
-    assert!(service_rule(Some(102), Some(1310)).unwrap().requires_timetable);
+    assert!(
+        service_rule(Some(102), Some(1310))
+            .unwrap()
+            .requires_timetable
+    );
     assert!(service_rule(Some(100), Some(1000099911)).is_none());
     assert!(service_rule(Some(102), None).is_none());
 }
@@ -62,10 +66,15 @@ fn uzushio_keeps_only_the_current_takamatsu_tokushima_segment() {
 #[test]
 fn timetable_rules_do_not_exclude_unrelated_services() {
     for (ty, group) in [(306, 445), (536, 1017)] {
-        assert!(service_rule(Some(ty), Some(group)).unwrap().requires_timetable);
+        assert!(
+            service_rule(Some(ty), Some(group))
+                .unwrap()
+                .requires_timetable
+        );
         assert!(service_rule(Some(ty), None).is_none());
-        assert!(records().iter().any(|r| r[2].parse::<i32>().unwrap() == ty
-            && r[3].parse::<i32>().unwrap() == group));
+        assert!(records()
+            .iter()
+            .any(|r| r[2].parse::<i32>().unwrap() == ty && r[3].parse::<i32>().unwrap() == group));
     }
     assert!(service_rule(Some(306), Some(437)).is_none());
     let stops = parse_stop_rules(include_str!("../../data/route_stop_rules.csv")).unwrap();
