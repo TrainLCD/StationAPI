@@ -39,3 +39,7 @@ type_cd,line_group_id,requires_timetable,boarding_wait_seconds,source,type_name,
 566,1211,true,,https://www.kintetsu.co.jp/railway/Dia/dia_mie_matsusaka_marathon_20261119.html,臨時特急(松阪方面),2026-12-20のみ・近鉄名古屋6:05発松阪行・久居通過,2026-11-22
 567,1212,true,,https://www.mt-torokko.com/information/timetable/,普通(JR豊肥本線直通),JR肥後大津～南阿蘇鉄道高森の朝2往復に限定,2026-11-22
 564,1209,true,,https://www.seiburailway.jp/newsroom/news/20260805_NRAtanashi/,小江戸号(土休日ダイヤ・田無停車),2026年9月19日から2027年1月3日までの土休日ダイヤ運転日に田無に臨時停車,2026-11-26
+590,1300,true,,https://www.hiroden.co.jp/train/pdf/r01.pdf,快速,2026年3月28日改正・平日朝の広島駅発7:33・7:51のみ,2026-12-23
+590,1301,true,,https://www.hiroden.co.jp/train/pdf/r02.pdf,快速,2026年3月28日改正・平日朝の広島駅発7:40・8:03のみ,2026-12-23
+591,1302,true,,https://www.hiroden.co.jp/train/pdf/r09.pdf,普通(白島～江波),9号線の江波直通は平日各方向2本・土休日各方向1本,2026-12-23
+592,1303,true,,https://watetsu.com/train/torowasshi.php,トロッコわっしー号,公式運転日限定・冬期3号4号及び同一停車駅の他季節便,2026-12-23
