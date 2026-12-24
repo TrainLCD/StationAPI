@@ -94,6 +94,29 @@ impl GtfsData {
         self.exclude_service(excluded, &HashSet::new());
     }
 
+    /// 指定路線の停車時刻だけを除外する。他路線での停車・停留所定義は維持する。
+    pub(super) fn exclude_route_stops(
+        &mut self,
+        routes: &HashSet<String>,
+        stops: &HashSet<String>,
+    ) {
+        let trips: HashSet<_> = self
+            .trips
+            .iter()
+            .filter(|trip| routes.contains(&trip.route_id))
+            .map(|trip| trip.trip_id.as_str())
+            .collect();
+        self.stop_times.retain(|time| {
+            if trips.contains(time.trip_id.as_str()) && stops.contains(&time.stop_id) {
+                self.stop_time_keys
+                    .remove(&(time.trip_id.clone(), time.stop_sequence));
+                false
+            } else {
+                true
+            }
+        });
+    }
+
     /// 指定便を除外し、そのために全便がなくなった路線だけを除外する。
     pub(super) fn exclude_trips(&mut self, excluded: &HashSet<String>) {
         if self.trip_ids.is_disjoint(excluded) {

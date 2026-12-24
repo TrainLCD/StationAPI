@@ -195,6 +195,28 @@ impl<'a> RegisteredFeed<'a> {
     }
 }
 
+/// 2027-04-01 廃止の山交バス天童～北町線「老野森三丁目」を旧版GTFSから除く。
+/// 他系統・他フィードの同名停留所には適用しない。配布元で削除済みなら何もしない。
+fn exclude_retired_yamako_stop(feed: &feed::GtfsFeed, data: &mut GtfsData) {
+    if feed.id != "zz_gtfs_0828_yamagata_0115" {
+        return;
+    }
+    let routes = [
+        "R060100057000000",
+        "R060100057010000",
+        "R060100057020000",
+        "R060100057030000",
+    ]
+    .map(|id| feed::scoped_id(feed, id))
+    .into_iter()
+    .collect();
+    let stops = ["S060100072900100", "S060100072900200"]
+        .map(|id| feed::scoped_id(feed, id))
+        .into_iter()
+        .collect();
+    data.exclude_route_stops(&routes, &stops);
+}
+
 fn load_registration(
     data: &mut GtfsData,
     companies: &mut Table,
@@ -237,6 +259,7 @@ fn load_registration(
                     .collect();
                 data.exclude_routes(&excluded);
             }
+            exclude_retired_yamako_stop(&feed, data);
             if registration.allow_routes_without_trips {
                 data.drop_routes_without_trips();
             }
@@ -325,6 +348,83 @@ fn register_company(table: &mut Table, code: i32, company: Option<&Company>) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retired_yamako_stop_preserves_other_routes_and_is_idempotent() {
+        let dir = tempfile::tempdir().unwrap();
+        let feed = feed::GtfsFeed {
+            id: "zz_gtfs_0828_yamagata_0115",
+            name: "山交バス",
+            path: dir.path().to_str().unwrap(),
+            url: "https://example.com/feed.zip",
+            requires_consumer_key: false,
+        };
+        fs::write(
+            dir.path().join("routes.txt"),
+            "route_id,route_long_name,route_type\nR060100057000000,天童～北町線,3\nR060100057010000,天童～北町線,3\nR060100057020000,天童～北町線,3\nR060100057030000,天童～北町線,3\nother,別路線,3\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.path().join("stops.txt"),
+            "stop_id,stop_name,stop_lat,stop_lon\na,前停留所,38.1,140.1\nS060100072900100,老野森三丁目,38.2,140.2\nS060100072900200,老野森三丁目,38.2,140.3\nb,後停留所,38.3,140.3\n",
+        )
+        .unwrap();
+        let mut trips = String::from("route_id,trip_id\n");
+        let mut times = String::from("trip_id,stop_id,stop_sequence\n");
+        for (index, route) in [
+            "R060100057000000",
+            "R060100057010000",
+            "R060100057020000",
+            "R060100057030000",
+            "other",
+        ]
+        .iter()
+        .enumerate()
+        {
+            trips.push_str(&format!("{route},t{index}\n"));
+            let (first, middle, last) = if index < 2 || index == 4 {
+                ("a", "S060100072900100", "b")
+            } else {
+                ("b", "S060100072900200", "a")
+            };
+            times.push_str(&format!(
+                "t{index},{first},1\nt{index},{middle},2\nt{index},{last},3\n"
+            ));
+        }
+        fs::write(dir.path().join("trips.txt"), trips).unwrap();
+        fs::write(dir.path().join("stop_times.txt"), times).unwrap();
+
+        let mut data = GtfsData::default();
+        crate::gtfs::parse::load_feed(&mut data, &feed, true).unwrap();
+        let other_feed = feed::GtfsFeed {
+            id: "other_feed",
+            ..feed
+        };
+        crate::gtfs::parse::load_feed(&mut data, &other_feed, true).unwrap();
+        exclude_retired_yamako_stop(&other_feed, &mut data);
+        assert_eq!(data.stop_times.len(), 30);
+        exclude_retired_yamako_stop(&feed, &mut data);
+        exclude_retired_yamako_stop(&feed, &mut data);
+        assert_eq!(data.stop_times.len(), 26);
+        assert_eq!(data.routes.len(), 10);
+        assert_eq!(data.trips.len(), 10);
+        crate::gtfs::verify_patterns(&data).unwrap();
+        let mapping = crate::gtfs::integrate::build_stop_route_mapping(&data);
+        let first_stop = feed::scoped_id(&feed, "S060100072900100");
+        let second_stop = feed::scoped_id(&feed, "S060100072900200");
+        assert_eq!(mapping[&first_stop].len(), 1);
+        assert_eq!(mapping[&first_stop][0].0, feed::scoped_id(&feed, "other"));
+        assert!(!mapping.contains_key(&second_stop));
+        assert!(mapping.contains_key(&feed::scoped_id(&other_feed, "S060100072900200")));
+        let grouped = data.stop_times_by_trip();
+        for index in 0..4 {
+            let id = feed::scoped_id(&feed, &format!("t{index}"));
+            let times = &grouped[id.as_str()];
+            assert_eq!(times.len(), 2);
+            assert_eq!(times[0].stop_sequence, 1);
+            assert_eq!(times[1].stop_sequence, 3);
+        }
+    }
 
     #[test]
     fn registered_company_definitions_are_consistent() {
