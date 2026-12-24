@@ -27,6 +27,16 @@
 想定外のヘッダー・列数、UTF-8でもShift_JISでも復号できないバイト列はエラーとし、他フィードのCSV検証を緩めません。
 原本修正時にはこの設定を見直してください。
 
+`normalization: "isesaki_aozora_2026"` は、[伊勢崎市「あおぞら」](https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/19526.html)
+の `feed_version=20260617_001` に限り、[南巡回の時刻表](https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/zikoku/21886.html)
+と一致する8便（`TRP_000013_平日001`、`TRP_000013_毎日002`〜`008`）の
+`route_id` を[北巡回](https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/zikoku/21880.html)
+の `ROT_000012` から南巡回の `ROT_000013` に補正します。停車順は原本のままです。
+改版時は南北の便の割り当てを再確認し、配布元で修正されたら設定を外してください。
+[市の案内](https://www.city.isesaki.lg.jp/soshiki/tokeibu/kotsu/faq/basu/1477.html)では
+1月1日は運休ですが、この版のカレンダーには運行が残っています。
+StationAPI は日付別の運行可否を判定しないため、路線や停留所は除外しません。
+
 配布元が HTTP のみに対応し、再配布条件を確認したフィードは、登録に
 `"bundled_archive": true` を指定し、配布元の ZIP 原本を
 `data/gtfs-archives/<登録ファイルの拡張子を除いた名前>.zip` に同梱できます。

@@ -1,0 +1,14 @@
+{
+  "name": "伊勢崎市コミュニティバス「あおぞら」",
+  "url": "https://www.city.isesaki.lg.jp/material/files/group/30/aozoraGTFS1120.zip",
+  "source": "https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/19526.html",
+  "license": "CC BY 4.0",
+  "normalization": "isesaki_aozora_2026",
+  "company": {
+    "name": "伊勢崎市",
+    "kana": "イセサキシ",
+    "english": "Isesaki City",
+    "url": "https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/"
+  },
+  "company_cd": 1577
+}

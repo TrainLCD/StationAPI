@@ -39,6 +39,7 @@ The Worker is the workspace root package. `stationapi`, `preprocessor`, and `dat
   - Deploys must set `fail-on-missing-bus-feeds: true`. Rebuild and deploy the Wasm module and bus assets together for data changes.
 
 ## Data Management
+- For registered bus feeds, follow the [registration and normalization notes](data/gtfs-feeds/README.md). Recheck any edition-specific corrections against the publisher’s timetable on refresh.
 - CSV load order depends on the numeric prefix (`1!`, `2!`, ...). When adding datasets, choose a prefix that preserves cross-file dependencies.
 - Column sets live in `preprocessor/src/rail.rs` (`*_COLUMNS`). Update them alongside any CSV column change; `generated/*.csv` must keep the same column order because `src/index.rs` reads it by name and `build.rs` by position.
 - Columns whose name starts with `#` are notes and are not loaded.
