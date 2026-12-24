@@ -1,0 +1,14 @@
+{
+  "name": "白鷹町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shiratakatown/feeds/ShiratakaTown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shiratakatown*ShiratakaTown",
+  "license": "CC BY 4.0",
+  "company_cd": 1403,
+  "company": {
+    "name": "白鷹町",
+    "name_full": "白鷹町",
+    "kana": "シラタカマチ",
+    "english": "Shirataka Town",
+    "url": "https://www.town.shirataka.lg.jp/1198.htm"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "久米島町営バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/4000020473618",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1297,
+  "company": {
+    "name": "久米島町",
+    "name_full": "久米島町",
+    "kana": "クメジマチョウ",
+    "english": "Kumejima Town",
+    "url": "http://www.town.kumejima.okinawa.jp/docs/bus/timeline.html"
+  }
+}

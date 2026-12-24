@@ -1,0 +1,14 @@
+{
+  "name": "宮古協栄バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/7360003005301",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1278,
+  "company": {
+    "name": "宮古協栄バス",
+    "name_full": "宮古協栄バス合資会社",
+    "kana": "ミヤコキョウエイバス",
+    "english": "Miyako Kyoei Bus",
+    "url": "https://385kyoei.com"
+  }
+}

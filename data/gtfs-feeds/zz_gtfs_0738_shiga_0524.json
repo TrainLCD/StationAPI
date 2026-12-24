@@ -1,0 +1,14 @@
+{
+  "name": "湖南市コミュニティバス「めぐるくん」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shiga-konancity/feeds/konansimegurukun/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shiga-konancity*konansimegurukun",
+  "license": "CC BY 4.0",
+  "company_cd": 1304,
+  "company": {
+    "name": "湖南市",
+    "name_full": "湖南市",
+    "kana": "コナンシ",
+    "english": "Konan City",
+    "url": "https://www.city.shiga-konan.lg.jp/kurashi/doro/2/2/index.html"
+  }
+}

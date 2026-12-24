@@ -1,0 +1,14 @@
+{
+  "name": "朝日町路線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yamagata-asahitown/feeds/AsahiTown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yamagata-asahitown*AsahiTown",
+  "license": "CC BY 4.0",
+  "company_cd": 1389,
+  "company": {
+    "name": "朝日町",
+    "name_full": "朝日町",
+    "kana": "アサヒマチ",
+    "english": "Asahi Town",
+    "url": "https://www.town.asahi.yamagata.jp/portal/life/sumai_doro_kasen/kokyokotsu/index.html"
+  }
+}

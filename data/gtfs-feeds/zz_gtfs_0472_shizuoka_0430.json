@@ -1,0 +1,14 @@
+{
+  "name": "静岡市清水区由比地区自主運行バス「ゆいばす」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shizuokacity/feeds/yui/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shizuokacity*yui",
+  "license": "CC BY 4.0",
+  "company_cd": 1088,
+  "company": {
+    "name": "静岡市自主運行バス",
+    "name_full": "静岡市自主運行バス",
+    "kana": "シズオカシジシュウンコウバス",
+    "english": "Shizuoka City Bus",
+    "url": "https://www.city.shizuoka.lg.jp/p008613.html"
+  }
+}

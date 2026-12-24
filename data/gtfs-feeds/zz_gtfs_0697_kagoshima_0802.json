@@ -1,0 +1,19 @@
+{
+  "name": "鹿児島市コミュニティバス「あいばす」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kagoshimacity/feeds/aibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kagoshimacity*aibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1268,
+  "company": {
+    "name": "鹿児島市",
+    "name_full": "かごしま市コミュニティバス「あいばす」",
+    "kana": "カゴシマシ",
+    "english": "Kagoshima City",
+    "url": "http://www.city.kagoshima.lg.jp/kikakuzaisei/kikaku/kotuseisaku/machizukuri/igai/kokyo/aibus/aibus.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "300460": 46,
+    "300460_1": 46,
+    "300460_2": 46
+  }
+}

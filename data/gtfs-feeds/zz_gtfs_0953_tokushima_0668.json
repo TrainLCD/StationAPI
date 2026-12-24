@@ -1,0 +1,14 @@
+{
+  "name": "那賀町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nakatown/feeds/nakatownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nakatown*nakatownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1493,
+  "company": {
+    "name": "那賀町",
+    "name_full": "那賀町",
+    "kana": "ナカチョウ",
+    "english": "Naka Town",
+    "url": "https://www.town.tokushima-naka.lg.jp/gyosei/kurashi/kotsu/2812.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "紀宝町民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kihotown/feeds/chominbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kihotown",
+  "license": "CC BY 4.0",
+  "company_cd": 1258,
+  "company": {
+    "name": "紀宝町",
+    "name_full": "紀宝町",
+    "kana": "キホウチョウ",
+    "english": "Kiho Town",
+    "url": "https://www.town.kiho.lg.jp/life/handbook/convenience/bus/schedule/"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "座間味村 クイーンざまみ・フェリーざまみ・村営バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/2000020473545",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "excluded_route_ids": [
+    "406",
+    "407",
+    "815",
+    "816"
+  ],
+  "company_cd": 1298,
+  "company": {
+    "name": "座間味村",
+    "name_full": "座間味村",
+    "kana": "ザマミソン",
+    "english": "Zamami Village",
+    "url": "https://www.vill.zamami.okinawa.jp/info/trans.html"
+  }
+}

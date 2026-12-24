@@ -1,0 +1,14 @@
+{
+  "name": "橋本市コミュニティバス",
+  "url": "https://www.city.hashimoto.lg.jp/material/files/group/72/hashimoto_gtfsjp.zip",
+  "source": "https://www.city.hashimoto.lg.jp/guide/sogoseisakubu/tiikisinkou/koutsuu/com_bus/gtfsjp.html",
+  "license": "CC BY 2.1",
+  "company_cd": 1449,
+  "company": {
+    "name": "橋本市",
+    "name_full": "橋本市",
+    "kana": "ハシモトシ",
+    "english": "Hashimoto City",
+    "url": "https://www.city.hashimoto.lg.jp/guide/sogoseisakubu/tiikisinkou/koutsuu/com_bus/9446.html"
+  }
+}

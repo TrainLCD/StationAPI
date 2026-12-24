@@ -1,0 +1,14 @@
+{
+  "name": "米子市循環バス(だんだんバス)、淀江町循環バス(どんぐりコロコロ)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/9.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1534,
+  "company": {
+    "name": "米子市",
+    "name_full": "米子市",
+    "kana": "ヨナゴシ",
+    "english": "Yonago City",
+    "url": "https://www.city.yonago.lg.jp/5795.htm"
+  }
+}

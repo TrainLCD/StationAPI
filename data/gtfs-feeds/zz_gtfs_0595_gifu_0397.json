@@ -1,0 +1,14 @@
+{
+  "name": "濃飛バス(観光路線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nouhibus/feeds/nouhibus_kanko/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nouhibus*nouhibus_kanko",
+  "license": "CC BY 4.0",
+  "company_cd": 1184,
+  "company": {
+    "name": "濃飛バス",
+    "name_full": "濃飛乗合自動車（濃飛バス）",
+    "kana": "ノウヒバス",
+    "english": "Nohi Bus",
+    "url": "https://www.nouhibus.co.jp/"
+  }
+}

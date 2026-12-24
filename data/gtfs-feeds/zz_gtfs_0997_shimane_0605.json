@@ -1,0 +1,28 @@
+{
+  "name": "松江市営バス、一畑バス",
+  "url": "https://matsuekk.rgr.jp/wp-content/uploads/2026/10/GTFS1101-2.zip",
+  "source": "https://matsue-bus.jp/opendata",
+  "license": "松江市交通局・一畑バス 公開データ利用条件（自由利用）",
+  "agencies": {
+    "3000020322016": {
+      "company_cd": 1529,
+      "company": {
+        "name": "松江市交通局",
+        "name_full": "松江市交通局",
+        "kana": "マツエシコウツウキョク",
+        "english": "Matsue City Transportation Bureau",
+        "url": "https://matsue-bus.jp/"
+      }
+    },
+    "7280001000972": {
+      "company_cd": 1530,
+      "company": {
+        "name": "一畑バス",
+        "name_full": "一畑バス株式会社",
+        "kana": "イチバタバス",
+        "english": "Ichibata Bus",
+        "url": "https://www.ichibata.co.jp/bus/"
+      }
+    }
+  }
+}

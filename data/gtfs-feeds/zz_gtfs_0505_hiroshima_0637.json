@@ -1,0 +1,14 @@
+{
+  "name": "ボンバス(エイチ・ディー西広島)",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/13/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "company_cd": 1118,
+  "company": {
+    "name": "ボンバス",
+    "name_full": "ボンバス",
+    "kana": "ボンバス",
+    "english": "Bon Bus",
+    "url": "http://www.bonbus.co.jp/info/index.html"
+  }
+}

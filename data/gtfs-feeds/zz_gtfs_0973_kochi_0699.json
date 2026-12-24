@@ -1,0 +1,14 @@
+{
+  "name": "芸西村 おでかけバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/geiseivillage/feeds/GTFS-Geiseivill_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=geiseivillage*GTFS-Geiseivill_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1508,
+  "company": {
+    "name": "芸西村",
+    "name_full": "芸西村",
+    "kana": "ゲイセイムラ",
+    "english": "Geisei Village",
+    "url": "http://www.vill.geisei.kochi.jp/pages/m000780.php"
+  }
+}

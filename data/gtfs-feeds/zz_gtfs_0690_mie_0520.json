@@ -1,0 +1,14 @@
+{
+  "name": "いなべ市福祉バス「アイバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/inabecity/feeds/fukushibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=inabecity*fukushibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1263,
+  "company": {
+    "name": "いなべ市",
+    "name_full": "いなべ市",
+    "kana": "イナベシ",
+    "english": "Inabe City",
+    "url": "https://www.city.inabe.mie.jp/kurashi/kotsu/kotsu/1000821.html"
+  }
+}

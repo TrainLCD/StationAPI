@@ -1,0 +1,30 @@
+{
+  "name": "南部バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "0205",
+    "version": "20261126144911"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "agencies": {
+    "1420001006267": {
+      "company_cd": 1546,
+      "company": {
+        "name": "南部バス",
+        "kana": "ナンブバス",
+        "english": "Nanbu Bus",
+        "url": "http://www.nanbubus.co.jp/"
+      }
+    },
+    "2000020022039": {
+      "company_cd": 1547,
+      "company": {
+        "name": "八戸圏域",
+        "kana": "ハチノヘケンイキ",
+        "english": "Hachinohe Area",
+        "url": "http://www.nanbubus.co.jp/"
+      }
+    }
+  }
+}

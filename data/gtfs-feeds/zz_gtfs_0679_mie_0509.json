@@ -1,0 +1,14 @@
+{
+  "name": "度会町 町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/wataraitown/feeds/choeibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=wataraitown",
+  "license": "CC BY 4.0",
+  "company_cd": 1253,
+  "company": {
+    "name": "度会町",
+    "name_full": "度会町",
+    "kana": "ワタライチョウ",
+    "english": "Watarai Town",
+    "url": "https://www.town.watarai.lg.jp/category_list.php?frmCd=1-10-1-0-0"
+  }
+}

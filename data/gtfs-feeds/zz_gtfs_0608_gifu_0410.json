@@ -1,0 +1,14 @@
+{
+  "name": "八百津町 YAOバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yaotsutown/feeds/yaobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yaotsutown*yaobus",
+  "license": "CC BY 4.0",
+  "company_cd": 1196,
+  "company": {
+    "name": "八百津町",
+    "name_full": "八百津町",
+    "kana": "ヤオツチョウ",
+    "english": "Yaotsu Town",
+    "url": "https://www.town.yaotsu.lg.jp/"
+  }
+}

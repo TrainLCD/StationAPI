@@ -1,0 +1,14 @@
+{
+  "name": "川越町 ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kawagoetown/feeds/fureaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kawagoetown*fureaibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1245,
+  "company": {
+    "name": "川越町",
+    "name_full": "川越町",
+    "kana": "カワゴエチョウ",
+    "english": "Kawagoe Town",
+    "url": "https://www.town.kawagoe.mie.jp"
+  }
+}

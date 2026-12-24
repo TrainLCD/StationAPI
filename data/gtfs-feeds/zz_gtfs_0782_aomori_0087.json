@@ -1,0 +1,14 @@
+{
+  "name": "深浦町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/fukauratown/feeds/fukaura-town-communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=fukauratown*fukaura-town-communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1343,
+  "company": {
+    "name": "深浦町",
+    "name_full": "深浦町",
+    "kana": "フカウラマチ",
+    "english": "Fukaura Town",
+    "url": "https://www.town.fukaura.lg.jp/fixed_docs/2023040300013/"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "南海りんかんバス(高野山エリア)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/rinkan/feeds/koyasan/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=rinkan*koyasan",
+  "license": "CC BY 4.0",
+  "company_cd": 1443,
+  "company": {
+    "name": "南海りんかんバス",
+    "name_full": "南海りんかんバス株式会社",
+    "kana": "ナンカイリンカンバス",
+    "english": "Nankai Rinkan Bus",
+    "url": "http://www.rinkan.co.jp/"
+  }
+}

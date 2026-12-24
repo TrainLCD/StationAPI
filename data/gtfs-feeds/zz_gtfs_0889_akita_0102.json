@@ -1,0 +1,14 @@
+{
+  "name": "秋田中央交通",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/52/latest.zip",
+  "source": "https://www.akita-bus.or.jp/pages/38/",
+  "license": "CC BY 4.0",
+  "company_cd": 1431,
+  "company": {
+    "name": "秋田中央交通",
+    "name_full": "秋田中央交通",
+    "kana": "アキタチュウオウコウツウ",
+    "english": "Akita Chuo Kotsu",
+    "url": "https://www.akita-chuoukotsu.co.jp/"
+  }
+}

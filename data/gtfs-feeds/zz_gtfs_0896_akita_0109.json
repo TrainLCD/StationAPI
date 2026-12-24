@@ -1,0 +1,14 @@
+{
+  "name": "潟上市マイタウンバス",
+  "url": "https://www.akita-bus.or.jp/~akita-gtfs/bus-katagamicity.zip",
+  "source": "https://www.akita-bus.or.jp/pages/54/",
+  "license": "CC BY 4.0",
+  "company_cd": 1436,
+  "company": {
+    "name": "潟上市",
+    "name_full": "潟上市",
+    "kana": "カタガミシ",
+    "english": "Katagami City",
+    "url": "https://www.city.katagami.lg.jp/gyosei/lifescene/chiiki_kotsu/3192.html"
+  }
+}

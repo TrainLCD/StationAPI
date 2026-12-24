@@ -1,0 +1,14 @@
+{
+  "name": "香南市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-konancity/feeds/GTFS-Konancity_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-konancity*GTFS-Konancity_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1513,
+  "company": {
+    "name": "香南市",
+    "name_full": "香南市",
+    "kana": "コウナンシ",
+    "english": "Konan City",
+    "url": "https://www.city.kochi-konan.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/"
+  }
+}

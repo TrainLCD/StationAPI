@@ -1,0 +1,14 @@
+{
+  "name": "尾花沢市路線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/obanazawacity/feeds/ObanazawaCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=obanazawacity*ObanazawaCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1383,
+  "company": {
+    "name": "尾花沢市",
+    "name_full": "尾花沢市",
+    "kana": "オバナザワシ",
+    "english": "Obanazawa City",
+    "url": "http://www.city.obanazawa.yamagata.jp/kurashi/kotsu/rosen-bus-service/507"
+  }
+}

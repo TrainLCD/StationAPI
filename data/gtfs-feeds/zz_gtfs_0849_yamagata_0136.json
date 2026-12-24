@@ -1,0 +1,14 @@
+{
+  "name": "鮭川村営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sakegawavillage/feeds/SakegawaVillage/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sakegawavillage*SakegawaVillage",
+  "license": "CC BY 4.0",
+  "company_cd": 1398,
+  "company": {
+    "name": "鮭川村",
+    "name_full": "鮭川村",
+    "kana": "サケガワムラ",
+    "english": "Sakegawa Village",
+    "url": "https://www.vill.sakegawa.yamagata.jp/seikatsu/traffic/1075"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "南国市 NACOバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nangokucity/feeds/GTFS-Nankokucity_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nangokucity*GTFS-Nankokucity_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1509,
+  "company": {
+    "name": "南国市",
+    "name_full": "南国市",
+    "kana": "ナンコクシ",
+    "english": "Nankoku City",
+    "url": "https://www.city.nankoku.lg.jp/life/life_dtl.php?hdnKey=8231"
+  }
+}

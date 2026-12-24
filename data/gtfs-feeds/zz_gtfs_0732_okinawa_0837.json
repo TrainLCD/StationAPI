@@ -1,0 +1,14 @@
+{
+  "name": "西表島交通",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/2360001013046",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1301,
+  "company": {
+    "name": "西表島交通",
+    "name_full": "西表島交通株式会社",
+    "kana": "イリオモテジマコウツウ",
+    "english": "Iriomotejima Kotsu",
+    "url": "https://iriomote.com/top/routebus/"
+  }
+}

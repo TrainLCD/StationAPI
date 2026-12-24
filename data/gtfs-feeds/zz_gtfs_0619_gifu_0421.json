@@ -1,0 +1,14 @@
+{
+  "name": "高山市「のらマイカー」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/takayamacity/feeds/noramaicar/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=takayamacity*noramaicar",
+  "license": "CC BY 4.0",
+  "company_cd": 1206,
+  "company": {
+    "name": "高山市",
+    "name_full": "高山市",
+    "kana": "タカヤマシ",
+    "english": "Takayama City",
+    "url": "https://www.city.takayama.lg.jp/kurashi/1000023/1000126/1001162.html"
+  }
+}

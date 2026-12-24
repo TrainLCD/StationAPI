@@ -1,0 +1,23 @@
+{
+  "name": "岩国市生活交通バス・由宇地区バス",
+  "url": "https://yamaguchi-opendata.jp/ckan/dataset/2dbaeb43-5134-4880-90a3-62870504f1d3/resource/bac76226-a946-466f-a94c-d61dcb6ab0dc/download/352080_gtfs-jp.zip.zip",
+  "source": "https://yamaguchi-opendata.jp/ckan/dataset/352080-gtfsjp",
+  "license": "CC BY 4.0",
+  "company_cd": 1317,
+  "company": {
+    "name": "岩国市",
+    "name_full": "岩国市",
+    "kana": "イワクニシ",
+    "english": "Iwakuni City",
+    "url": "https://www.city.iwakuni.lg.jp/soshiki/12/"
+  },
+  "stop_prefecture_fallbacks": {
+    "625_01": 35,
+    "626_02": 35,
+    "630_01": 35,
+    "630_02": 35,
+    "625_02": 35,
+    "627_02": 35,
+    "626_01": 35
+  }
+}

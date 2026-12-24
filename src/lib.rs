@@ -7,12 +7,14 @@
 //! 突き合わせる。エンドポイントはクライアント互換のためサブドメイン直下
 //! (`/`) でクエリを受ける。`/__schema` などの内部向けは `__` を前置して区別する。
 //!
-//! データベースは持たず、ビルド時に埋め込んだ CSV をインメモリ索引にする。
+//! 鉄道と停留所の検索索引を埋め込み、バスの系統・停車順は Static Assets から取得する。
 //! UseCase 層は共有のまま、repository トレイトの実装だけを差し替えている。
 
+mod bus_assets;
 mod graphql;
 mod index;
 mod repository;
+mod station_data;
 #[cfg(test)]
 mod travel_times;
 
@@ -33,28 +35,38 @@ pub type Interactor = QueryInteractor<
     MemCompanyRepository,
 >;
 
-/// repository は状態を持たない (索引は OnceLock 側にある) ので毎回生成して問題ない。
+#[cfg(test)]
 fn interactor() -> Interactor {
+    interactor_with_assets(Default::default())
+}
+
+fn interactor_with_assets(assets: bus_assets::BusAssets) -> Interactor {
     QueryInteractor {
-        station_repository: MemStationRepository,
-        line_repository: MemLineRepository,
-        train_type_repository: MemTrainTypeRepository,
+        fields: Default::default(),
+        station_fields: Default::default(),
+        station_repository: MemStationRepository(assets.clone()),
+        line_repository: MemLineRepository(assets.clone()),
+        train_type_repository: MemTrainTypeRepository(assets),
         company_repository: MemCompanyRepository,
     }
 }
 
 #[event(fetch)]
-async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
+async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
+    use wasm_bindgen::JsCast;
+    let scope = js_sys::global().unchecked_into::<web_sys::WorkerGlobalScope>();
+    let id = scope.crypto()?.random_uuid();
+    console_log!("stationapi.start {id}");
     console_error_panic_hook::set_once();
     // Workers は 500 の本文を伏せるので、失敗理由をログに残す
-    let result = route(req).await;
+    let result = route(req, env, &id).await;
     if let Err(e) = &result {
         console_error!("request failed: {e}");
     }
     result
 }
 
-async fn route(req: Request) -> Result<Response> {
+async fn route(req: Request, env: Env, id: &str) -> Result<Response> {
     let method = req.method();
     let path = req.path();
 
@@ -76,7 +88,7 @@ async fn route(req: Request) -> Result<Response> {
     }
     // スキーマを配る。CI はこれと schema/public.graphql を突き合わせる。
     if method == Method::Get && path == "/__schema" {
-        let schema = graphql::build_schema(interactor());
+        let schema = graphql::build_schema(interactor_with_assets(bus_assets::BusAssets::new(env)));
         return with_cors(Response::ok(schema.sdl())?);
     }
     // クライアント互換のため、サブドメイン直下で GraphQL を受ける
@@ -84,18 +96,21 @@ async fn route(req: Request) -> Result<Response> {
         return Response::from_html(GraphiQLSource::build().endpoint("/").finish());
     }
     if method == Method::Post && path == "/" {
-        return handle_graphql(req).await;
+        return handle_graphql(req, env, id).await;
     }
 
     Response::error("Not Found", 404)
 }
 
-async fn handle_graphql(mut req: Request) -> Result<Response> {
+async fn handle_graphql(mut req: Request, env: Env, id: &str) -> Result<Response> {
+    console_log!("stationapi.graphql {id} unknown");
     let body = req.text().await?;
-    let request: GqlRequest = serde_json::from_str(&body)
-        .map_err(|e| Error::RustError(format!("GraphQL リクエストを解釈できません: {e}")))?;
+    let mut request: GqlRequest = serde_json::from_str(&body)
+        .map_err(|_| Error::RustError("GraphQL リクエストを解釈できません".into()))?;
 
-    let schema = graphql::build_schema(interactor());
+    let operation = operation_label(&mut request);
+    console_log!("stationapi.graphql {id} {operation}");
+    let schema = graphql::build_schema(interactor_with_assets(bus_assets::BusAssets::new(env)));
     let response = schema.execute(request).await;
 
     let payload = serde_json::to_string(&response)
@@ -105,6 +120,50 @@ async fn handle_graphql(mut req: Request) -> Result<Response> {
     headers.set("content-type", "application/json")?;
     headers.set("access-control-allow-origin", "*")?;
     Ok(Response::ok(payload)?.with_headers(headers))
+}
+
+/// Report only a known, unaliased schema field from the selected operation.
+fn operation_label(request: &mut GqlRequest) -> &'static str {
+    use async_graphql::parser::types::{DocumentOperations, Selection};
+    let name = request.operation_name.take();
+    let label = request.parsed_query().ok().and_then(|doc| {
+        let op = match (&doc.operations, name.as_deref()) {
+            (DocumentOperations::Single(op), None) => op,
+            (DocumentOperations::Multiple(ops), Some(n)) => ops.get(n)?,
+            (DocumentOperations::Multiple(ops), None) if ops.len() == 1 => ops.values().next()?,
+            _ => return None,
+        };
+        let [selection] = op.node.selection_set.node.items.as_slice() else {
+            return Some("multiple");
+        };
+        let Selection::Field(field) = &selection.node else {
+            return Some("fragment");
+        };
+        Some(match field.node.name.node.as_str() {
+            "station" => "station",
+            "stations" => "stations",
+            "nearbyBusStops" => "nearbyBusStops",
+            "stationsNearby" => "stationsNearby",
+            "stationsByName" => "stationsByName",
+            "stationGroupStations" => "stationGroupStations",
+            "lineGroupStations" => "lineGroupStations",
+            "line" => "line",
+            "lines" => "lines",
+            "linesByName" => "linesByName",
+            "lineStations" => "lineStations",
+            "lineListStations" => "lineListStations",
+            "lineGroupListStations" => "lineGroupListStations",
+            "stationTrainTypes" => "stationTrainTypes",
+            "routes" => "routes",
+            "routeTypes" => "routeTypes",
+            "connectedRoutes" => "connectedRoutes",
+            "estimateArrivalTimes" => "estimateArrivalTimes",
+            "trainRoute" => "trainRoute",
+            _ => "unknown",
+        })
+    });
+    request.operation_name = name;
+    label.unwrap_or("unknown")
 }
 
 fn preflight() -> Result<Response> {
@@ -149,6 +208,35 @@ mod route_metadata_tests {
                     .iter()
                     .any(|tt| tt["groupId"] == leg["recommendedGroupId"]));
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod operation_tests {
+    use super::*;
+
+    #[test]
+    fn labels_only_schema_fields_of_the_selected_operation() {
+        let query = "query Private { privateAlias: line(lineId: 1) { id } } query Other { stations(ids: []) { id } }";
+        for (name, expected) in [
+            (None, "unknown"),
+            (Some("Private"), "line"),
+            (Some("Other"), "stations"),
+            (Some("Absent"), "unknown"),
+        ] {
+            let mut request = GqlRequest::new(query);
+            request.operation_name = name.map(str::to_owned);
+            assert_eq!(operation_label(&mut request), expected);
+            assert_eq!(request.operation_name.as_deref(), name);
+        }
+        for (query, expected) in [
+            ("{ privateField }", "unknown"),
+            ("{ privateAlias: stations(ids: []) { id } }", "stations"),
+            ("{ a b }", "multiple"),
+            ("invalid", "unknown"),
+        ] {
+            assert_eq!(operation_label(&mut GqlRequest::new(query)), expected);
         }
     }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "北恵那交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitaena/feeds/kitaena/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kitaena",
+  "license": "CC BY 4.0",
+  "company_cd": 1181,
+  "company": {
+    "name": "北恵那交通",
+    "name_full": "北恵那交通株式会社",
+    "kana": "キタエナコウツウ",
+    "english": "Kitaena Kotsu",
+    "url": "https://www.kitaena.co.jp/"
+  }
+}

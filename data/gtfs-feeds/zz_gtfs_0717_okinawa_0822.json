@@ -1,0 +1,14 @@
+{
+  "name": "沖縄県観光振興課(北谷アドベンチャーハイウェイバス)",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/1000020470007_1",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1288,
+  "company": {
+    "name": "沖縄県観光振興課",
+    "name_full": "沖縄県観光振興課",
+    "kana": "オキナワケンカンコウシンコウカ",
+    "english": "Okinawa Prefecture Tourism Promotion Division",
+    "url": "https://chatan-gateway.com/jikoku/"
+  }
+}

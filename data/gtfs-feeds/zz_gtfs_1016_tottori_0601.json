@@ -1,0 +1,14 @@
+{
+  "name": "鳥取市(循環バス(くる梨)、ループ麒麟獅子、気高循環線、絹見線、らっちゃんバス)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/3.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1541,
+  "company": {
+    "name": "鳥取市",
+    "name_full": "鳥取市",
+    "kana": "トットリシ",
+    "english": "Tottori City",
+    "url": "https://www.city.tottori.lg.jp/www/genre/1000000000066/index.html"
+  }
+}

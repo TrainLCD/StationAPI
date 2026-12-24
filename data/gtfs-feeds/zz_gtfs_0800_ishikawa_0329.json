@@ -1,0 +1,14 @@
+{
+  "name": "中日本ハイウェイバス(中日本ツアーバス)",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/cjt-bus/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/cjt-bus/view/opendataCjtbus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1355,
+  "company": {
+    "name": "中日本ツアーバス",
+    "name_full": "中日本ツアーバス",
+    "kana": "ナカニホンツアーバス",
+    "english": "Nakanihon Tour Bus",
+    "url": "https://cjt-bus.jp/"
+  }
+}

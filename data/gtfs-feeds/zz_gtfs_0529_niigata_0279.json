@@ -1,0 +1,14 @@
+{
+  "name": "越後交通(ときライナー)",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/echigokotsu/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/toki-liner/view/opendataNiigata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1139,
+  "company": {
+    "name": "越後交通",
+    "name_full": "越後交通株式会社",
+    "kana": "エチゴコウツウ",
+    "english": "Echigo Kotsu",
+    "url": "http://www.echigo-kotsu.co.jp/"
+  }
+}

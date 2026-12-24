@@ -1,0 +1,14 @@
+{
+  "name": "土浦市(つちまるバス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsuchiuracity/feeds/tsuchimarubus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsuchiuracity*tsuchimarubus",
+  "license": "CC BY 4.0",
+  "company_cd": 1101,
+  "company": {
+    "name": "土浦市コミュニティ交通「つちまるバス」",
+    "name_full": "土浦市コミュニティ交通「つちまるバス」",
+    "kana": "ツチウラシコミュニティコウツウツチマルバス",
+    "english": "Tsuchimaru Bus",
+    "url": "https://www.city.tsuchiura.lg.jp/page/page016452.html"
+  }
+}

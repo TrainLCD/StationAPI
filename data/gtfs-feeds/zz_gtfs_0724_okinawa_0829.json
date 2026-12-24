@@ -1,0 +1,17 @@
+{
+  "name": "伊平屋村コミュニティバス・フェリーいへや",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/9000020473596",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "excluded_route_ids": [
+    "22"
+  ],
+  "company_cd": 1294,
+  "company": {
+    "name": "伊平屋村",
+    "name_full": "伊平屋村",
+    "kana": "イヘヤソン",
+    "english": "Iheya Village",
+    "url": "http://www.vill.iheya.okinawa.jp/index.jsp"
+  }
+}

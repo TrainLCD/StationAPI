@@ -1,0 +1,14 @@
+{
+  "name": "軽井沢町町内循環バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/karuizawatown/feeds/junkan-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=karuizawatown*junkan-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1167,
+  "company": {
+    "name": "軽井沢町",
+    "name_full": "軽井沢町",
+    "kana": "カルイザワマチ",
+    "english": "Karuizawa Town",
+    "url": "https://www.town.karuizawa.lg.jp/page/16121.html"
+  }
+}

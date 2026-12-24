@@ -1,0 +1,14 @@
+{
+  "name": "白山市コミュニティバス「めぐーる」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hakusancity/feeds/hakusan_bus_meguru/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hakusancity*hakusan_bus_meguru",
+  "license": "CC BY 4.0",
+  "company_cd": 1351,
+  "company": {
+    "name": "白山市",
+    "name_full": "白山市",
+    "kana": "ハクサンシ",
+    "english": "Hakusan City",
+    "url": "https://www.city.hakusan.lg.jp/machi/kotsu/1007749/index.html"
+  }
+}

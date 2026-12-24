@@ -1,0 +1,14 @@
+{
+  "name": "るんるんバス(酒田市)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sakatacity/feeds/SakataCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sakatacity*SakataCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1404,
+  "company": {
+    "name": "酒田市",
+    "name_full": "酒田市",
+    "kana": "サカタシ",
+    "english": "Sakata City",
+    "url": "http://www.city.sakata.lg.jp/sangyo/kotsu/runrunbas/index.html"
+  }
+}

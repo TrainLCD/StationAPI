@@ -1,0 +1,14 @@
+{
+  "name": "四日市市自主運行バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yokkaichicity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yokkaichicity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1261,
+  "company": {
+    "name": "四日市市",
+    "name_full": "四日市市",
+    "kana": "ヨッカイチシ",
+    "english": "Yokkaichi City",
+    "url": "https://www.city.yokkaichi.lg.jp/www/contents/1001000001840/index.html"
+  }
+}

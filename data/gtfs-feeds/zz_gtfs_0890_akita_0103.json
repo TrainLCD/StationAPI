@@ -1,0 +1,15 @@
+{
+  "name": "秋北バス",
+  "url": "https://www.akita-bus.or.jp/~akita-gtfs/bus-shuhokubus20261101.zip",
+  "source": "https://www.akita-bus.or.jp/pages/41/",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1432,
+  "company": {
+    "name": "秋北バス",
+    "name_full": "秋北バス株式会社",
+    "kana": "シュウホクバス",
+    "english": "Shuhoku Bus",
+    "url": "https://shuhokubus-gr.co.jp/"
+  }
+}

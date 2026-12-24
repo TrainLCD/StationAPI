@@ -1,0 +1,17 @@
+{
+  "name": "さぬき市コミュニティバス",
+  "url": "https://opendata.pref.kagawa.lg.jp/dataset/693/resource/16118/gtfs_2025v1.zip",
+  "source": "https://opendata.pref.kagawa.lg.jp/dataset/693.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1427,
+  "company": {
+    "name": "さぬき市",
+    "name_full": "さぬき市",
+    "kana": "サヌキシ",
+    "english": "Sanuki City",
+    "url": "http://www.city.sanuki.kagawa.jp/life/conference/cbus"
+  },
+  "stop_prefecture_fallbacks": {
+    "S1_1": 37
+  }
+}

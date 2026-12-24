@@ -1,0 +1,14 @@
+{
+  "name": "ジャングリア エクスプレス(沖東交通グループ)",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/8290002032402",
+  "source": "https://www.ottop.org/gtfs-opendata",
+  "license": "CC BY 4.0",
+  "company_cd": 1275,
+  "company": {
+    "name": "沖東交通グループ",
+    "name_full": "沖東交通グループ",
+    "kana": "オキトウコウツウグループ",
+    "english": "Okito Kotsu Group",
+    "url": "https://www.okito.or.jp/info/post-1039"
+  }
+}

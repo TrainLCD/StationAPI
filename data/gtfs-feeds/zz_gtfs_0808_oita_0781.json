@@ -1,0 +1,18 @@
+{
+  "name": "大交北部バス",
+  "url": "https://data.bodik.jp/dataset/1e5193a5-c771-419a-9e7a-903d45ced2f3/resource/dd886eca-3abb-4244-a866-a62f676ccb83/download/gtfs07_daikohokubu.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs07_daikohokubu",
+  "license": "CC BY 4.0",
+  "company_cd": 1365,
+  "company": {
+    "name": "大交北部バス",
+    "name_full": "大交北部バス",
+    "kana": "ダイコウホクブバス",
+    "english": "Daiko Hokubu Bus",
+    "url": "https://www.oitakotsu.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "650 1": 44,
+    "651 1": 44
+  }
+}

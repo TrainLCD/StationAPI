@@ -147,7 +147,8 @@ fn block_on<F: std::future::Future>(future: F) -> F::Output {
 
 /// 推定の所要時間 (分)。種別グループがこのデータに無ければ `None`
 fn estimate(case: &Case) -> Option<f64> {
-    let group = block_on(MemStationRepository.get_by_line_group_id(case.line_group_id)).ok()?;
+    let group =
+        block_on(MemStationRepository::default().get_by_line_group_id(case.line_group_id)).ok()?;
     if group.is_empty() {
         return None;
     }

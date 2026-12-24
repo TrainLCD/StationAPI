@@ -1,0 +1,14 @@
+{
+  "name": "三沢市コミュニティバス みーばす",
+  "url": "https://api.gtfs-data.jp/v2/organizations/misawacity/feeds/misawacity-mebus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=misawacity*misawacity-mebus",
+  "license": "CC BY 4.0",
+  "company_cd": 1329,
+  "company": {
+    "name": "三沢市",
+    "name_full": "三沢市",
+    "kana": "ミサワシ",
+    "english": "Misawa City",
+    "url": "https://www.city.misawa.lg.jp/index.cfm/22,2370,66,295,html"
+  }
+}

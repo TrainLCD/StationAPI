@@ -1,0 +1,17 @@
+{
+  "name": "佐倉市コミュニティ",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "8000020122122",
+    "version": "20260327114352"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1559,
+  "company": {
+    "name": "佐倉市コミュニティバス",
+    "kana": "サクラシコミュニティバス",
+    "english": "Sakura City Bus",
+    "url": "http://www.city.sakura.lg.jp/0000018049.html"
+  }
+}

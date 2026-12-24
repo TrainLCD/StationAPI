@@ -1,27 +1,65 @@
-name: "Pull Request Labeler"
+name: Pull Request Labeler
 on:
-  - pull_request_target
+  workflow_run:
+    workflows: ["Request PR labels"]
+    types: [requested]
+
+permissions: {}
 
 jobs:
-  label-by-files:
-    name: Label by changed files
-    permissions:
-      contents: read
-      pull-requests: write
+  resolve:
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      prs: ${{ steps.resolve.outputs.result }}
     steps:
-      - uses: actions/labeler@v5
+      - id: resolve
+        uses: actions/github-script@v8
         with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          script: |
+            const run = context.payload.workflow_run;
+            const numbers = run.pull_requests.map(pr => pr.number);
+            if (numbers.length || !run.head_repository) return numbers;
 
-  label-by-branch:
-    name: Label by branch
+            // Fork runs may omit pull_requests. Match GitHub's head metadata.
+            const candidates = await github.paginate(github.rest.pulls.list, {
+              ...context.repo, state: 'open', per_page: 100,
+              head: `${run.head_repository.owner.login}:${run.head_branch}`,
+            });
+            return candidates
+              .filter(pr => pr.head.repo?.id === run.head_repository.id && pr.head.sha === run.head_sha)
+              .map(pr => pr.number);
+
+  label:
+    needs: resolve
+    if: needs.resolve.outputs.prs != '[]'
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        pr: ${{ fromJSON(needs.resolve.outputs.prs) }}
     steps:
-      - uses: TimonVS/pr-labeler-action@v5
+      - name: Label by changed files
+        uses: actions/labeler@v5
         with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
-          configuration-path: .github/pr-labeler.yml
+          pr-number: ${{ matrix.pr }}
+      - name: Label by source and target branch
+        uses: actions/github-script@v8
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+        with:
+          script: |
+            const number = Number(process.env.PR_NUMBER);
+            const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: number});
+            const labels = [];
+            const prefix = /^(feature|fix|chore|data|release)\//i.exec(pr.head.ref);
+            if (prefix) labels.push(prefix[1].toLowerCase());
+            if (pr.base.ref === 'dev') labels.push('deploy-dev');
+            if (pr.base.ref === 'master') labels.push('deploy-prod');
+            if (labels.length) {
+              await github.rest.issues.addLabels({...context.repo, issue_number: number, labels});
+            }

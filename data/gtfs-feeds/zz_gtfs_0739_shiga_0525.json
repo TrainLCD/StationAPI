@@ -1,0 +1,14 @@
+{
+  "name": "甲賀市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kokacity/feeds/sinaicommunitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kokacity*sinaicommunitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1305,
+  "company": {
+    "name": "甲賀市",
+    "name_full": "甲賀市",
+    "kana": "コウカシ",
+    "english": "Koka City",
+    "url": "http://www.city.koka.lg.jp/1981.htm"
+  }
+}

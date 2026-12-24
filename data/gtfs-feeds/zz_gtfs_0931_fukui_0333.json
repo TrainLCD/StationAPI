@@ -1,0 +1,14 @@
+{
+  "name": "大野市営バス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/onoshiei_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1471,
+  "company": {
+    "name": "大野市",
+    "name_full": "大野市",
+    "kana": "オオノシ",
+    "english": "Ono City",
+    "url": "https://www.city.ono.fukui.jp/kurashi/douro-kotsu/bus/index.html"
+  }
+}

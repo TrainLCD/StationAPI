@@ -1,0 +1,14 @@
+{
+  "name": "北川村営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitagawavillage/feeds/GTFS-Kitagawavill_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitagawavillage*GTFS-Kitagawavill_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1505,
+  "company": {
+    "name": "北川村",
+    "name_full": "北川村",
+    "kana": "キタガワムラ",
+    "english": "Kitagawa Village",
+    "url": "http://www.kitagawamura.jp/life/dtl.php?hdnKey=932"
+  }
+}

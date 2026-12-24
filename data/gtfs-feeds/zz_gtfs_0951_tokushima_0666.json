@@ -1,0 +1,14 @@
+{
+  "name": "松茂町地域コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/matsushigetown/feeds/matsushigetownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=matsushigetown*matsushigetownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1491,
+  "company": {
+    "name": "松茂町",
+    "name_full": "松茂町",
+    "kana": "マツシゲチョウ",
+    "english": "Matsushige Town",
+    "url": "https://www.town.matsushige.tokushima.jp/docs/2023032400011/"
+  }
+}

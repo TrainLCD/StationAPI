@@ -1,0 +1,14 @@
+{
+  "name": "いの町営バス「本川地区」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/inotown/feeds/GTFS-Inotown_HongawaArea/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=inotown*GTFS-Inotown_HongawaArea",
+  "license": "CC BY 4.0",
+  "company_cd": 1516,
+  "company": {
+    "name": "いの町",
+    "name_full": "いの町",
+    "kana": "イノチョウ",
+    "english": "Ino Town",
+    "url": "https://www.town.ino.kochi.jp/kurashi/traffic/"
+  }
+}

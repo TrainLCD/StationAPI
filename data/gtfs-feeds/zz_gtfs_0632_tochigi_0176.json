@@ -1,0 +1,14 @@
+{
+  "name": "壬生町コミュニティバス「みぶーぶ」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/mibutown/feeds/mibubu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=mibutown*mibubu",
+  "license": "CC BY 4.0",
+  "company_cd": 1217,
+  "company": {
+    "name": "壬生町",
+    "name_full": "壬生町",
+    "kana": "ミブマチ",
+    "english": "Mibu Town",
+    "url": "https://www.town.mibu.tochigi.jp/docs/2023012800015/"
+  }
+}

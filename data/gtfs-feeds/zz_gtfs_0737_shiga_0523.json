@@ -1,0 +1,7 @@
+{
+  "name": "草津守山栗東くるっとバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/moriyamacity/feeds/kuruttobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=moriyamacity*kuruttobus",
+  "license": "CC BY 4.0",
+  "company_cd": 190
+}

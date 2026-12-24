@@ -1,0 +1,14 @@
+{
+  "name": "宿毛市 沖の島循環バス(ゆるりんバス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sukumocity/feeds/GTFS-Sukumocity_Yururinbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sukumocity*GTFS-Sukumocity_Yururinbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1525,
+  "company": {
+    "name": "宿毛市",
+    "name_full": "宿毛市",
+    "kana": "スクモシ",
+    "english": "Sukumo City",
+    "url": "https://www.city.sukumo.kochi.jp/01/10/"
+  }
+}

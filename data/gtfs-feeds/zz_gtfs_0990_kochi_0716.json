@@ -1,0 +1,14 @@
+{
+  "name": "四万十交通(川奥～佐賀線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shimanto-kotsu/feeds/GTFS-Shimantotraffic_Feederbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shimanto-kotsu*GTFS-Shimantotraffic_Feederbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1523,
+  "company": {
+    "name": "四万十交通",
+    "name_full": "株式会社四万十交通",
+    "kana": "シマントコウツウ",
+    "english": "Shimanto Kotsu",
+    "url": "http://konankanko.jp/"
+  }
+}

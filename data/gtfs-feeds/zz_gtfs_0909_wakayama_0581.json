@@ -1,0 +1,14 @@
+{
+  "name": "龍神自動車",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ryujinbus/feeds/ryujinbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ryujinbus*ryujinbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1447,
+  "company": {
+    "name": "龍神自動車",
+    "name_full": "龍神自動車株式会社",
+    "kana": "リュウジンジドウシャ",
+    "english": "Ryujin Jidosha",
+    "url": "https://www.ryujinbus.com/routebus/"
+  }
+}

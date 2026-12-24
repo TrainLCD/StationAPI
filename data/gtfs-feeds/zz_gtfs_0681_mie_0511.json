@@ -1,0 +1,14 @@
+{
+  "name": "名張市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nabaricity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=nabaricity",
+  "license": "CC BY 4.0",
+  "company_cd": 1255,
+  "company": {
+    "name": "名張市",
+    "name_full": "三重県名張市",
+    "kana": "ナバリシ",
+    "english": "Nabari City",
+    "url": "https://www.city.nabari.lg.jp/020/085/100/index.html"
+  }
+}

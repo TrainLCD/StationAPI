@@ -1,0 +1,14 @@
+{
+  "name": "奈義町 なぎバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagitown/feeds/nagibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagitown*nagibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1225,
+  "company": {
+    "name": "奈義町",
+    "name_full": "奈義町",
+    "kana": "ナギチョウ",
+    "english": "Nagi Town",
+    "url": "https://www.town.nagi.okayama.jp/gyousei/kurashi/sumai/seikatsukankyou/nagibus.html"
+  }
+}

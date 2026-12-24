@@ -1,0 +1,14 @@
+{
+  "name": "南城市 Nバス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/3000020472158",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1282,
+  "company": {
+    "name": "南城市",
+    "name_full": "南城市",
+    "kana": "ナンジョウシ",
+    "english": "Nanjo City",
+    "url": "https://nbus-nanjo.jp/timetable/"
+  }
+}

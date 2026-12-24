@@ -1,0 +1,18 @@
+{
+  "name": "須崎市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-suzakicity/feeds/GTFS-Susakicity_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-suzakicity*GTFS-Susakicity_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1512,
+  "company": {
+    "name": "須崎市",
+    "name_full": "須崎市",
+    "kana": "スサキシ",
+    "english": "Susaki City",
+    "url": "https://www.city.susaki.lg.jp/life/detail.php?hdnKey=3386"
+  },
+  "stop_prefecture_fallbacks": {
+    "21528_01": 39,
+    "21521_01": 39
+  }
+}

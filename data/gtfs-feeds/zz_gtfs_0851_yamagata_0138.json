@@ -1,0 +1,14 @@
+{
+  "name": "南陽市内循環バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nanyocity/feeds/NanyoCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nanyocity*NanyoCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1400,
+  "company": {
+    "name": "南陽市",
+    "name_full": "南陽市",
+    "kana": "ナンヨウシ",
+    "english": "Nanyo City",
+    "url": "http://www.city.nanyo.yamagata.jp/bus/"
+  }
+}

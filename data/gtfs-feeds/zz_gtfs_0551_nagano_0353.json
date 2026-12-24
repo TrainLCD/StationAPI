@@ -1,0 +1,14 @@
+{
+  "name": "長野市営バス・循環バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/naganocity/feeds/shiei_noriaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=naganocity*shiei_noriaibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1150,
+  "company": {
+    "name": "長野市",
+    "name_full": "長野市",
+    "kana": "ナガノシ",
+    "english": "Nagano City",
+    "url": "https://www.city.nagano.nagano.jp/kotsu/menu/2/1/index.html"
+  }
+}

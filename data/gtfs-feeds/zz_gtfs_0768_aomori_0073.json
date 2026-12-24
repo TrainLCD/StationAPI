@@ -1,0 +1,14 @@
+{
+  "name": "七戸町コミュニティバス・シャトルバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shichinohetown/feeds/shichinohe_community-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shichinohetown*shichinohe_community-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1331,
+  "company": {
+    "name": "七戸町",
+    "name_full": "七戸町",
+    "kana": "シチノヘマチ",
+    "english": "Shichinohe Town",
+    "url": "http://www.town.shichinohe.lg.jp/"
+  }
+}

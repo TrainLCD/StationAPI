@@ -1,0 +1,14 @@
+{
+  "name": "観音寺市のりあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kanonjicity/feeds/kanonjishi-noriaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kanonjicity*kanonjishi-noriaibus",
+  "license": "CC0 1.0",
+  "company_cd": 1430,
+  "company": {
+    "name": "観音寺市",
+    "name_full": "観音寺市",
+    "kana": "カンオンジシ",
+    "english": "Kanonji City",
+    "url": "https://www.city.kanonji.kagawa.jp/soshiki/7/206.html"
+  }
+}

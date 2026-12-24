@@ -1,0 +1,14 @@
+{
+  "name": "秋田市マイタウン・バス、中心市街地循環バス(ぐるる)",
+  "url": "https://www.akita-bus.or.jp/~akita-gtfs/bus-akitacity.zip",
+  "source": "https://www.akita-bus.or.jp/pages/39/",
+  "license": "CC BY 4.0",
+  "company_cd": 1438,
+  "company": {
+    "name": "秋田市",
+    "name_full": "秋田市",
+    "kana": "アキタシ",
+    "english": "Akita City",
+    "url": "https://www.akitainfo.jp/sp/bus/"
+  }
+}

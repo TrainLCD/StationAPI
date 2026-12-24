@@ -1,0 +1,14 @@
+{
+  "name": "つるぎ町コミュニティーバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsurugitown/feeds/tsurugitownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsurugitown*tsurugitownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1488,
+  "company": {
+    "name": "つるぎ町",
+    "name_full": "つるぎ町",
+    "kana": "ツルギチョウ",
+    "english": "Tsurugi Town",
+    "url": "https://www.town.tokushima-tsurugi.lg.jp/fs/4/3/0/4/7/4/_/__3_____________.pdf"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "柳津町町民バス「ふれあい号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yanaizutown/feeds/yanaizutown-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yanaizutown*yanaizutown-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1237,
+  "company": {
+    "name": "柳津町",
+    "name_full": "柳津町",
+    "kana": "ヤナイヅマチ",
+    "english": "Yanaizu Town",
+    "url": "https://www.town.yanaizu.fukushima.jp/docs/2017121200026/"
+  }
+}

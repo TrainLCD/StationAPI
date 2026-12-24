@@ -1,0 +1,19 @@
+{
+  "name": "平戸市ふれあいバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hiradocity/feeds/fureaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hiradocity*fureaibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1321,
+  "company": {
+    "name": "平戸市",
+    "name_full": "平戸市",
+    "kana": "ヒラドシ",
+    "english": "Hirado City",
+    "url": "https://www.city.hirado.nagasaki.jp/kurashi/life/sumai/koutu/bus/bus01.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "72_0": 42,
+    "116_0": 42,
+    "120_0": 42
+  }
+}

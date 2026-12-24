@@ -4,7 +4,7 @@ use crate::{
         ipa::compute_ipa_cached,
     },
     model::{Station as ModelStation, TransportType as ModelTransportType},
-    use_case::dto::tts::to_tts_segments,
+    use_case::dto::fields::Fields,
 };
 
 impl From<TransportType> for i32 {
@@ -18,10 +18,15 @@ impl From<TransportType> for i32 {
 
 impl From<Station> for ModelStation {
     fn from(station: Station) -> Self {
-        let ipa = compute_ipa_cached(&station.station_name_k, station.station_name_r.as_deref());
-        let name_ipa = ipa.name_ipa.clone();
-        let name_roman_ipa = ipa.name_roman_ipa.clone();
-        let name_tts_segments = to_tts_segments(&ipa.tts_segments);
+        Self::project(station, &Fields::All)
+    }
+}
+
+impl ModelStation {
+    pub fn project(station: Station, fields: &Fields) -> Self {
+        let (name_ipa, name_roman_ipa, name_tts_segments) = fields.pronunciation(|| {
+            compute_ipa_cached(&station.station_name_k, station.station_name_r.as_deref())
+        });
         Self {
             id: station.station_cd as u32,
             group_id: station.station_g_cd as u32,
@@ -32,8 +37,19 @@ impl From<Station> for ModelStation {
             name_korean: station.station_name_ko,
             three_letter_code: station.three_letter_code,
             platform_code: station.platform_code,
-            lines: station.lines.into_iter().map(|line| line.into()).collect(),
-            line: station.line.map(|line| Box::new((*line).into())),
+            lines: if fields.has("lines") {
+                station
+                    .lines
+                    .into_iter()
+                    .map(|v| crate::model::Line::project(v, fields.child("lines")))
+                    .collect()
+            } else {
+                vec![]
+            },
+            line: station
+                .line
+                .filter(|_| fields.has("line"))
+                .map(|v| Box::new(crate::model::Line::project(*v, fields.child("line")))),
             prefecture_id: station.pref_cd as u32,
             postal_code: station.post,
             address: station.address,
@@ -42,16 +58,28 @@ impl From<Station> for ModelStation {
             opened_at: station.open_ymd,
             closed_at: station.close_ymd,
             status: station.e_status,
-            station_numbers: station
-                .station_numbers
-                .into_iter()
-                .map(|num| num.into())
-                .collect(),
+            station_numbers: if fields.has("stationNumbers") {
+                station
+                    .station_numbers
+                    .into_iter()
+                    .map(|v| v.into())
+                    .collect()
+            } else {
+                vec![]
+            },
             stop_condition: station.stop_condition.into(),
             distance: station.distance,
             track_distance_from_previous: station.track_distance_from_previous,
             has_train_types: Some(station.has_train_types),
-            train_type: station.train_type.map(|tt| Box::new((*tt).into())),
+            train_type: station
+                .train_type
+                .filter(|_| fields.has("trainType"))
+                .map(|v| {
+                    Box::new(crate::model::TrainType::project(
+                        *v,
+                        fields.child("trainType"),
+                    ))
+                }),
             transport_type: station.transport_type.into(),
             name_ipa,
             name_roman_ipa,

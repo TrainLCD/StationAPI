@@ -1,0 +1,14 @@
+{
+  "name": "島田市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shimadacity/feeds/shimada_combus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shimadacity*shimada_combus",
+  "license": "CC BY 4.0",
+  "company_cd": 1089,
+  "company": {
+    "name": "島田市コミュニティバス",
+    "name_full": "島田市コミュニティバス",
+    "kana": "シマダシコミュニティバス",
+    "english": "Shimada City Community Bus",
+    "url": "https://www.city.shimada.shizuoka.jp/kurashi/tetuduki/kotu-kuko/kotu/bus/"
+  }
+}

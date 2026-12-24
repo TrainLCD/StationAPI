@@ -1,0 +1,14 @@
+{
+  "name": "生駒市コミュニティバス「たけまる号」",
+  "url": "https://data.bodik.jp/dataset/f305e5a9-a0ee-4d71-8313-2cf7e25bc483/resource/bb299b6f-5560-417d-b183-6d11c0a55726/download",
+  "source": "https://data.bodik.jp/dataset/292095_1714108666",
+  "license": "CC BY 4.0",
+  "company_cd": 1314,
+  "company": {
+    "name": "生駒市",
+    "name_full": "生駒市",
+    "kana": "イコマシ",
+    "english": "Ikoma City",
+    "url": "https://www.city.ikoma.lg.jp/0000001201.html"
+  }
+}

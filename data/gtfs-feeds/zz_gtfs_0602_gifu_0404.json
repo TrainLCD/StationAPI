@@ -1,0 +1,14 @@
+{
+  "name": "関市地域バス(板取ふれあいバス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sekicity/feeds/itadorifureaibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sekicity*itadorifureaibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1190,
+  "company": {
+    "name": "関市",
+    "name_full": "関市",
+    "kana": "セキシ",
+    "english": "Seki City",
+    "url": "https://www.city.seki.lg.jp/0000018500.html"
+  }
+}

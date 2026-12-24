@@ -1,0 +1,14 @@
+{
+  "name": "日野町営バス",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/13.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1538,
+  "company": {
+    "name": "日野町",
+    "name_full": "日野町",
+    "kana": "ヒノチョウ",
+    "english": "Hino Town",
+    "url": "https://www.town.hino.tottori.jp/1351.htm"
+  }
+}

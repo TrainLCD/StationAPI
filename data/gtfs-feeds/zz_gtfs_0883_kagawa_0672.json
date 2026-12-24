@@ -1,0 +1,24 @@
+{
+  "name": "小豆島オリーブバス",
+  "url": "https://api-public.odpt.org/api/v4/files/odpt/ShodoshimaOliveBus/alllines.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/shodoshima_olive_bus_alllines",
+  "license": "CC BY 4.0",
+  "company_cd": 1426,
+  "company": {
+    "name": "小豆島オリーブバス",
+    "name_full": "小豆島オリーブバス株式会社",
+    "kana": "ショウドシマオリーブバス",
+    "english": "Shodoshima Olive Bus",
+    "url": "https://www.shodoshima-olive-bus.com/"
+  },
+  "stop_prefecture_fallbacks": {
+    "100201": 37,
+    "110201": 37,
+    "150101": 37,
+    "111201": 37,
+    "110202": 37,
+    "100291": 37,
+    "104201": 37,
+    "104202": 37
+  }
+}

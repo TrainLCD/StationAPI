@@ -1,0 +1,17 @@
+{
+  "name": "神戸市営バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "9000020281000",
+    "version": "20261119130838"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1568,
+  "company": {
+    "name": "神戸市バス",
+    "kana": "コウベシバス",
+    "english": "Kobe City Bus",
+    "url": "https://www.city.kobe.lg.jp/kurashi/access/kotsukyoku/index.html"
+  }
+}

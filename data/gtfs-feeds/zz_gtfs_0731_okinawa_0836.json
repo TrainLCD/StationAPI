@@ -1,0 +1,17 @@
+{
+  "name": "竹富島交通",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/4360002021665",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1300,
+  "company": {
+    "name": "竹富島交通",
+    "name_full": "有限会社竹富島交通",
+    "kana": "タケトミジマコウツウ",
+    "english": "Taketomijima Kotsu",
+    "url": "https://takekou.info/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S5759": 47
+  }
+}

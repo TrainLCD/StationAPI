@@ -1,0 +1,17 @@
+{
+  "name": "土佐市 ドラゴンバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tosacity/feeds/GTFS-Tosacity_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tosacity*GTFS-Tosacity_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1510,
+  "company": {
+    "name": "土佐市",
+    "name_full": "土佐市",
+    "kana": "トサシ",
+    "english": "Tosa City",
+    "url": "https://www.city.tosa.lg.jp/life/detail.php?hdnKey=5707"
+  },
+  "stop_prefecture_fallbacks": {
+    "8848_02": 39
+  }
+}

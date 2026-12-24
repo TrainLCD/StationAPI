@@ -1,0 +1,14 @@
+{
+  "name": "多治見市「ききょうバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tajimicity/feeds/kikyobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tajimicity*kikyobus",
+  "license": "CC BY 4.0",
+  "company_cd": 1203,
+  "company": {
+    "name": "多治見市",
+    "name_full": "多治見市",
+    "kana": "タジミシ",
+    "english": "Tajimi City",
+    "url": "https://www.city.tajimi.lg.jp/kurashi_tetsuduzuki/machizukuri/1005719/1005780/1005782/1005783.html"
+  }
+}

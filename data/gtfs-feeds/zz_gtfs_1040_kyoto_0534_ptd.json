@@ -1,0 +1,17 @@
+{
+  "name": "京丹波町コミュニティ",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "2625",
+    "version": "20261105141235"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1567,
+  "company": {
+    "name": "京丹波町コミュニティ",
+    "kana": "キョウタンバチョウコミュニティ",
+    "english": "Kyotamba Town Bus",
+    "url": "http://www.town.kyotamba.kyoto.jp/0000005124.html"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "鹿児島市営バス",
+  "url": "https://data.bodik.jp/dataset/a8d9d4cd-ee6d-4d79-98fe-6d37f046c537/resource/7e52d8fb-9a25-44ca-ad88-1f32bfb3d8b6/download/bus-kagoshimacity-kagoshima-jp.zip",
+  "source": "https://data.bodik.jp/dataset/462012_bus-kagoshimacity-kagoshima-jp",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 242,
+  "stop_prefecture_fallbacks": {
+    "538-2": 46,
+    "537-2": 46,
+    "538-1": 46,
+    "366-2": 46,
+    "540-1": 46,
+    "530-2": 46
+  }
+}

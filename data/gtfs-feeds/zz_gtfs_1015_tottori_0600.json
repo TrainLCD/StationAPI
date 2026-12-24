@@ -1,0 +1,18 @@
+{
+  "name": "琴浦町営バス(ことうらバス)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/8.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1540,
+  "company": {
+    "name": "琴浦町",
+    "name_full": "琴浦町",
+    "kana": "コトウラチョウ",
+    "english": "Kotoura Town",
+    "url": "https://www.town.kotoura.tottori.jp/docs/2017032400034/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S310900003000100": 31,
+    "S310900003000200": 31
+  }
+}

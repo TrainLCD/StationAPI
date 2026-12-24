@@ -1,0 +1,14 @@
+{
+  "name": "長電バス長野営業所管内",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-nagano/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagadenbus*nagadenbus-nagano",
+  "license": "CC BY 4.0",
+  "company_cd": 1149,
+  "company": {
+    "name": "長電バス",
+    "name_full": "長電バス株式会社",
+    "kana": "ナガデンバス",
+    "english": "Nagaden Bus",
+    "url": "https://www.nagadenbus.co.jp/"
+  }
+}

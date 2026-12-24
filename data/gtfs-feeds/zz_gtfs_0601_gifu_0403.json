@@ -1,0 +1,14 @@
+{
+  "name": "笠松町公共施設巡回町民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kasamatsutown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kasamatsutown*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1189,
+  "company": {
+    "name": "笠松町",
+    "name_full": "笠松町",
+    "kana": "カサマツチョウ",
+    "english": "Kasamatsu Town",
+    "url": "https://www.town.kasamatsu.gifu.jp/docs/2013022800051/"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "野々市市 のっティ・のんキー",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nonoichicity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nonoichicity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1352,
+  "company": {
+    "name": "野々市市",
+    "name_full": "野々市市",
+    "kana": "ノノイチシ",
+    "english": "Nonoichi City",
+    "url": "https://www.city.nonoichi.lg.jp/site/bus/268.html"
+  }
+}

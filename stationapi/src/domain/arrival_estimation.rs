@@ -432,7 +432,7 @@ pub fn segment_run_minutes(distance_m: f64, v_max_kmh: f64, params: &EstimationP
 }
 
 /// その駅に列車が停車するか判定する。端点(始点・終点)は常に停車扱い。
-fn is_stop(station: &Station, is_endpoint: bool) -> bool {
+pub(crate) fn is_stop(station: &Station, is_endpoint: bool) -> bool {
     if is_endpoint {
         return true;
     }

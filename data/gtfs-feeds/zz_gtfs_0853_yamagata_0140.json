@@ -1,0 +1,14 @@
+{
+  "name": "小国町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yamagata-ogunitown/feeds/OguniTown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yamagata-ogunitown*OguniTown",
+  "license": "CC BY 4.0",
+  "company_cd": 1402,
+  "company": {
+    "name": "小国町",
+    "name_full": "小国町",
+    "kana": "オグニマチ",
+    "english": "Oguni Town",
+    "url": "https://www.town.oguni.yamagata.jp/life/1/5/22/"
+  }
+}

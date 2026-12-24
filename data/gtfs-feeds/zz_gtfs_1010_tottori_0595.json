@@ -1,0 +1,14 @@
+{
+  "name": "三朝町営バス(みささサンサンバス)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/7.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1535,
+  "company": {
+    "name": "三朝町",
+    "name_full": "三朝町",
+    "kana": "ミササチョウ",
+    "english": "Misasa Town",
+    "url": "http://www.town.misasa.tottori.jp/315/319/1387/1715/29179.html"
+  }
+}

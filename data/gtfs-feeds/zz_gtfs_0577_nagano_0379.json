@@ -1,0 +1,14 @@
+{
+  "name": "諏訪市かりんちゃんバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/suwacity/feeds/karinchanbas/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=suwacity*karinchanbas",
+  "license": "CC BY 4.0",
+  "company_cd": 1170,
+  "company": {
+    "name": "諏訪市",
+    "name_full": "諏訪市",
+    "kana": "スワシ",
+    "english": "Suwa City",
+    "url": "https://www.city.suwa.lg.jp/site/bus/38613.html#sp_headline_0"
+  }
+}

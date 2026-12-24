@@ -1,0 +1,14 @@
+{
+  "name": "高知西南交通(まちなかぐるっと循環周遊バス(旧四万十あかめ号))",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-seinan-kotsu/feeds/GTFS-Seinantraffic_Akamego/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-seinan-kotsu*GTFS-Seinantraffic_Akamego",
+  "license": "CC BY 4.0",
+  "company_cd": 1498,
+  "company": {
+    "name": "高知西南交通",
+    "name_full": "高知西南交通株式会社",
+    "kana": "コウチセイナンコウツウ",
+    "english": "Kochi Seinan Kotsu",
+    "url": "http://www.kochi-seinan.co.jp/"
+  }
+}

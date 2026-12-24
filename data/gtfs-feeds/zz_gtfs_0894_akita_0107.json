@@ -1,0 +1,14 @@
+{
+  "name": "三種町ふれあいバス・巡回バス",
+  "url": "https://www.town.mitane.akita.jp/material/files/group/3/053481_bus-mitane-gtfs.zip",
+  "source": "https://www.town.mitane.akita.jp/soshikikarasagasu/kikakuseisakuka/2/opendate/3366.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1440,
+  "company": {
+    "name": "三種町",
+    "name_full": "三種町",
+    "kana": "ミタネチョウ",
+    "english": "Mitane Town",
+    "url": "https://www.town.mitane.akita.jp/soshikikarasagasu/kikakuseisakuka/1/860.html"
+  }
+}

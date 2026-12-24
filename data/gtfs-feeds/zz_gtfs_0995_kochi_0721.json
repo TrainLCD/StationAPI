@@ -1,0 +1,14 @@
+{
+  "name": "大月町まちなか循環線",
+  "url": "https://api.gtfs-data.jp/v2/organizations/otsukitown/feeds/GTFS-Otsukitown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=otsukitown*GTFS-Otsukitown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1527,
+  "company": {
+    "name": "大月町",
+    "name_full": "大月町",
+    "kana": "オオツキチョウ",
+    "english": "Otsuki Town",
+    "url": "https://www.town.otsuki.kochi.jp/life/dtl.php?hdnKey=1794"
+  }
+}

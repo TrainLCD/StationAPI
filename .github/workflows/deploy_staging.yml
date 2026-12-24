@@ -11,6 +11,7 @@ on:
       - "src/**"
       - "schema/**"
       - "scripts/compare_schema.py"
+      - "scripts/build_worker.py"
       - "stationapi/**"
       - "preprocessor/**"
       - "data/**"
@@ -28,11 +29,6 @@ env:
   # composite action の既定値と Makefile の WRANGLER_VERSION に揃えること。
   WRANGLER_VERSION: "4.125.0"
 
-# 同時に流れると、先に始まった古い版が後から上書きしうる。
-concurrency:
-  group: deploy-staging
-  cancel-in-progress: false
-
 jobs:
   deploy:
     name: Build and deploy to staging
@@ -41,6 +37,10 @@ jobs:
     # workflow_dispatch にはブランチ絞り込みが無いので、ここで塞ぐ。
     # push は on: branches で dev に限定済み。
     if: github.ref == 'refs/heads/dev'
+
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: true
 
     environment: staging
 
@@ -54,11 +54,12 @@ jobs:
       # 欠損したデータのまま staging へ出ていく。
       - uses: ./.github/actions/build-worker
         with:
+          ptd-hs-access-key: ${{ secrets.PTD_HS_ACCESS_KEY }}
           odpt-access-token: ${{ secrets.ODPT_ACCESS_TOKEN }}
           fail-on-missing-bus-feeds: "true"
           wrangler-version: ${{ env.WRANGLER_VERSION }}
 
-      # wrangler deploy は wrangler.jsonc の build.command (worker-build --release)
+      # wrangler deploy は wrangler.jsonc の build.command (python3 scripts/build_worker.py)
       # を必ず実行し、これを飛ばすフラグは無い。直前のビルドで generated/ が
       # 揃っているので、検証したのと同じ入力から同じ wasm が組み上がる。
       #

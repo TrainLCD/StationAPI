@@ -1,0 +1,14 @@
+{
+  "name": "長浜市西浅井おでかけワゴン",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nagahamacity/feeds/nishiazaiodekakewagon/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nagahamacity*nishiazaiodekakewagon",
+  "license": "CC BY 4.0",
+  "company_cd": 1309,
+  "company": {
+    "name": "長浜市",
+    "name_full": "長浜市",
+    "kana": "ナガハマシ",
+    "english": "Nagahama City",
+    "url": "https://www.city.nagahama.lg.jp/0000002296.html"
+  }
+}

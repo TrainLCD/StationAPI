@@ -1,0 +1,14 @@
+{
+  "name": "下呂市 げろバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/gerocity/feeds/gerobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=gerocity*gerobus",
+  "license": "CC BY 4.0",
+  "company_cd": 1207,
+  "company": {
+    "name": "下呂市",
+    "name_full": "下呂市",
+    "kana": "ゲロシ",
+    "english": "Gero City",
+    "url": "https://www.city.gero.lg.jp/soshiki/8/21022.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "佐野市営バス（さーのって号）",
+  "url": "https://www.city.sano.lg.jp/material/files/group/103/260401_133.zip",
+  "source": "https://www.city.sano.lg.jp/kurashi_gyosei/shiseijoho_nyusatsu/tokei_johokokai/1/8590.html",
+  "license": "CC BY 2.1",
+  "company_cd": 1213,
+  "company": {
+    "name": "佐野市生活路線バス「さーのって号」",
+    "name_full": "佐野市生活路線バス「さーのって号」",
+    "kana": "サノシセイカツロセンバスサーノッテゴウ",
+    "english": "Sano City Bus",
+    "url": "https://www.city.sano.lg.jp/kurashi_gyosei/kurashi_tetsuzuki/kotsu_bus/14496.html"
+  }
+}

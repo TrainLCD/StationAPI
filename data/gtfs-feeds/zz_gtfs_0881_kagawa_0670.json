@@ -1,0 +1,23 @@
+{
+  "name": "琴参バス(坂出路線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kotosan/feeds/sakaide-local/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kotosan*sakaide-local",
+  "license": "CC BY 4.0",
+  "company_cd": 1424,
+  "company": {
+    "name": "琴参バス",
+    "name_full": "琴参バス株式会社",
+    "kana": "コトサンバス",
+    "english": "Kotosan Bus",
+    "url": "https://www.kotosan.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "65_02": 37,
+    "65_01": 37,
+    "64_02": 37,
+    "66_01": 37,
+    "63_02": 37,
+    "64_01": 37,
+    "63_01": 37
+  }
+}

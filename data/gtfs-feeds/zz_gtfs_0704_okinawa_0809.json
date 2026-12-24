@@ -1,0 +1,17 @@
+{
+  "name": "東京バス（沖縄営業所）",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/7011501003070",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1276,
+  "company": {
+    "name": "東京バス",
+    "name_full": "東京バス株式会社",
+    "kana": "トウキョウバス",
+    "english": "Tokyo Bus",
+    "url": "http://www.tokyobus.jp/okinawa/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S5399": 47
+  }
+}

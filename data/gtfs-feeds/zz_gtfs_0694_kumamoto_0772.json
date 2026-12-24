@@ -1,0 +1,15 @@
+{
+  "name": "熊本都市バス",
+  "url": "https://km.bus-vision.jp/gtfs/toshibus/gtfsFeed",
+  "source": "https://km.bus-vision.jp/kumamoto/view/opendataKuma.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1267,
+  "company": {
+    "name": "熊本都市バス",
+    "name_full": "熊本都市バス",
+    "kana": "クマモトトシバス",
+    "english": "Kumamoto Toshi Bus",
+    "url": "https://www.kumamoto-toshibus.co.jp/"
+  }
+}

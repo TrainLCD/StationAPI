@@ -1,0 +1,14 @@
+{
+  "name": "小菅村営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kosugevillage/feeds/kosugesoneibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kosugevillage*kosugesoneibus",
+  "license": "CC0 1.0",
+  "company_cd": 1467,
+  "company": {
+    "name": "小菅村",
+    "name_full": "小菅村役場",
+    "kana": "コスゲムラ",
+    "english": "Kosuge Village",
+    "url": "http://www.vill.kosuge.yamanashi.jp/"
+  }
+}

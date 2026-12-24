@@ -1,0 +1,15 @@
+{
+  "name": "池田町民バス「なかま号」(福井)",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/gtfs_fukui_ikedacho_com.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1475,
+  "company": {
+    "name": "池田町",
+    "name_full": "池田町",
+    "kana": "イケダチョウ",
+    "english": "Ikeda Town",
+    "url": "https://www.town.ikeda.fukui.jp/"
+  }
+}

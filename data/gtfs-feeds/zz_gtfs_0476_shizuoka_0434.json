@@ -1,0 +1,14 @@
+{
+  "name": "藤枝市自主運行バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/fujiedacity/feeds/gtfsfjed/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=fujiedacity*gtfsfjed",
+  "license": "CC BY 4.0",
+  "company_cd": 1091,
+  "company": {
+    "name": "藤枝市",
+    "name_full": "藤枝市",
+    "kana": "フジエダシ",
+    "english": "Fujieda City",
+    "url": "https://www.city.fujieda.shizuoka.jp/benri/bus/bustimetable.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "東みよし町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/higashimiyoshitown/feeds/higashimiyoshitownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=higashimiyoshitown*higashimiyoshitownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1490,
+  "company": {
+    "name": "東みよし町",
+    "name_full": "東みよし町",
+    "kana": "ヒガシミヨシチョウ",
+    "english": "Higashimiyoshi Town",
+    "url": "https://www.town.higashimiyoshi.lg.jp/docs/984.html"
+  }
+}

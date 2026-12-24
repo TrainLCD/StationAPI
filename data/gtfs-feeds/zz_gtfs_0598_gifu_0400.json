@@ -1,0 +1,14 @@
+{
+  "name": "山県市自主運行バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/gifu-yamagatacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=gifu-yamagatacity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1186,
+  "company": {
+    "name": "山県市",
+    "name_full": "山県市",
+    "kana": "ヤマガタシ",
+    "english": "Yamagata City",
+    "url": "https://www.city.yamagata.gifu.jp/soshiki/kikaku/22812.html"
+  }
+}

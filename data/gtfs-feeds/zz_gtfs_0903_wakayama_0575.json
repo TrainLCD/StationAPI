@@ -1,0 +1,15 @@
+{
+  "name": "和歌山バス那賀",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/wakayamabusnaga/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/wakayama/view/opendataWaka.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1442,
+  "company": {
+    "name": "和歌山バス那賀",
+    "name_full": "和歌山バス那賀株式会社",
+    "kana": "ワカヤマバスナガ",
+    "english": "Wakayama Bus Naga",
+    "url": "https://wakayamabusnaga.com/"
+  }
+}

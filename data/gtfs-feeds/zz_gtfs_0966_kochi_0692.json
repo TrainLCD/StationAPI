@@ -1,0 +1,14 @@
+{
+  "name": "高知駅前観光 空港連絡バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-ekimae-kanko/feeds/GTFS-Ekimae_Airportbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-ekimae-kanko*GTFS-Ekimae_Airportbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1502,
+  "company": {
+    "name": "高知駅前観光",
+    "name_full": "株式会社高知駅前観光",
+    "kana": "コウチエキマエカンコウ",
+    "english": "Kochi Ekimae Kanko",
+    "url": "https://kochiekimaekanko.jp/"
+  }
+}

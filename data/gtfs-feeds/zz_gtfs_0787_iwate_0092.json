@@ -1,0 +1,14 @@
+{
+  "name": "奥州市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/oshucity/feeds/bus-oshucity-iwate-jp/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=oshucity*bus-oshucity-iwate-jp",
+  "license": "CC BY 4.0",
+  "company_cd": 1346,
+  "company": {
+    "name": "奥州市",
+    "name_full": "奥州市",
+    "kana": "オウシュウシ",
+    "english": "Oshu City",
+    "url": "https://www.city.oshu.iwate.jp/site/kanko/40210.html"
+  }
+}

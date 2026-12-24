@@ -1,0 +1,28 @@
+{
+  "name": "臼津交通",
+  "url": "https://data.bodik.jp/dataset/af52f355-1e78-405c-9d89-9df309bbb30f/resource/76e548c5-617e-4273-81f7-23499ec3aafe/download/gtfs03_kyushinkotsu.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs03_kyushinkotsu",
+  "license": "CC BY 4.0",
+  "company_cd": 1368,
+  "company": {
+    "name": "臼津交通",
+    "name_full": "臼津交通",
+    "kana": "キュウシンコウツウ",
+    "english": "Kyushin Kotsu",
+    "url": "https://www.oitabus.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "5541 9": 44,
+    "5542 9": 44,
+    "5583 9": 44,
+    "5588 9": 44,
+    "5589 9": 44,
+    "5577 9": 44,
+    "5048 9": 44,
+    "5539 9": 44,
+    "5585 9": 44,
+    "5569 9": 44,
+    "5569 2": 44,
+    "5589 1": 44
+  }
+}

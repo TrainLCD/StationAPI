@@ -1,0 +1,14 @@
+{
+  "name": "日本交通",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/1.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1533,
+  "company": {
+    "name": "日本交通",
+    "name_full": "日本交通",
+    "kana": "ニホンコウツウ",
+    "english": "Nihon Kotsu",
+    "url": "http://www.nihonkotsu.jp/"
+  }
+}

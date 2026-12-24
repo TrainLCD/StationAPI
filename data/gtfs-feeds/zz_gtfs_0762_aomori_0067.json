@@ -1,0 +1,23 @@
+{
+  "name": "下北交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shimoko/feeds/shimokitakotsu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shimoko*shimokitakotsu",
+  "license": "CC BY 4.0",
+  "company_cd": 1325,
+  "company": {
+    "name": "下北交通",
+    "name_full": "下北交通株式会社",
+    "kana": "シモキタコウツウ",
+    "english": "Shimokita Kotsu",
+    "url": "https://shimoko.jp/?page_id=58"
+  },
+  "stop_prefecture_fallbacks": {
+    "288_01": 2,
+    "186_01": 2,
+    "195_01": 2,
+    "205_01": 2,
+    "288_02": 2,
+    "279_01": 2,
+    "195_02": 2
+  }
+}

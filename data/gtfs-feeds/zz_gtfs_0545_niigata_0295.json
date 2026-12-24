@@ -1,0 +1,14 @@
+{
+  "name": "上越市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/joetsucity/feeds/joetsu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=joetsucity*joetsu",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 1148,
+  "company": {
+    "name": "上越市市営バス",
+    "name_full": "上越市市営バス",
+    "kana": "ジョウエツシシエイバス",
+    "english": "Joetsu City Bus",
+    "url": "https://www.city.joetsu.niigata.jp"
+  }
+}

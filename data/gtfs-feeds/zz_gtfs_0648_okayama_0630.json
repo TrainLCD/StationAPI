@@ -1,0 +1,14 @@
+{
+  "name": "新見市営バス(路線バス・ふれあいバス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/niimicity/feeds/niimishieibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=niimicity*niimishieibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1230,
+  "company": {
+    "name": "新見市",
+    "name_full": "新見市",
+    "kana": "ニイミシ",
+    "english": "Niimi City",
+    "url": "https://www.city.niimi.okayama.jp/kurashi/kurashi_detail/index/8.html"
+  }
+}

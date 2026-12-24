@@ -1,0 +1,14 @@
+{
+  "name": "南部公共バス(南信州公共交通システム)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-Nanbu-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-Nanbu-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1173,
+  "company": {
+    "name": "下伊那南部地域公共交通対策協議会",
+    "name_full": "下伊那南部地域公共交通対策協議会",
+    "kana": "シモイナナンブチイキコウキョウコウツウタイサクキョウギカイ",
+    "english": "Shimoina Southern Regional Public Transportation Council",
+    "url": "http://www.town.anan.nagano.jp/no_information/nanbu-bus/664/"
+  }
+}

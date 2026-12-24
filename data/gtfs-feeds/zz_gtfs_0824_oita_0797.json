@@ -1,0 +1,14 @@
+{
+  "name": "臼杵市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/bf767ad7-4651-42f8-a9b1-78874542e046/resource/95513da5-7317-4b97-911a-5df29d387900/download/gtfs11_combus06_usuki.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs11_communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1373,
+  "company": {
+    "name": "臼杵市",
+    "name_full": "臼杵市",
+    "kana": "ウスキシ",
+    "english": "Usuki City",
+    "url": "https://www.city.usuki.oita.jp/"
+  }
+}

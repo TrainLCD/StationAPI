@@ -1,0 +1,14 @@
+{
+  "name": "上八万コミュニティバス(徳島市)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tokushimacity/feeds/kamihachimanbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tokushimacity*kamihachimanbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1485,
+  "company": {
+    "name": "上八万バス運営委員会",
+    "name_full": "上八万バス運営委員会",
+    "kana": "カミハチマンバスウンエイイインカイ",
+    "english": "Kamihachiman Bus Operating Committee",
+    "url": "https://www.city.tokushima.tokushima.jp/smph/kurashi/koutsu/kotsu/jishuunko_bus/kamihachiman_komibas.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "菊川市コミュニティバス",
+  "url": "https://opendata.pref.shizuoka.jp/dataset/fuji-942/resource/105743/gtfs_%E8%8F%8A%E5%B7%9D%E5%B8%82%E3%82%B3%E3%83%9F%E3%83%A5%E3%83%8B%E3%83%86%E3%82%A3%E3%83%90%E3%82%B92026_4_1.zip",
+  "source": "https://opendata.pref.shizuoka.jp/dataset/fuji-942.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1094,
+  "company": {
+    "name": "菊川市コミュニティバス",
+    "name_full": "菊川市コミュニティバス",
+    "kana": "キクガワシコミュニティバス",
+    "english": "Kikugawa City Community Bus",
+    "url": "http://www.city.kikugawa.shizuoka.jp/chiikishien/communitybus.html"
+  }
+}

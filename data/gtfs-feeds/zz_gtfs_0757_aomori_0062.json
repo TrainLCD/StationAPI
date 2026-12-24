@@ -1,0 +1,17 @@
+{
+  "name": "青森市バス、ねぶたん号",
+  "url": "https://api-public.odpt.org/api/v4/files/odpt/UrbanDevelopment_AomoriCity/AllLines.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/urban_development_aomori_city_all_lines",
+  "license": "CC BY 4.0",
+  "company_cd": 1323,
+  "company": {
+    "name": "青森市",
+    "name_full": "青森市",
+    "kana": "アオモリシ",
+    "english": "Aomori City",
+    "url": "http://www.city.aomori.aomori.jp/kurashi_kankyo/koutsuu/1002259/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "9808_03": 2
+  }
+}

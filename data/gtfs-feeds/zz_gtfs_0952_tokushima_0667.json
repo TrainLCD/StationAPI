@@ -1,0 +1,14 @@
+{
+  "name": "海陽町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kaiyotown/feeds/kaiyotownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kaiyotown*kaiyotownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1492,
+  "company": {
+    "name": "海陽町",
+    "name_full": "海陽町",
+    "kana": "カイヨウチョウ",
+    "english": "Kaiyo Town",
+    "url": "https://www.town.kaiyo.lg.jp/docs/2020021400014/"
+  }
+}

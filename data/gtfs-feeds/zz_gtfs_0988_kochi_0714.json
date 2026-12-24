@@ -1,0 +1,14 @@
+{
+  "name": "日高村「周遊バス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hidakavillage/feeds/GTFS-Hidakavill_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hidakavillage*GTFS-Hidakavill_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1522,
+  "company": {
+    "name": "日高村",
+    "name_full": "日高村",
+    "kana": "ヒダカムラ",
+    "english": "Hidaka Village",
+    "url": "https://www.vill.hidaka.kochi.jp/kurashi/child_category_free_page.cgi?SITE_ID=1&CATEGORY_ID=3&CATEGORY_ID2=9&CATEGORY_ID3=6&CATEGORY_ID4=1&FREE_PAGE_ID=22"
+  }
+}

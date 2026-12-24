@@ -1,0 +1,14 @@
+{
+  "name": "郡上市自主運行バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/gujocity/feeds/citybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=gujocity*citybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1193,
+  "company": {
+    "name": "郡上市",
+    "name_full": "郡上市",
+    "kana": "グジョウシ",
+    "english": "Gujo City",
+    "url": "https://www.city.gujo.gifu.jp/life/servicebus/"
+  }
+}
