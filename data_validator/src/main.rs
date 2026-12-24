@@ -1,5 +1,5 @@
 use core::panic;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use csv::{ReaderBuilder, StringRecord};
@@ -108,10 +108,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
 
-    let station_groups: HashSet<i32> = station_records
+    let mut rdr = ReaderBuilder::new().from_path(data_path.join("5!station_station_types.csv"))?;
+    let records: Vec<StringRecord> = rdr.records().collect::<Result<_, _>>()?;
+    let station_groups: HashMap<&str, i32> = station_records
         .iter()
-        .map(|r| r[1].parse().unwrap())
+        .map(|r| {
+            (
+                &r[STATIONS_COL_STATION_CD],
+                r[STATIONS_COL_STATION_G_CD].parse().unwrap(),
+            )
+        })
         .collect();
+    let mut service_groups = HashSet::new();
+    let mut stops = HashSet::new();
+    for row in &records {
+        let (Ok(ty), Ok(group)) = (row[2].parse::<i32>(), row[3].parse::<i32>()) else {
+            continue;
+        };
+        service_groups.insert((ty, group));
+        if &row[4] != "1" {
+            if let Some(&station_group) = station_groups.get(&row[1]) {
+                stops.insert((ty, station_group));
+            }
+        }
+    }
+
     let mut seen = HashSet::new();
     for rule in stationapi::domain::service_rules::parse_service_rules(&std::fs::read_to_string(
         data_path.join("route_service_rules.csv"),
@@ -125,46 +146,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "duplicate service rule"
         );
         assert!(
-            rule.boarding_wait_seconds.is_none_or(|s| s >= 0),
+            rule.boarding_wait_seconds.is_none_or(|w| w >= 0),
             "negative wait"
         );
+        assert!(
+            rule.manual_direction.is_none() || rule.requires_timetable,
+            "manual direction on automatically routed service {}",
+            rule.type_cd
+        );
+        if let Some(group) = rule.line_group_id {
+            assert!(
+                service_groups.contains(&(rule.type_cd, group)),
+                "unknown service rule group"
+            );
+        }
     }
     let mut seen = HashSet::new();
     for rule in stationapi::domain::service_rules::parse_stop_rules(&std::fs::read_to_string(
         data_path.join("route_stop_rules.csv"),
     )?)? {
+        let key = (rule.type_cd, rule.station_group_id);
         assert!(
             type_ids.contains(&(rule.type_cd as u32)),
             "unknown stop rule type"
         );
-        assert!(
-            station_groups.contains(&rule.station_group_id),
-            "unknown stop rule group"
-        );
-        assert!(
-            seen.insert((rule.type_cd, rule.station_group_id)),
-            "duplicate stop rule"
-        );
+        assert!(stops.contains(&key), "no matching stop for rule {key:?}");
+        assert!(seen.insert(key), "duplicate stop rule {key:?}");
     }
 
-    let mut rdr = ReaderBuilder::new().from_path(data_path.join("5!station_station_types.csv"))?;
-    let records: Vec<StringRecord> = rdr.records().collect::<Result<Vec<_>, _>>()?;
-
-    for rule in stationapi::domain::service_rules::parse_service_rules(&std::fs::read_to_string(
-        data_path.join("route_service_rules.csv"),
-    )?)? {
-        if let Some(group) = rule.line_group_id {
-            assert!(
-                records
-                    .iter()
-                    .any(
-                        |r| r.get(2).and_then(|v| v.parse::<i32>().ok()) == Some(rule.type_cd)
-                            && r.get(3).and_then(|v| v.parse::<i32>().ok()) == Some(group)
-                    ),
-                "unknown service rule group"
-            );
-        }
-    }
     for record in &records {
         let line = || record.iter().collect::<Vec<&str>>().join(",");
 

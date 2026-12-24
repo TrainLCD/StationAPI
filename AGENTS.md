@@ -67,6 +67,7 @@ Before editing queries, indexes, or data processing, read the relevant sections 
 - **GraphQL field selection** – Each root field gets its own projection. Use the selected child fields when converting nested DTOs or adding presentation-only data. Keep lookups and validation that determine row membership, order, or a requested calculation even when their intermediate values are not returned. Non-GraphQL callers default to all fields. Compare a projected query with full enrichment when changing dependencies.
 - Use the spatial grid for coordinate lookups. Preserve rail-first ordering when transport type is omitted and break distance ties by station ID.
 - Slice `trainRoute` stops before enrichment. Preserve the default `Legacy` model and keep rail `Estimated` results consistent with `estimateArrivalTimes`.
+- For `routeTypes` and `connectedRoutes.legs.trainTypes`, check the stored service direction and endpoint pickup/drop-off rules before deduplication. Keep eligible timetable-only services selectable. Use `manual_direction` only for verified one-way patterns excluded from automatic search. See [the directional audit](docs/route-service-audit.md#手動候補の乗降制約).
 - Changes to the published contract require coordinated updates to `schema/public.graphql`, the async-graphql types in `src/graphql/`, and, when the shape of a value changes, `stationapi/src/model.rs` and the DTO conversions.
 
 ## Preserve Existing Behavior When Fixing Bugs

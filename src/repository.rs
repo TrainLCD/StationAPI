@@ -2001,6 +2001,110 @@ mod tests {
     }
 
     #[test]
+    fn manual_route_types_respect_directional_stop_rules() {
+        const SEIBU_SHINJUKU: u32 = 2200701;
+        const TAKADANOBABA: u32 = 1130210;
+        const HAIJIMA: u32 = 1131506;
+        let schema = crate::graphql::build_schema(crate::interactor());
+        // Both directions, including the legal counterpart to each restricted ride.
+        // (station groups A and B, service group, selectable A→B, selectable B→A)
+        for (a, b, group, ab, ba) in [
+            (SEIBU_SHINJUKU, TAKADANOBABA, 216, false, false),
+            (TAKADANOBABA, HAIJIMA, 216, true, true),
+            (SEIBU_SHINJUKU, HAIJIMA, 216, true, true),
+            (HAIJIMA, 2200807, 216, false, true), // 西武立川
+            // S-TRAIN weekdays and holidays.
+            (2800622, 2200106, 406, true, false),  // 豊洲・練馬
+            (2800622, 1130225, 406, false, false), // 豊洲・有楽町
+            (1130212, 2800217, 92, false, true),   // 池袋・新宿三丁目
+            // Keio Liner and Mt.TAKAO (two different patterns of type 510).
+            (1130208, 2400134, 65, true, true), // 新宿・京王八王子
+            (2400134, 2400133, 65, false, true), // 京王八王子・北野
+            (1130616, 2400210, 66, false, true), // 橋本・南大沢
+            (2400304, 2400133, 1188, false, true), // めじろ台・北野
+            (1130208, 2400106, 65, false, false), // 新宿・明大前
+            (1130208, 2400307, 758, true, false), // 新宿・高尾山口
+            (1130208, 2400307, 759, false, true),
+            // Wing, TJ and TH.
+            (2700508, 2700145, 80, false, false), // 三浦海岸・横須賀中央
+            (2700508, 1130103, 80, true, false),  // 三浦海岸・品川
+            (1130103, 1130105, 81, false, false), // 品川・横浜
+            (1130105, 2700509, 81, true, false),  // 横浜・三崎口
+            (1130212, 1131805, 241, true, false), // 池袋・小川町
+            (1130212, 1131805, 242, false, false),
+            (1130212, 2100130, 242, false, true), // 池袋・森林公園
+            (1131912, 2100230, 385, false, false), // 久喜・東武動物公園
+            (2800211, 2800113, 385, true, false), // 霞ケ関・虎ノ門ヒルズ
+            // Keihan restrictions must not affect Ainokaze, also type 412.
+            (3300401, 3300101, 1018, false, true), // 出町柳・三条
+            (3300140, 3300139, 1018, false, true), // 淀屋橋・北浜
+            (3300120, 3300123, 1019, true, false), // 枚方市・香里園
+            (100918, 1141548, 965, true, true),    // 金沢・石動
+            // 松浦鉄道の快速は中里で佐世保方面のみ一部停車。
+            (9991130, 9991138, 1310, true, false), // 佐々・中里
+            (9991138, 1191814, 1310, true, false), // 中里・佐世保
+            (9991130, 1191814, 1310, true, true),  // 佐々・佐世保
+            // Select the right pattern before merging equivalent stopping patterns.
+            (1190341, 1192411, 1196, true, false), // 熊本・三角
+            (1190341, 1192411, 1197, false, true),
+            (1190101, 1190640, 1198, true, false), // 博多・別府
+            (1190101, 1190640, 1199, false, true),
+            (9934014, 2700509, 1207, true, false), // 印西牧の原・三崎口
+            (1132015, 1131331, 1208, true, false), // 柏・船橋
+            (1141101, 1151211, 1210, false, true), // 近鉄名古屋・鳥羽
+            (1141101, 1151008, 1211, true, false), // 近鉄名古屋・松阪
+        ] {
+            for (from, to, selectable) in [(a, b, ab), (b, a, ba)] {
+                let query = format!(
+                    r#"{{
+                    routeTypes(fromStationGroupId: {from}, toStationGroupId: {to}) {{
+                        trainTypes {{ groupId }}
+                    }}
+                    connectedRoutes(fromStationGroupId: {from}, toStationGroupId: {to}) {{
+                        legs {{ recommendedGroupId trainTypes {{ groupId }} }}
+                    }}
+                }}"#
+                );
+                let response = block_on(schema.execute(query));
+                assert!(response.errors.is_empty(), "{:?}", response.errors);
+                let data = response.data.into_json().unwrap();
+                let check = |types: &serde_json::Value| {
+                    let groups: Vec<_> = types
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|t| t["groupId"].as_u64().unwrap())
+                        .collect();
+                    assert_eq!(
+                        groups.contains(&group),
+                        selectable,
+                        "{from} → {to} group {group}: {groups:?}"
+                    );
+                    if group == 1310 {
+                        assert!(groups.contains(&1_000_099_911));
+                    }
+                    if (a, b) == (SEIBU_SHINJUKU, TAKADANOBABA) {
+                        assert_eq!(groups, [210, 211, 215]);
+                    }
+                };
+                check(&data["routeTypes"]["trainTypes"]);
+                let mut direct = 0;
+                for route in data["connectedRoutes"].as_array().unwrap() {
+                    if let [leg] = route["legs"].as_array().unwrap().as_slice() {
+                        direct += 1;
+                        check(&leg["trainTypes"]);
+                        assert_ne!(leg["recommendedGroupId"], group);
+                        if (a, b) == (SEIBU_SHINJUKU, TAKADANOBABA) {
+                            assert_eq!(leg["recommendedGroupId"], 210);
+                        }
+                    }
+                }
+                assert!(direct > 0, "no direct route for {from} → {to}");
+            }
+        }
+    }
+
+    #[test]
     fn timetable_required_services_stay_selectable_but_do_not_create_routes() {
         use stationapi::domain::service_rules::service_rule;
         let params = stationapi::domain::arrival_estimation::routing_estimation_params();

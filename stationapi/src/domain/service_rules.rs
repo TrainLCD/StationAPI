@@ -2,12 +2,22 @@
 use super::entity::station::Station;
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
+
+/// Direction relative to the group's stored station order, independent of 上り/下り.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ManualDirection {
+    Forward,
+    Reverse,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct ServiceRule {
     pub type_cd: i32,
     pub line_group_id: Option<i32>,
     pub requires_timetable: bool,
     pub boarding_wait_seconds: Option<i32>,
+    pub manual_direction: Option<ManualDirection>,
 }
 #[derive(Clone, Debug, Deserialize)]
 pub struct StopRule {
@@ -78,6 +88,20 @@ pub fn alight_allowed(station: &Station, forward: bool) -> bool {
         }
     })
 }
+/// One-way patterns can have no restricted stops, or share a type with the opposite pattern.
+pub fn manual_ride_allowed(from: &Station, to: &Station, forward: bool) -> bool {
+    let direction = if forward {
+        ManualDirection::Forward
+    } else {
+        ManualDirection::Reverse
+    };
+    service_rule(from.type_cd, from.line_group_cd)
+        .and_then(|rule| rule.manual_direction)
+        .is_none_or(|allowed| allowed == direction)
+        && board_allowed(from, forward)
+        && alight_allowed(to, forward)
+}
+
 /// Wait at the actual boarding station.
 pub fn boarding_wait(station: &Station) -> i32 {
     service_rule(station.type_cd, station.line_group_cd)
