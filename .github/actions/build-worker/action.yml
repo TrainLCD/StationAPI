@@ -192,6 +192,7 @@ runs:
           sleep 2
         done
         curl -sf http://127.0.0.1:8787/__schema -o /tmp/generated.graphql
+        curl -fsS http://127.0.0.1:8787/bus-licenses | cmp build/bus-assets/bus-licenses.html -
         # CI with C-758 also exercises the Wasm-to-assets read through Wrangler.
         if grep -q ',152672049,' generated/station_station_types.csv; then
           curl -fsS http://127.0.0.1:8787/ -H 'Content-Type: application/json' \

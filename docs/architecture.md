@@ -185,6 +185,14 @@ make data     # cargo run --profile tool -p stationapi-preprocessor
 `station_station_types.id` はそのまま停車順として使われるため、行の順序に
 意味があります。書き出すときは必ず `id` の昇順に並べます。
 
+### バスデータの出典とライセンス
+
+`scripts/build_worker.py` はビルドごとに `data/gtfs-feeds/*.json` と事業者の正本から
+`build/bus-assets/bus-licenses.html` を生成します。登録を基準にするため、認証がないローカル環境でも一覧を確認できます。
+登録名・事業者名・出典・利用条件を掲載し、取得用の URL やキャッシュの中身は使いません。
+MobileApp は駅検索と同じ環境で `GET /bus-licenses` を開きます。
+Worker はこのパスに限って静的 HTML を返し、内部の停車順ファイルは公開しません。
+
 ### 駅間の線路の長さ
 
 `Station.trackDistanceFromPrevious` は、返す駅の並びで直前にある駅からの

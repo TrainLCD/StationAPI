@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>バスデータの出典とライセンス | TrainLCD</title>
+<style>
+  :root { color-scheme: light dark; --ink:#152538; --muted:#526478; --rule:#dbe2e8; --link:#0754a4; --paper:#fff; --tint:#eef5fb }
+  @media (prefers-color-scheme:dark) {
+    :root { --ink:#eff5fa; --muted:#a7b9ca; --rule:#334253; --link:#85c5ff; --paper:#101923; --tint:#192e43 }
+  }
+  body { max-width:56rem; margin:auto; padding:2rem 5% 4rem; color:var(--ink); background:var(--paper); font:1rem/1.6 system-ui,sans-serif; overflow-wrap:anywhere }
+  header { display:flex; align-items:center; gap:.6rem; font-size:1.2rem; letter-spacing:-.03em }
+  svg { background:#0754a4; border-radius:.55rem; padding:6px }
+  h1 { font-size:clamp(1.35rem,4vw,2rem); line-height:1.4; margin:1.4rem 0 .7rem }
+  p { color:var(--muted); font-size:.92rem; margin:.25rem 0 }
+  a { color:var(--link); text-underline-offset:.2em }
+  section { position:sticky; top:0; background:var(--paper); padding:1rem 0; border-bottom:1px solid var(--rule) }
+  input { width:100%; padding:.7rem 1rem; border:1px solid var(--muted); border-radius:.6rem; font:inherit; background:var(--paper); color:inherit }
+  h2 { display:flex; justify-content:space-between; font-size:.9rem; margin:1rem 0 0 }
+  output { font-weight:normal; font-variant-numeric:tabular-nums }
+  ul { padding:0; margin:0; list-style:none }
+  li { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--rule); padding:1rem 0 }
+  li[hidden] { display:none }
+  li div a { font-weight:650 }
+  li div a::after { content:" ↗"; font-size:.85em }
+  li span { max-width:38%; background:var(--tint); border-radius:.45rem; padding:.45rem .7rem; font-size:.88rem }
+  @media (max-width:36rem) {
+    body { padding-top:1rem }
+    li { flex-direction:column; align-items:flex-start; gap:.45rem }
+    li span { max-width:100%; box-sizing:border-box }
+  }
+</style>
+<header>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" aria-hidden="true">
+    <rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 20v3m10-3v3M7 16.5h2m6 0h2"/>
+  </svg><strong>TrainLCD</strong>
+</header>
+<main>
+  <h1 data-en="Bus data sources and licenses">バスデータの出典とライセンス</h1>
+  <p data-en="TrainLCD processes these registered GTFS feeds to show routes, stops and service patterns. Select a feed to visit its source.">TrainLCD は以下の登録 GTFS データを加工し、路線・停留所・運行パターンの表示に利用しています。データ名から配布元を開けます。</p>
+  <p><a href="https://github.com/TrainLCD/StationAPI/blob/master/README.md#data-sources" data-en="Other data sources">その他のデータの出典</a></p>
+  <section>
+    <input hidden type="search" placeholder="データ名・事業者・ライセンスで検索" aria-label="データ名・事業者・ライセンスで検索">
+    <h2><span data-en="Registered feeds">登録データ</span><output>$count / $count</output></h2>
+  </section>
+  <p hidden id="empty" data-en="No matches. Try another search.">該当するデータがありません。検索語を変えてください。</p>
+  <ul>
+$rows
+  </ul>
+</main>
+<script>
+  const search = document.querySelector('input');
+  if (!navigator.language.startsWith('ja')) {
+    document.documentElement.lang = 'en';
+    document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.dataset.en);
+    document.title = document.querySelector('h1').textContent + ' | TrainLCD';
+    search.placeholder = 'Search by feed, operator or license';
+    search.setAttribute('aria-label', search.placeholder);
+  }
+  const normalize = value => value.normalize('NFKC').toLowerCase().trim();
+  const rows = Array.from(document.querySelectorAll('li'), el => [el, normalize(el.textContent)]);
+  search.hidden = false;
+  search.addEventListener('input', () => {
+    const query = normalize(search.value);
+    let count = 0;
+    for (const [el, text] of rows) {
+      el.hidden = !text.includes(query);
+      if (!el.hidden) count++;
+    }
+    document.querySelector('output').value = count + ' / ' + rows.length;
+    document.querySelector('#empty').hidden = count > 0;
+    window.scrollTo(0, 0);
+  });
+</script>
+</html>

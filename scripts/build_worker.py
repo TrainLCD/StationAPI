@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import sys
 
+from bus_licenses import render_licenses
+
 
 def main():
     package = subprocess.check_output(
@@ -27,6 +29,7 @@ def main():
         sys.exit("Cargo did not report the StationAPI build output")
     dest = Path("build/bus-assets")
     dest.mkdir(exist_ok=True)
+    (dest / "bus-licenses.html").write_text(render_licenses(Path("data")), encoding="utf-8")
     count = int((out_dir / "bus-page-count").read_text())
     for page in range(count):
         name = f"{page}.bin"

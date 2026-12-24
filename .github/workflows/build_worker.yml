@@ -13,6 +13,8 @@ on:
       - "schema/**"
       - "scripts/compare_schema.py"
       - "scripts/build_worker.py"
+      - "scripts/bus_licenses.*"
+      - "scripts/test_bus_licenses.py"
       - "stationapi/**"
       - "preprocessor/**"
       - "data/**"
@@ -48,6 +50,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Test bus data credits
+        run: python3 scripts/test_bus_licenses.py
 
       - uses: ./.github/actions/build-worker
 

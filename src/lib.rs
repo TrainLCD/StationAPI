@@ -78,6 +78,13 @@ async fn route(req: Request, env: Env, id: &str) -> Result<Response> {
     if method == Method::Get && path == "/__ping" {
         return Response::ok("pong");
     }
+    // 公開するのは出典一覧のみ。停車順のバイナリは内部バインディングに留める。
+    if method == Method::Get && path == "/bus-licenses" {
+        return env
+            .assets("BUS_ASSETS")?
+            .fetch("https://assets.invalid/bus-licenses", None)
+            .await;
+    }
     if method == Method::Get && path == "/__health" {
         return Response::ok(format!(
             "stations={} lines={} companies={}",
