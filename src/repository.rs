@@ -1497,6 +1497,46 @@ mod tests {
     }
 
     #[test]
+    fn isesaki_loops_return_to_the_same_stop_but_offer_each_pattern_once() {
+        // 正本 CSV だけのテストでは伊勢崎市の GTFS は未収録。
+        if !index::lines().iter().any(|line| line.company_cd == 1577) {
+            return;
+        }
+        let schema = crate::graphql::build_schema(crate::interactor());
+        for (line_name, count, second) in [
+            ("伊勢崎駅北巡回バス", 28, "平和町十字路"),
+            ("伊勢崎駅南巡回バス", 29, "法務局職安前"),
+        ] {
+            let line = index::lines()
+                .iter()
+                .find(|line| line.company_cd == 1577 && line.line_name == line_name)
+                .unwrap();
+            let stop = index::stations_by_line(line.line_cd)
+                .find(|s| s.name() == "伊勢崎駅南口")
+                .unwrap();
+            let result = block_on(schema.execute(format!(
+                "{{ stationTrainTypes(stationId: {}) {{ groupId }} }}",
+                stop.station_cd
+            )));
+            assert!(result.errors.is_empty(), "{:?}", result.errors);
+            let data = result.data.into_json().unwrap();
+            let patterns = data["stationTrainTypes"].as_array().unwrap();
+            assert_eq!(patterns.len(), 1, "{line_name}");
+            let result = block_on(schema.execute(format!(
+                "{{ lineGroupStations(lineGroupId: {}) {{ id name }} }}",
+                patterns[0]["groupId"]
+            )));
+            assert!(result.errors.is_empty(), "{:?}", result.errors);
+            let data = result.data.into_json().unwrap();
+            let stops = data["lineGroupStations"].as_array().unwrap();
+            assert_eq!(stops.len(), count, "{line_name}");
+            assert_eq!(stops[0]["id"], stop.station_cd);
+            assert_eq!(stops[1]["name"], second);
+            assert_eq!(stops[count - 1], stops[0]);
+        }
+    }
+
+    #[test]
     fn jotetsu_route_types_keep_the_headsign_for_the_requested_direction() {
         use stationapi::use_case::traits::query::QueryUseCase;
 

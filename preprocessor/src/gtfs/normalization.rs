@@ -9,6 +9,8 @@ pub(super) enum Normalization {
     #[serde(rename = "daito_2026")]
     Daito2026,
     AsakaNestedZip,
+    #[serde(rename = "isesaki_aozora_2026")]
+    IsesakiAozora2026,
 }
 
 impl Normalization {
@@ -16,8 +18,70 @@ impl Normalization {
         match self {
             Self::AsakaNestedZip => unpack_asaka(directory),
             Self::Daito2026 => normalize_daito(directory),
+            Self::IsesakiAozora2026 => normalize_isesaki_aozora(directory),
         }
     }
+}
+
+/// 市の時刻表で南巡回と確認した8便が、北巡回の route_id を参照している。
+/// 停車順の検証で南巡回を失わないよう、当該版の既知の便だけを付け替える。
+fn normalize_isesaki_aozora(directory: &Path) -> Result<()> {
+    #[derive(Deserialize)]
+    struct FeedInfo {
+        feed_version: String,
+    }
+    let mut info = csv::Reader::from_path(directory.join("feed_info.txt"))?;
+    let edition = info
+        .deserialize::<FeedInfo>()
+        .next()
+        .context("伊勢崎市の版情報がない")??;
+    if edition.feed_version != "20260617_001" {
+        return Ok(());
+    }
+
+    let path = directory.join("trips.txt");
+    let mut reader = csv::Reader::from_path(&path)?;
+    let headers = reader.headers()?;
+    ensure!(
+        headers.iter().eq([
+            "route_id",
+            "service_id",
+            "trip_id",
+            "trip_headsign",
+            "shape_id"
+        ]),
+        "伊勢崎市 trips.txt のヘッダーが変更された"
+    );
+    let mut trips = csv::Writer::from_writer(tempfile::NamedTempFile::new_in(directory)?);
+    trips.write_record(headers)?;
+    let mut expected: std::collections::HashSet<_> =
+        (2..=8).map(|n| format!("TRP_000013_毎日{n:03}")).collect();
+    expected.insert("TRP_000013_平日001".to_owned());
+    let mut changed = false;
+    for row in reader.records() {
+        let row = row?;
+        if row[2].starts_with("TRP_000013_") {
+            ensure!(
+                matches!(&row[0], "ROT_000012" | "ROT_000013")
+                    && &row[4] == "PHS_013001"
+                    && expected.remove(&row[2]),
+                "伊勢崎駅南巡回バスの便が想定外: {}",
+                &row[2]
+            );
+            changed |= &row[0] == "ROT_000012";
+            trips.write_record(std::iter::once("ROT_000013").chain(row.iter().skip(1)))?;
+        } else {
+            trips.write_record(&row)?;
+        }
+    }
+    ensure!(
+        expected.is_empty(),
+        "伊勢崎駅南巡回バスの便構成が変更された"
+    );
+    if changed {
+        trips.into_inner()?.persist(path)?;
+    }
+    Ok(())
 }
 
 fn unpack_asaka(directory: &Path) -> Result<()> {
@@ -149,4 +213,45 @@ fn normalize_daito(directory: &Path) -> Result<()> {
     fs::rename(&trips_tmp, path)?;
     fs::rename(&stops_tmp, stops_path)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn isesaki_repairs_only_the_known_south_loop_trips() {
+        let dir = tempfile::tempdir().unwrap();
+        let info = dir.path().join("feed_info.txt");
+        let trips = dir.path().join("trips.txt");
+        let mut original = String::from(
+            "route_id,service_id,trip_id,trip_headsign,shape_id\n\
+             ROT_000012,毎日,TRP_000012_毎日002,伊勢崎駅南口,PHS_012001\n\
+             ROT_000012,平日,TRP_000013_平日001,伊勢崎駅南口,PHS_013001\n",
+        );
+        for n in 2..=8 {
+            original.push_str(&format!(
+                "ROT_000012,毎日,TRP_000013_毎日{n:03},伊勢崎駅南口,PHS_013001\n"
+            ));
+        }
+        fs::write(&trips, &original).unwrap();
+        fs::write(&info, "feed_version\n20270101_001\n").unwrap();
+        normalize_isesaki_aozora(dir.path()).unwrap();
+        assert_eq!(fs::read_to_string(&trips).unwrap(), original);
+
+        fs::write(&info, "feed_version\n20260617_001\n").unwrap();
+        let unexpected = original.replace("TRP_000013_毎日008", "TRP_000013_毎日009");
+        fs::write(&trips, &unexpected).unwrap();
+        assert!(normalize_isesaki_aozora(dir.path()).is_err());
+        assert_eq!(fs::read_to_string(&trips).unwrap(), unexpected);
+
+        fs::write(&trips, &original).unwrap();
+        let corrected = original
+            .replace("ROT_000012,平日", "ROT_000013,平日")
+            .replace("ROT_000012,毎日,TRP_000013", "ROT_000013,毎日,TRP_000013");
+        for _ in 0..2 {
+            normalize_isesaki_aozora(dir.path()).unwrap();
+            assert_eq!(fs::read_to_string(&trips).unwrap(), corrected);
+        }
+    }
 }

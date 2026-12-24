@@ -54,7 +54,7 @@ For Nagoya City Bus, `stationTrainTypes` lists patterns at the selected pole fir
 
 ## GTFS bus integration
 
-`preprocessor/src/gtfs/` reads the GTFS feeds into an in-memory representation and then projects them onto the shared `stations` / `lines` / `types` / `station_station_types` tables (`gtfs/integrate.rs`). Only routes, stops, trips, and stop_times are read; calendar, shapes, feed_info, and agencies do not affect the output. Every configured GTFS feed is imported, including Seibu Bus and Keio Bus (both downloaded from ODPT with `ODPT_ACCESS_TOKEN`).
+`preprocessor/src/gtfs/` reads the GTFS feeds into an in-memory representation and then projects them onto the shared `stations` / `lines` / `types` / `station_station_types` tables (`gtfs/integrate.rs`). The shared importer builds patterns from routes, stops, trips, and stop_times. Feed-specific normalization can also read feed_info to identify a particular edition. Every configured GTFS feed is imported, including Seibu Bus and Keio Bus (both downloaded from ODPT with `ODPT_ACCESS_TOKEN`).
 
 Tokyu Bus ordinary-route `BusroutePattern`, `BusstopPole`, and `BusTimetable` JSON are converted into the same representation; pattern IDs become `shape_id` values so route variants remain queryable as bus TrainTypes. Hokkaido Chuo Bus and Hokkaido express bus trips without a shape ID derive a pattern key from the ordered stop IDs, preserving different stop orders.
 
@@ -65,6 +65,8 @@ Registered feeds with multiple operators use an `agencies` map keyed by the sour
 The Tokyu-operated Ota, Shinagawa, and Meguro community buses use their official GTFS feeds and matching JSON routes are excluded to prevent duplicates. `ODPT_ACCESS_TOKEN` is required for authenticated sources; without it those feeds are skipped with a warning rather than failing the build. Stops whose Tokyu JSON records omit coordinates remain available to name and route queries but not coordinate searches. `transport_type` (0: rail, 1: bus) on both `stations` and `lines` keeps rail and bus records queryable side by side.
 
 Registered feeds may explicitly select `normalization: "daito_2026"` for the Daito FY2026 source defects: Shift_JIS trips, omitted trailing optional trip fields, and the three known decimal-comma stop rows. The profile rejects unexpected headers, widths, and undecodable bytes; it does not relax parsing for other feeds.
+
+The Isesaki Aozora registration selects `isesaki_aozora_2026`. For feed version `20260617_001`, it corrects eight south-loop trips in the extracted `trips.txt` before route validation. See the [feed notes](../data/gtfs-feeds/README.md) for the city timetables and update procedure.
 
 The 2026-12-25 [Chutetsu Bus](https://loc.bus-vision.jp/gtfs_v2/chutetsu/gtfsFeed) and [Kyushu Sanko Bus](https://km.bus-vision.jp/gtfs/sankobus/gtfsFeed) editions have gaps in their year-end data. The importer handles these in memory, leaving the cached files intact.
 
