@@ -8,29 +8,6 @@
 # どこかの環境へ向くことがないようにしている。
 on:
   pull_request:
-    # GitHub Actions は YAML のアンカー / エイリアスを解釈しないため、
-    # このリストは push 側と二重に書く必要がある。片方だけ直さないこと。
-    paths:
-      - "src/**"
-      - "schema/**"
-      - "scripts/compare_schema.py"
-      - "scripts/build_worker.py"
-      - "stationapi/**"
-      - "preprocessor/**"
-      - "data/**"
-      - "build.rs"
-      - "wrangler.jsonc"
-      - "Cargo.lock"
-      - "Cargo.toml"
-      - ".github/actions/build-worker/action.yml"
-      - ".github/workflows/build_worker.yml"
-      - "travel_times/**"
-  push:
-    # dev / master は deploy_staging.yml / deploy_production.yml が同じ
-    # composite action で検証してからデプロイするため、ここでは走らせない。
-    branches-ignore:
-      - dev
-      - master
     paths:
       - "src/**"
       - "schema/**"
