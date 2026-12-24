@@ -48,6 +48,8 @@ With `transportType` omitted it returns rail stations first and bus stops after,
 
 For Nagoya City Bus, `stationTrainTypes` lists patterns at the selected pole first, followed by patterns from other poles on the same line at that stop.
 
+For manual rail choices, `routeTypes` and `connectedRoutes.legs.trainTypes` use the full line group's stored stop order to determine travel direction, including when `viaLineId` is set. Before merging equivalent stopping patterns, they check the optional `manual_direction` in `data/route_service_rules.csv` and the endpoint permissions in `data/route_stop_rules.csv`. Pickup uses the type at the origin and drop-off uses the type at the destination. Intermediate stops do not restrict a through ride. A `requires_timetable` flag alone does not remove a manual choice.
+
 ## Default rail train types
 
 `preprocessor` fills every active rail line containing at least one station with no `station_station_types` row with a deterministic, complete all-stop group. The generated rows exist only in `generated/*.csv`; canonical CSV files remain unchanged. `type_cd=100` represents 「普通」 and `type_cd=101` represents 「各駅停車」. An existing 100/101 assignment on the line takes precedence; otherwise the label is selected per line through `LOCAL_SERVICE_RAIL_LINE_IDS` in `preprocessor/src/rail.rs`. Generated `line_group_cd` values use `1,000,000,000 + line_cd`; generation fails on a collision. Bus lines are excluded and continue to use their GTFS-derived `BusRoute` groups.

@@ -165,3 +165,49 @@ PDFに記載された運転日のうち、この高滝発着の適用範囲は20
 - うずしお（221/295）は [JR四国2025年3月改正](https://www.jr-shikoku.co.jp/03_news/press/assets/2025/03/07/2024%2012%2013%2003.pdf#page=15) に従い、旧岡山〜高松を削除し、高松〜徳島を同じ ID で残す。屋島は同改正で全便停車（同資料12ページ）。他の停車駅・種別は変更しない。
 - [能勢電鉄](https://noseden.hankyu.co.jp/railway/transfer.html)の日生エクスプレス（306/445）は平日朝夕限定、[西武鉄道](https://www.seiburailway.jp/railway/reservedtrain/laview/)のドーム号（536/1017）は不定期運転である。該当系統のみ自動探索・到達判定の対象外とし、手動表示には残す。
 - 拝島ライナー（405/216）の高田馬場（駅グループ1130210）は[公式路線図](https://www.seiburailway.jp/railway/station/)に従い、格納順（西武新宿→拝島）では乗車のみ、逆順では降車のみ。ほかの種別には適用しない。
+
+## 手動候補の乗降制約
+
+2026-12-25 確認。対象は `routeTypes` と `connectedRoutes.legs.trainTypes`。
+駅単位の乗降可否は `route_stop_rules.csv` の種別 ID と駅グループ ID で引く。
+片方向運転は `route_service_rules.csv` の `manual_direction` に格納順
+（`forward`）または逆順（`reverse`）を記録する。上り・下りと格納順の対応は路線ごとに異なる。
+対象の24系統はすべて従来から `requires_timetable=true`。自動探索への採否、駅一覧、
+停車行、運転日の扱いは変えていない。
+
+### 公式資料と確認した区間
+
+| 系統 ID | 確認した運転方向・乗降条件 |
+| --- | --- |
+| 216 | [拝島ライナー](https://www.seiburailway.jp/railway/reservedtrain/haijimaliner/)は高田馬場で下り乗車・上り降車のみ。上りの西武立川～小平は乗車専用。下りの同区間は乗降できる。 |
+| 406・92 | [西武の平日](https://www.seiburailway.jp/railway/reservedtrain/s-train/images/index_img001.png)は豊洲発が小手指まで、豊洲行きは所沢始発。練馬は小手指行きの降車のみ。[土休日](https://www.seiburailway.jp/railway/reservedtrain/s-train/images/index_img002.png)は池袋で両方向とも降車のみ。横浜・みなとみらいも方向別に確認。 |
+| 65・66・1188・758・759 | [京王ライナー上り](https://www.keio.co.jp/zasekishitei/)の途中降車は明大前のみ。[明大前](https://www.keio.co.jp/train/safety/improve_service/)は上り降車・下り乗車のみ。[Mt.TAKAO](https://www.keio.co.jp/zasekishitei/index_mt.html)は同じ種別510の下り758と上り759で停車駅が異なる。 |
+| 80・81 | [京急ウィング](https://www.keikyu.co.jp/ride/train/wing_detail.html)の朝は品川まで降車不可。夕方は京急蒲田・京急川崎・横浜で乗車のみ。各系統の逆向きは除く。 |
+| 241・242 | [TJライナー](https://www.tobu.co.jp/railway/tj/timetable/)は下り241・上り242。上りは平日・土休日とも森林公園始発のため、つきのわ・武蔵嵐山・小川町で乗降できない。時刻表の「発」だけから他駅の途中降車制限は推定していない。 |
+| 385 | [THライナーの停車駅図](https://www.tobu.co.jp/railway/th/stop_station/)に従い、恵比寿行きは東武線で乗車、上野～銀座で降車、霞ケ関以遠は自由乗降。久喜行きは霞ケ関始発で日比谷線内は乗車のみ。 |
+| 1018・1019 | [京阪ライナー](https://www.keihan.co.jp/traffic/liner/)の出町柳～七条と淀屋橋～京橋は各始発側で乗車のみ。香里園・寝屋川市に停車する1019は淀屋橋方面のみ。種別412を共有するあいの風965には該当しない。 |
+| 1196～1199 | [A列車で行こう](https://www.jrkyushu.co.jp/trains/atrain/)の網田停車は三角行きのみ。熊本行きは1197。[かんぱち・いちろく](https://www.jrkyushu-kanpachiichiroku.jp/faq/)は既存の乗降駅とおもてなし駅の規則を適用。 |
+| 1207・1208 | [印西牧の原発三崎口行き](https://www.keikyu.co.jp/ride/kakueki/pdf/schedule_holiday2026.pdf#page=59)は泉岳寺で種別が変わる両側に同じ方向を登録。[東武野田線の区間急行](https://www.tobu.co.jp/file.jsp?id=128563)は柏発船橋行き。 |
+| 1210・1211 | [近鉄の臨時特急](https://www.kintetsu.co.jp/railway/Dia/dia_mie_matsusaka_marathon_20261119.html)は鳥羽発近鉄名古屋行きと近鉄名古屋発松阪行きを区別。運転日による自動失効は扱わない。 |
+| 1310 | [松浦鉄道の中里駅時刻表](https://matutetu.com/files/libs/6621/202612181238007095.pdf#page=51)の現行ダイヤで快速は佐世保方面のみ一部停車。中里を通る佐世保→佐々の快速、普通列車、他路線の快速102は維持。 |
+
+### 比較方法と残る範囲
+
+正規CSVの333種別・1,211系統を集計し、各系統の停車駅グループを出現順に一意化して
+先頭と末尾を往復で照会した。上記24系統は全停車駅の異なる2駅の組を両方向で照会
+（重複を除き4,220通り）。他のライナーやメトロ直通特急などの途中区間も含め、
+合計6,008通りを生成済み鉄道データのローカルGraphQLで比較した。
+全列車の全便・全区間を事業者時刻表と照合したものではない。
+
+基準は `c0b54aa1`。手動候補が変わった発着指定は `routeTypes` が875通り、
+`connectedRoutes` が1,535通り（重複あり）。除外された候補はすべて上記の制約に該当した。
+重複排除で隠れていた乗車可能な別系統が出る場合がある。
+経路数と、順番に比較した17,537経路・30,498区間の駅グループ列、推奨系統は一致した。
+継続的な回帰検査は `cargo test -p stationapi-worker manual_route_types_respect_directional_stop_rules`
+で代表例を両方向とも確認する。
+
+自動探索にも入る次の系統には変更を加えていない。乗降条件を自動探索・到達判定にも
+反映する場合は、推奨系統の補完と経路の順位を含めて別に検証する必要がある。
+
+- 北千住→大手町でメトロはこね356が両APIの手動候補に出る。[小田急の時刻表](https://www.odakyu.jp/romancecar/timetable/holiday/up/o5oaa100000009el-att/holiday_up2026.pdf)はメトロ線内のみの利用を認めていない。
+- 札幌→稚内で上りの宗谷271が推奨される。[JR北海道の停車駅案内](https://www.jrhokkaido.co.jp/train/tr008_01.html)では下りのみ美唄・砂川にも停車し、登録上は272が該当する。

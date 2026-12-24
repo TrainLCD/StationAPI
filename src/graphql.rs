@@ -61,6 +61,7 @@ mod selection_tests {
             "{ stationTrainTypes(stationId: 1130101) { name groupId } }",
             "{ estimateArrivalTimes(fromStationId: 1130205, toStationId: 1130208) { routes { stops { stationId stopsHere } } } }",
             "{ routes(fromStationGroupId: 1130101, toStationGroupId: 1130103) { routes { id } nextPageToken } }",
+            "{ routeTypes(fromStationGroupId: 2200701, toStationGroupId: 1130210, viaLineId: 22007) { trainTypes { groupId lines { id } } } connectedRoutes(fromStationGroupId: 1130210, toStationGroupId: 2200701) { legs { recommendedGroupId trainTypes { groupId } } } }",
             "{ routeTypes(fromStationGroupId: 1130101, toStationGroupId: 1130103) { trainTypes { nameRomanIpa } } }",
             "{ connectedRoutes(fromStationGroupId: 1130205, toStationGroupId: 1130212) { totalSeconds legs { recommendedGroupId fromStation { name } toStation { lines { id } } } } }",
             "{ estimateArrivalTimes(fromStationId: 1130205, toStationId: 1130208) { routes { id } } }",
