@@ -194,13 +194,17 @@ impl GtfsData {
 
     /// 便が設定されていない路線を停車順の検証前に外す。
     pub(super) fn drop_routes_without_trips(&mut self) {
+        self.drop_routes_without_trips_if(|_| true);
+    }
+
+    pub(super) fn drop_routes_without_trips_if(&mut self, allowed: impl Fn(&str) -> bool) {
         let routes_with_trips: HashSet<_> = self
             .trips
             .iter()
             .map(|trip| trip.route_id.as_str())
             .collect();
         self.routes.retain(|route| {
-            if routes_with_trips.contains(route.route_id.as_str()) {
+            if routes_with_trips.contains(route.route_id.as_str()) || !allowed(&route.route_id) {
                 return true;
             }
             self.route_ids.remove(&route.route_id);

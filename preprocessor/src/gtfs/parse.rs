@@ -45,8 +45,8 @@ pub fn load_feed(data: &mut GtfsData, feed: &GtfsFeed, strict_stop_references: b
     load_stops(data, dir, feed, &translations)?;
     let trip_start = data.trips.len();
     let stop_time_start = data.stop_times.len();
-    load_trips(data, dir, feed, scheduled_services.as_ref())?;
-    load_stop_times(data, dir, feed, strict_stop_references)?;
+    let missing_trips = load_trips(data, dir, feed, scheduled_services.as_ref())?;
+    load_stop_times(data, dir, feed, strict_stop_references, &missing_trips)?;
     if uses_stop_order_patterns(feed.id) {
         derive_stop_order_patterns(
             &mut data.trips[trip_start..],
@@ -376,15 +376,27 @@ fn coordinate(record: &ColumnRecord<'_>, index: usize, stop_id: &str, column: &s
     }
 }
 
-/// 便の路線・行先・方向・shapeを、フィードごとの列配置から読み込みます。
+/// 便を読み、停車時刻だけが残る既知の便のうち原本に存在しないIDを返す。
 fn load_trips(
     data: &mut GtfsData,
     dir: &Path,
     feed: &GtfsFeed,
     scheduled_services: Option<&HashSet<String>>,
-) -> Result<()> {
+) -> Result<HashSet<&'static str>> {
     let Some(mut rdr) = reader(&dir.join("trips.txt"))? else {
-        return Ok(());
+        return Ok(HashSet::new());
+    };
+    // 九州産交バスの年末版。路線参照の誤りで取り込めなかった便と原本にない便を区別する。
+    let mut missing_trips = if feed.id == "zz_gtfs_0692_kumamoto_0770" {
+        HashSet::from([
+            "728801_9524_20261231",
+            "728802_11955_20261231",
+            "728803_14374_20261231",
+            "728804_16804_20261231",
+            "728805_19235_20261231",
+        ])
+    } else {
+        HashSet::new()
     };
     // route_id,service_id,trip_id,trip_headsign,trip_short_name,
     // direction_id,block_id,shape_id,...
@@ -434,15 +446,17 @@ fn load_trips(
                 }
             })
         };
+        let trip_id = record.get(2).unwrap_or("");
+        missing_trips.remove(trip_id);
         data.push_trip(Trip {
-            trip_id: scoped_id(feed, record.get(2).unwrap_or("")),
+            trip_id: scoped_id(feed, trip_id),
             route_id: scoped_id(feed, record.get(0).unwrap_or("")),
             trip_headsign: cell(&record, 3).map(str::to_string),
             direction_id: cell(&record, 5).and_then(|v| v.parse().ok()),
             shape_id: pattern.map(|id| scoped_id(feed, id)),
         });
     }
-    Ok(())
+    Ok(missing_trips)
 }
 
 /// 各便の停車順と走行距離を読み込みます。距離列の省略時はNoneにします。
@@ -452,6 +466,7 @@ fn load_stop_times(
     dir: &Path,
     feed: &GtfsFeed,
     strict_stop_references: bool,
+    missing_trips: &HashSet<&str>,
 ) -> Result<()> {
     let Some(mut rdr) = reader(&dir.join("stop_times.txt"))? else {
         return Ok(());
@@ -473,6 +488,7 @@ fn load_stop_times(
             "timepoint",
         ],
     );
+    let mut orphan_rows = 0;
     for record in rdr.records() {
         let raw = record?;
         let record = ColumnRecord {
@@ -502,6 +518,10 @@ fn load_stop_times(
             stop_sequence: stop_sequence.unwrap_or(0),
             shape_dist_traveled: cell(&record, 8).and_then(|v| v.parse().ok()),
         });
+        if result == PushStopTimeResult::InvalidReference && missing_trips.contains(trip_id) {
+            orphan_rows += 1;
+            continue;
+        }
         ensure!(
             !strict_stop_references || result != PushStopTimeResult::InvalidReference,
             "stop_times.txt の trip_id {trip_id:?} または stop_id {stop_id:?} が未登録"
@@ -509,6 +529,12 @@ fn load_stop_times(
         ensure!(
             !strict_stop_references || result != PushStopTimeResult::Duplicate,
             "stop_times.txt の trip_id {trip_id:?} で stop_sequence が重複"
+        );
+    }
+    if orphan_rows > 0 {
+        crate::info!(
+            "{} の便定義がない既知の停車時刻 {orphan_rows} 行を取り込みから外した",
+            feed.name
         );
     }
     Ok(())
