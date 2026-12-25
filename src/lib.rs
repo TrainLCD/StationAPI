@@ -78,13 +78,6 @@ async fn route(req: Request, env: Env, id: &str) -> Result<Response> {
     if method == Method::Get && path == "/__ping" {
         return Response::ok("pong");
     }
-    // 公開するのは出典一覧のみ。停車順のバイナリは内部バインディングに留める。
-    if method == Method::Get && path == "/bus-licenses" {
-        return env
-            .assets("BUS_ASSETS")?
-            .fetch("https://assets.invalid/bus-licenses", None)
-            .await;
-    }
     if method == Method::Get && path == "/__health" {
         return Response::ok(format!(
             "stations={} lines={} companies={}",
@@ -147,6 +140,7 @@ fn operation_label(request: &mut GqlRequest) -> &'static str {
             return Some("fragment");
         };
         Some(match field.node.name.node.as_str() {
+            "busDataLicenses" => "busDataLicenses",
             "station" => "station",
             "stations" => "stations",
             "nearbyBusStops" => "nearbyBusStops",
@@ -238,6 +232,7 @@ mod operation_tests {
             assert_eq!(request.operation_name.as_deref(), name);
         }
         for (query, expected) in [
+            ("{ busDataLicenses { name } }", "busDataLicenses"),
             ("{ privateField }", "unknown"),
             ("{ privateAlias: stations(ids: []) { id } }", "stations"),
             ("{ a b }", "multiple"),

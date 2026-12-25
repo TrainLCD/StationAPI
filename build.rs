@@ -5,6 +5,8 @@
 //! connections (隣り合う駅のあいだの線路の長さ) は駅の組で並べた 1 行 = i32 x 3 に
 //! しておき、ランタイムは索引を作らずに二分探索で引く。
 
+#[path = "src/pack_bus_licenses.rs"]
+mod pack_bus_licenses;
 #[path = "src/pack_services.rs"]
 mod pack_services;
 #[path = "src/station_data.rs"]
@@ -67,6 +69,7 @@ fn main() {
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
 
+    pack_bus_licenses::write(&out_dir);
     let staged = [
         stage_csv(&out_dir, "stations.csv", "data/3!stations.csv"),
         stage_csv(&out_dir, "lines.csv", "data/2!lines.csv"),

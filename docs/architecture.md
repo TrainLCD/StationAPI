@@ -187,11 +187,13 @@ make data     # cargo run --profile tool -p stationapi-preprocessor
 
 ### バスデータの出典とライセンス
 
-`scripts/build_worker.py` はビルドごとに `data/gtfs-feeds/*.json` と事業者の正本から
-`build/bus-assets/bus-licenses.html` を生成します。登録を基準にするため、認証がないローカル環境でも一覧を確認できます。
-登録名・事業者名・出典・利用条件を掲載し、取得用の URL やキャッシュの中身は使いません。
-MobileApp は駅検索と同じ環境で `GET /bus-licenses` を開きます。
-Worker はこのパスに限って静的 HTML を返し、内部の停車順ファイルは公開しません。
+ビルド時に `src/pack_bus_licenses.rs` が `data/gtfs-feeds/*.json` と
+`data/1!companies.csv` から公開用の表を作ります。全登録から事業者コードを解決し、
+フィード名、登録 ID の順で並べます。登録を基準にするため、ダウンロードやキャッシュの状態には依存しません。
+取得用の `url` や認証情報は表に含めません。
+
+`Query.busDataLicenses` は Wasm 内の表を直接参照します。クエリ実行時に JSON の読み込みや
+外部への問い合わせは発生しません。MobileApp は一覧を開いた時に取得し、端末で検索と表示を行います。
 
 ### 駅間の線路の長さ
 

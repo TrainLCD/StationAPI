@@ -28,6 +28,60 @@ mod selection_tests {
     };
 
     #[test]
+    fn bus_licenses_match_public_registration_metadata() {
+        let schema = super::build_schema(crate::interactor());
+        let mut future =
+            Box::pin(schema.execute(
+                "{ busDataLicenses { id name operatorNames sourceUrl license licenseUrl } }",
+            ));
+        let Poll::Ready(response) = future
+            .as_mut()
+            .poll(&mut Context::from_waker(Waker::noop()))
+        else {
+            panic!("in-memory query did not finish");
+        };
+        assert!(response.errors.is_empty(), "{:?}", response.errors);
+        let data = response.data.into_json().unwrap();
+        let rows = data["busDataLicenses"].as_array().unwrap();
+        let mut paths: std::collections::BTreeMap<_, _> = std::fs::read_dir("data/gtfs-feeds")
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|ext| ext == "json"))
+            .map(|p| (p.file_stem().unwrap().to_str().unwrap().to_owned(), p))
+            .collect();
+        assert_eq!(rows.len(), paths.len());
+        for row in rows {
+            let path = paths.remove(row["id"].as_str().unwrap()).unwrap();
+            let feed: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            assert_eq!(row["name"], feed["name"]);
+            assert_eq!(row["sourceUrl"], feed["source"]);
+            let operators = row["operatorNames"].as_array().unwrap();
+            assert!(!operators.is_empty());
+            if let Some(agencies) = feed["agencies"].as_object() {
+                for agency in agencies.values() {
+                    let company = &agency["company"];
+                    let name = company.get("name_full").unwrap_or(&company["name"]);
+                    assert!(operators.contains(name));
+                }
+            }
+            let label = row["license"].as_str().unwrap();
+            match feed["license"].as_str().unwrap() {
+                "CC BY 4.0" => assert_eq!(
+                    row["licenseUrl"],
+                    "https://creativecommons.org/licenses/by/4.0/"
+                ),
+                "CC BY" => assert!(row["licenseUrl"].is_null()),
+                value if value != label => assert_eq!(
+                    value,
+                    format!("{label}（{}）", row["licenseUrl"].as_str().unwrap())
+                ),
+                _ => {}
+            }
+        }
+    }
+
+    #[test]
     fn selected_fields_match_complete_enrichment_for_every_query() {
         let schema = super::build_schema(crate::interactor());
         let run = |query: &str, full: bool| {
@@ -45,6 +99,7 @@ mod selection_tests {
             (response.data, response.errors)
         };
         for query in [
+            "{ busDataLicenses { name license } }",
             "{ station(id: 1130101) { a: line { id } b: line { nameRomanIpa } } }",
             "{ stations(ids: [1130101,1130102]) { id trackDistanceFromPrevious lines { id } } }",
             "{ nearbyBusStops(latitude: 35.6812, longitude: 139.7671) { id line { id } } }",
