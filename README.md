@@ -29,6 +29,7 @@ This project includes a comprehensive dataset of Japanese railway information in
 
 The GraphQL query `busDataLicenses` returns the names, operators, public sources and licensing terms of [registered GTFS feeds](data/gtfs-feeds/). StationAPI rebuilds the list with each Worker build.
 
+- StationAPI は伊勢崎市が公開する[コミュニティバス「あおぞら」のGTFSデータ](https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/19526.html)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）を加工し、路線・停留所・運行パターンの検索に使用しています。
 - とかしき観光バスのGTFSは、とかしき観光バス合同会社が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布しています。StationAPI は停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
 - Track lengths between adjacent stations (`Station.trackDistanceFromPrevious`) are
   derived from the MLIT National Land Numerical Information railway data (N02),
@@ -63,6 +64,7 @@ The GraphQL query `busDataLicenses` returns the names, operators, public sources
 - Daito City community buses and shared taxis: [source and attribution](data/gtfs-feeds/zz_gtfs_0263_osaka_extra_daito.md), CC BY 4.0. See the [Osaka coverage audit](docs/osaka-gtfs-audit.md) for additional candidates and access requirements.
 - Fujimino City publishes the Fujimin-go GTFS. See its [source, terms of use, and processing notice](data/gtfs-feeds/zz_gtfs_0314_saitama_0205_fujimino.md).
 - TrainLCD processes the additional bus GTFS feeds into StationAPI routes, stops, and operating patterns. Each [feed registration](data/gtfs-feeds/) identifies the source dataset and its terms of use.
+- See [GTFS bus integration](docs/graphql-and-data.md#gtfs-bus-integration) for how StationAPI handles missing year-end trips in the Chutetsu Bus and Kyushu Sanko Bus feeds.
 - Gunma GTFS stop prefectures are assigned using [prefecture boundaries derived by Kyodo News](https://github.com/kyodo-official/japan-choropleth/tree/eccecca8f37d0569e13b56f62d71b137c75ea2f5)
   from the MLIT [2025 administrative area dataset](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Some of the reference travel times in `travel_times/cases.csv` are derived from
