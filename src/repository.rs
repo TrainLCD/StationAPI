@@ -1497,11 +1497,8 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires generated bus data; run by build_worker.yml"]
     fn isesaki_loops_return_to_the_same_stop_but_offer_each_pattern_once() {
-        // 正本 CSV だけのテストでは伊勢崎市の GTFS は未収録。
-        if !index::lines().iter().any(|line| line.company_cd == 1577) {
-            return;
-        }
         let schema = crate::graphql::build_schema(crate::interactor());
         for (line_name, count, second) in [
             ("伊勢崎駅北巡回バス", 28, "平和町十字路"),
@@ -1510,7 +1507,7 @@ mod tests {
             let line = index::lines()
                 .iter()
                 .find(|line| line.company_cd == 1577 && line.line_name == line_name)
-                .unwrap();
+                .unwrap_or_else(|| panic!("生成データに{line_name}がありません"));
             let stop = index::stations_by_line(line.line_cd)
                 .find(|s| s.name() == "伊勢崎駅南口")
                 .unwrap();
