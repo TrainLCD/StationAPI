@@ -1,6 +1,6 @@
 # Worker deployment
 
-See [Running and Deploying](../AGENTS.md#running-and-deploying) for local setup. Paths below are relative to the repository root.
+See [the repository guidelines](../AGENTS.md#起動とデプロイ) for local setup. Paths below are relative to the repository root.
 
 ## Branches and workflows
 
