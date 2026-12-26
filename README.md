@@ -27,6 +27,8 @@ This project includes a comprehensive dataset of Japanese railway information in
 
 ## Data Sources
 
+The GraphQL query `busDataLicenses` returns the names, operators, public sources and licensing terms of [registered GTFS feeds](data/gtfs-feeds/). StationAPI rebuilds the list with each Worker build.
+
 - StationAPI は伊勢崎市が公開する[コミュニティバス「あおぞら」のGTFSデータ](https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/19526.html)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）を加工し、路線・停留所・運行パターンの検索に使用しています。
 - とかしき観光バスのGTFSは、とかしき観光バス合同会社が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布しています。StationAPI は停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
 - Track lengths between adjacent stations (`Station.trackDistanceFromPrevious`) are

@@ -153,6 +153,10 @@ pub struct QueryRoot;
 
 #[Object(name = "Query")]
 impl QueryRoot {
+    async fn bus_data_licenses(&self) -> &'static [BusDataLicense] {
+        BUS_DATA_LICENSES
+    }
+
     async fn station(
         &self,
         ctx: &Context<'_>,

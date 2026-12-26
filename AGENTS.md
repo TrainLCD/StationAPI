@@ -59,6 +59,7 @@
 クエリ・索引・データ処理の変更前に [GraphQL クエリとデータ処理](docs/graphql-and-data.md)の該当箇所を読む。リゾルバー、ユースケース、リポジトリ、索引、DTO、応答項目、既知のクライアントまで追い、鉄道・バス両経路と停留所グループ、候補上限、距離条件を確認する。
 
 - [項目選択](docs/graphql-and-data.md#graphql-field-selection)はルートごとに行う。入れ子の DTO・表示情報は選択した子項目に絞り、採否・順序・計算に必要な検索と検証は残す。GraphQL 以外は既定で全取得。依存変更時は限定取得と全取得の結果を比較する。
+- `busDataLicenses` は、ダウンロードキャッシュに依存せず、`src/pack_bus_licenses.rs` が有効な登録から生成する静的な表を参照する。出典には公開用の `source` を使い、判明した利用規約の URL は `terms` に追加する。表の変更時は `cargo test -p stationapi-worker bus_licenses` を実行する。
 - `QueryInteractor` 変更時は会社・種別・路線記号の付加と `update_station_vec_with_attributes`、`build_route_tree_map` なども確認する。
 - [座標検索](docs/graphql-and-data.md#coordinate-lookups)は空間グリッドを使い、交通種別省略時は鉄道優先、同距離は駅 ID 順。[近隣バス](docs/nearby-bus-stops.md)は路線別に停留所を記録するため一律 50 件で打ち切らない。座標・距離条件、同一グループからの路線追加、候補順で最初に一致した停留所の割り当てを保つ。
 - `trainRoute` は情報付加前に停車駅の範囲を切り出す。既定は `Legacy`、鉄道の `Estimated` は `estimateArrivalTimes` と一致させる。

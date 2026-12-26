@@ -140,6 +140,7 @@ fn operation_label(request: &mut GqlRequest) -> &'static str {
             return Some("fragment");
         };
         Some(match field.node.name.node.as_str() {
+            "busDataLicenses" => "busDataLicenses",
             "station" => "station",
             "stations" => "stations",
             "nearbyBusStops" => "nearbyBusStops",
@@ -231,6 +232,7 @@ mod operation_tests {
             assert_eq!(request.operation_name.as_deref(), name);
         }
         for (query, expected) in [
+            ("{ busDataLicenses { name } }", "busDataLicenses"),
             ("{ privateField }", "unknown"),
             ("{ privateAlias: stations(ids: []) { id } }", "stations"),
             ("{ a b }", "multiple"),
