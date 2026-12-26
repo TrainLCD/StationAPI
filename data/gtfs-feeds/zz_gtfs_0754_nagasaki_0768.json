@@ -1,0 +1,17 @@
+{
+  "name": "長崎県営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/keneibus/feeds/nagasaki-kenei-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=keneibus*nagasaki-kenei-bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1320,
+  "company": {
+    "name": "長崎県交通局",
+    "name_full": "長崎県交通局",
+    "kana": "ナガサキケンコウツウキョク",
+    "english": "Nagasaki Prefectural Transportation Bureau",
+    "url": "https://keneibus.com/"
+  },
+  "stop_prefecture_fallbacks": {
+    "884175_05": 42
+  }
+}
