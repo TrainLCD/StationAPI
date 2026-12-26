@@ -1,161 +1,115 @@
-# StationAPI Repository Guidelines
+# StationAPI の作業規約
 
-Keep this file within the 32,768-byte project instruction budget. Put detailed explanations in `docs/` and link them from the relevant section here. Check the size with `wc -c AGENTS.md`.
+上限は 32,768 バイト（`wc -c AGENTS.md` で確認）。詳細は `docs/` に書き、各節からリンクする。
 
-## Project Layout
-- `src/` – The Worker itself (`stationapi-worker`, wasm32 only). `lib.rs` holds the endpoints, `index.rs` parses the embedded CSVs into in-memory indexes, `repository.rs` implements the repository traits against those indexes, and `graphql/` holds the async-graphql types and resolvers. `index.rs` also holds the spatial grid used by every coordinate lookup — see [Coordinate lookups](docs/graphql-and-data.md#coordinate-lookups).
-- `schema/public.graphql` – The published GraphQL schema. CI diffs the Worker's SDL against this file, so an unintended change fails the build.
-- `build.rs` – Stages `generated/*.csv` (falling back to `data/*.csv`) into `OUT_DIR` and pre-converts `station_station_types` and `connections` into fixed-width binaries. Station rows, shared stop attributes, station strings, and row indexes ordered by station ID, station group ID, and line ID are packed at build time. Equal keys retain input order. The Worker borrows these tables directly from the WASM module. Keep the shared record layout in `src/station_data.rs` and preserve the input order and f64 coordinates.
-- `wrangler.jsonc` – Staging and production deployment settings.
-- `stationapi/src/domain/` – Entity definitions and repository abstractions. `repository/` provides `async_trait`-based interfaces, and `normalize.rs` contains text normalization for search.
-- `stationapi/src/use_case/` – Application logic. `interactor/query.rs` implements the `QueryUseCase` contract defined in `traits/query.rs`; `dto/` converts entities into `model` types (this is where IPA and TTS segments are built).
-- `stationapi/src/model.rs` – The values the API returns; the layer between entities and GraphQL types.
-- `preprocessor/` – Build-time CLI that assembles `generated/*.csv` from `data/*.csv`, the GTFS feeds, the Tokyu ODPT JSON, and the MLIT railway data (N02, for track lengths — see [Track distances](docs/graphql-and-data.md#track-distances)).
-- `data/` – Canonical CSV datasets. Files follow the `N!table.csv` naming scheme. Detailed instructions are in `data/README.md`.
-- `data_validator/` – CLI that verifies cross-file constraints (`cargo run -p data_validator`).
-- `Makefile` – Convenience targets (`make help` lists them all).
+## 設計・課題の起票・実装に先立つ調査
 
-The Worker is the workspace root package. `stationapi`, `preprocessor`, and `data_validator` are native workspace members, so type-checking and linting are split by target (see `make check` / `make clippy`).
+設計提案、課題の起草・改訂、アプリケーションコードの編集に先立ち調査を終える。目的、現状と根拠、依存関係、影響範囲、検証計画をタスクに記録する。設計案・課題には関連結果、プルリクエスト（PR）には全記録を転記する。
 
-## Tooling and Environment
-- Rust: Use the stable toolchain (`rustup default stable`) plus the wasm target (`rustup target add wasm32-unknown-unknown`).
-- `worker-build` (`cargo install worker-build --locked`) and `wrangler` are needed to build and run the Worker.
-- Rail data and stop search indexes are embedded in WASM. A bus line uses versioned Workers Static Assets for its stop sequences and service types only if all its service groups stay on that line. If any group spans multiple lines, every group on each participating line stays embedded. The repository loads asset pages for the requested lines or service groups through the internal BUS_ASSETS binding.
-- Environment variables:
-  - `ODPT_ACCESS_TOKEN` – ODPT consumer key used to download authenticated data such as Seibu Bus GTFS, Keio Bus GTFS, Tokyu Bus JSON, and the Tokyu-operated Ota, Shinagawa, and Meguro community bus GTFS feeds. Only used by `preprocessor`.
-  - `PTD_HS_ACCESS_KEY` – repository secret for authenticated PTD-HS static GTFS. The preprocessor posts to the fixed HUB endpoint and caches each registered agency/version separately. Deploy builds reuse registered PTD-HS editions via a symmetric GPG-encrypted Actions cache. See `data/gtfs-feeds/README.md`.
-  - `DISABLE_BUS_FEATURE` – set to `true` to build rail-only data.
-- Keep local secrets in `.env.local` (git-ignored) and export them before running `make data`.
-- `make data` also downloads the MLIT National Land Numerical Information railway data (N02, about 13 MB, no token) and caches its track GeoJSON under `data/N02-25/` (git-ignored). Unlike a bus feed, a failed download fails `preprocessor` — silently shipping data without track lengths would turn every `trackDistanceFromPrevious` into `null`.
+1. **根拠を確認する。** 仕様・実装・テスト・導入コミット・PR・課題から入出力、選択条件、判断理由を調べる。前提を検証し、項目・イベント・API・部品の新設時は既存情報からの算出や再利用・拡張で満たせない要件と根拠を示す。
+2. **利用先まで追う。** リポジトリをまたぎ生成元から保存・取得・集計、間接参照、共有状態、画面表示・外部作用まで追い、意味・型・単位・記録時点・欠測の扱いを照合する。キャッシュのキーと順序、先読みと都度取得、操作後・再試行・失敗時も調べる。似た画面や API も個別に追い、一箇所の参照だけで未使用と判断しない。
+3. **変更と維持を分ける。** クライアント、レポート、テストへの影響を調べ、正常・境界・空・欠測・失敗の各挙動に根拠と具体的な検証方法を対応づける。調べられる事実は自分で確認し、意図が曖昧なら根拠と選択肢を示して該当部分の実装前に質問する。独立した調査は続ける。
 
-## Running and Deploying
-- **Local development**
-  1. `make data` builds `generated/*.csv` from `data/*.csv`, the GTFS feeds, the Tokyu ODPT JSON, and N02. Feeds already extracted under `data/*-GTFS/` are reused; the ODPT JSON is cached for seven days; N02 is reused while `data/N02-25/` exists.
-  2. `make build` compiles the Worker, `make dev` serves it on `http://127.0.0.1:8787`.
-  3. `GET /__ping` answers without touching the data, `GET /__health` reports index sizes, `GET /` serves GraphiQL, and `GET /__schema` returns the SDL.
-- **Deploying** – Read the [Worker deployment guide](docs/worker-deployment.md) before changing builds, GTFS archive handling, credentials, deployments, or domains.
-  - Only `dev` deploys to staging (`make deploy`) and only `master` to production (`make deploy-production`). Hard-code each workflow's environment, pin its job to its branch even for manual runs, and keep `build_worker.yml` environment-free.
-  - Use `actions/checkout` with `persist-credentials: false` before the shared `.github/actions/build-worker` action. Keep `WRANGLER_VERSION` aligned in the Makefile, both deploy workflows, and the action default.
-  - Deploys must set `fail-on-missing-bus-feeds: true`. Rebuild and deploy the Wasm module and bus assets together for data changes.
+<!-- startsida:begin -->
+<!-- startsida:sha256 58767c227a8b5e700b417116f9d0aa3a5aff49de67f9f8a2b458aa7282c37748 -->
+仕様と実装の差や例外処理の理由を確認し、仮説に反する事例も探します。検索結果だけで機能の有無を判断せず、前提が不明な場合や崩れた場合は、その前提に依存する提案・起票・実装を止めて再調査します。
+<!-- startsida:end -->
 
-## Data Management
-- For registered bus feeds, follow the [registration and normalization notes](data/gtfs-feeds/README.md). Recheck any edition-specific corrections against the publisher’s timetable on refresh.
-- CSV load order depends on the numeric prefix (`1!`, `2!`, ...). When adding datasets, choose a prefix that preserves cross-file dependencies.
-- Column sets live in `preprocessor/src/rail.rs` (`*_COLUMNS`). Update them alongside any CSV column change; `generated/*.csv` must keep the same column order because `src/index.rs` reads it by name and `build.rs` by position.
-- Columns whose name starts with `#` are notes and are not loaded.
-- The [year-end GTFS exceptions](docs/graphql-and-data.md#gtfs-bus-integration) for Chutetsu and Kyushu Sanko apply only to the listed IDs while their trip definitions are absent. Keep validation for restored IDs and for unrelated reference errors.
-- **Through-service junction stations** – When a train type runs through a station where its lines connect, add a `5!station_station_types.csv` row for every line-specific `station_cd` at that station, even when those rows share one `station_g_cd`. The only exception is when the train type explicitly identifies a direction or line-specific operation that excludes one side. Omitting either ID makes the train type selectable from only one line in the app. For example, Hida at Gifu must include both the Takayama Main Line station (`1141601`) and the Tokaido Main Line station (`1150239`). Audit both sides whenever adding or editing a through-service pattern.
-- **`8!connections.csv` holds hand corrections to track lengths.** `preprocessor` computes the length between every pair of adjacent rail stations from N02; a row here (`station_cd1`, `station_cd2`, `distance` in meters, either direction) overrides the computed value. Use it only where N02's geometry or a station's coordinates make the computed value wrong, and cite the source of the corrected value in the pull request.
-- `data_validator` currently verifies that `5!station_station_types.csv` references valid station and type IDs, that `8!connections.csv` references valid stations with non-negative distances and no duplicate pair, and that order-sensitive station sequences in `3!stations.csv` stay intact under `ORDER BY e_sort, station_cd` (e.g. the Toei Oedo Line's Tochomae rows, whose misordering silently drops the station from ETA estimation). Extend the validator when new cross-references or order-sensitive spots are introduced and keep the process fail-fast (panic on invalid data).
+### 不具合修正時に既存の挙動を守る手順
 
-## Feedback autofix authentication
-- `.github/workflows/auto_fix_from_feedback.yml` grants `id-token: write` so Claude Code Action can request a GitHub-issued OIDC token and exchange it for a GitHub App token. GitHub supplies the OIDC request environment variables; do not add them as repository secrets. This permission does not replace the existing `ANTHROPIC_API_KEY` or `ISSUES_REPO_TOKEN` requirements.
+- 既存コードや AI 作成の課題・PR・文書・レビューだけで承認済みとみなさず、指摘を依頼と実際の挙動に照らす。範囲外は別途提案し、変更が必要なら前後の具体例と影響を示して実装前に承認を得る。承認済みの範囲は再確認しない。
+- **欠損を除外で隠さない。** 依頼外の ID、`null`、除外・絞り込み、検索座標・範囲、順序、優先順位、代替処理、エラー時の挙動を保つ。
+- 回帰テストと維持する挙動の検証を行う。対象を削ったり期待値を緩めたりしない。期待値を変えたら承認済みの変更との対応を説明する。
 
-## Testing and Quality
-- **Tests** – `make test` runs the unit tests for every native crate, plus `cargo test -p stationapi-worker`. The Worker only *runs* on Workers, but `src/index.rs` is a pure in-memory data structure that builds and executes natively, so its tests (including the grid-versus-full-scan differential check) run here. They need no external services. The C-758 GraphQL regression runs separately in `build_worker.yml` with the generated GTFS data and fails if the bus route is missing.
-- **Type checks** – `make check` covers the native crates and the wasm32 target separately. The Worker also compiles for the host, but only runs on Workers.
-- **Linting and formatting** – `make fmt` and `make clippy` before committing (clippy covers the wasm32 target too). Resolve new Clippy warnings unless an existing `#![allow]` covers the case.
-- **Schema** – Changing a GraphQL type changes the SDL. Update `schema/public.graphql` in the same change; CI compares it against the running Worker's `/__schema` and fails on any difference. That diff is exactly the client-visible impact.
-- **Data verification** – Execute `cargo run -p data_validator` whenever CSVs change and record results in pull requests.
-- **IPA coverage audit** – Execute `make ipa-audit` when English or romanized CSV names change. This is a read-only report for `data/2!lines.csv`, `data/3!stations.csv`, and `data/4!types.csv`; it does not fail validation, but highlights unresolved tokens and example names so the IPA dictionary can be extended deliberately.
-- **Travel-time benchmark** – `travel_times/cases.csv` lists real travel times (a range and a typical value — the median — in minutes, weekday daytime, trains with the same stopping pattern as the line group) that the arrival estimation is measured against. `cargo test -p stationapi-worker` (`src/travel_times.rs`) fails when any case moves more than 1 percentage point further from its typical value than `travel_times/baseline.csv` records (a range alone hides drifts inside a range widened by one outlier train), when the mean gets worse, or when a recorded case can no longer be estimated. It compares only when the Worker embeds `generated/` (the estimation uses track lengths and line groups that exist only there), so `build_worker.yml` runs it after building the data; on `data/*.csv` it just prints the table. `make travel-time-report` (`TRAVEL_TIME_API`, default the local `make dev` Worker) measures every case against a Worker built from the generated data. A change to the speed tables, the general speed rules, or the estimation parameters must attach the report from before and after, and must not trade one line's accuracy for the whole set's; after an intended change, run `make data` and regenerate the baseline with `TRAVEL_TIMES_UPDATE_BASELINE=1 cargo test -p stationapi-worker travel_times`. Values come from open GTFS feeds (credit them in the README's Data Sources) or from the maintainer.
-- **Endpoint benchmarks** – `make bench` (or `python3 .claude/skills/benchmark-gql/bench.py`) replays every `Query` field against production (`gql.trainlcd.app`, script `stationapi`) and staging (`gql-stg.trainlcd.app`, script `stationapi-stg`) and writes a Markdown report under `benchmarks/`. Both environments embed the same data, so any difference is implementation — which makes this the way to see what a `dev`-to-`master` release will do to performance before it ships. Besides client latency it records the Worker's `cpuTime`, read from `wrangler tail --format json` and matched to each request by `cf-ray`; the tail is filtered on a per-run request header, so production's live traffic does not leak into the sample. Collecting CPU time needs the `workers_tail (read)` scope, and the run sends hundreds of real requests to production — it is not a routine check. Add a case to `.claude/skills/benchmark-gql/queries.json` whenever a `Query` field is added, and never edit an existing case's variables: the reports are meant to stay comparable across runs.
+## Git によるバージョン管理
 
-## GraphQL Query Overview
-- **Bus data credits** – `busDataLicenses` reads a static table built by `src/pack_bus_licenses.rs` from active registrations, independently of the download cache. Use public `source` URLs and add known license links to `terms`. Run `cargo test -p stationapi-worker bus_licenses` when changing the table.
+- 分岐前に必ず `git fetch origin "+refs/heads/dev:refs/remotes/origin/dev"` を実行する。通常は `git switch -c feature/<作業内容> origin/dev` で分岐する。PR は `dev` 宛て。`master` はリリース専用。`develop` は作成・使用しない。
+- リモート追跡参照は取得元と更新先を明示する。Actions でも同じ参照を使い、ブランチ・命名・PR 手順は [CONTRIBUTING.md](CONTRIBUTING.md) とそろえる。
+- コミット前に `git status` を確認する。追跡済みは `git add -u`、新規はパスを明示し、`git add -A` と `git add .` は禁止。コミット例は `git commit -m "日本語の単文"`。
+- プッシュ済みの履歴を書き換える前（amend、rebase、force-with-lease など）は必ずユーザーに確認する。
+- 一時コミットを優先し、退避時は `git stash push -u -m "<識別名>"` と `git stash apply <コミットのSHA>` を使い、`git stash pop` 単独は避ける。
 
-Before editing queries, indexes, or data processing, read the relevant sections of [GraphQL queries and data processing](docs/graphql-and-data.md). They cover field selection, search ranking, reachability, train types, routes, GTFS imports, translations, track distances, and TTS.
+## リポジトリの構成
 
-- **GraphQL field selection** – Each root field gets its own projection. Use the selected child fields when converting nested DTOs or adding presentation-only data. Keep lookups and validation that determine row membership, order, or a requested calculation even when their intermediate values are not returned. Non-GraphQL callers default to all fields. Compare a projected query with full enrichment when changing dependencies.
-- Use the spatial grid for coordinate lookups. Preserve rail-first ordering when transport type is omitted and break distance ties by station ID.
-- Slice `trainRoute` stops before enrichment. Preserve the default `Legacy` model and keep rail `Estimated` results consistent with `estimateArrivalTimes`.
-- Changes to the published contract require coordinated updates to `schema/public.graphql`, the async-graphql types in `src/graphql/`, and, when the shape of a value changes, `stationapi/src/model.rs` and the DTO conversions.
+- Worker（ルートの `stationapi-worker`）は `src/lib.rs` が入口。`src/graphql/` に型・リゾルバー、`src/repository.rs` にリポジトリ実装、`src/index.rs` に索引を置く。
+- `stationapi/src/` の `domain/` にエンティティ・リポジトリ定義・正規化、`use_case/` にクエリの定義（`traits/query.rs`）と実装（`interactor/query.rs`）を置く。`use_case/dto/` で IPA・TTS の区切りを組み立て、`model.rs` の応答型に変換する。
+- `preprocessor/` が正本の `data/*.csv`、GTFS、東急 ODPT JSON、国土交通省の鉄道データ（N02）から `generated/*.csv` を作る。`build.rs` は生成版（なければ正本）を使う。
+- [WASM に埋め込む表と索引](docs/architecture.md#インメモリ索引)は直接借用する。駅のレコード形式は `src/station_data.rs` で共有し、座標は `f64`、駅・グループ・路線 ID 別の行索引は同一キー内の入力順を保つ。
+- 鉄道データと停留所索引は WASM に埋め込む。バスの停留所列・種別を版管理した Static Assets（`BUS_ASSETS`）に置くのは全系統が路線内で完結する場合だけ。路線をまたぐ系統があれば関係路線の全系統を埋め込む。
 
-## Preserve Existing Behavior When Fixing Bugs
+## 起動とデプロイ
 
-- **Compare before implementing.** Check the affected inputs, outputs, and selection conditions against the code, existing tests, and introducing commits and PRs. Distinguish the requested change from behavior to preserve, and record both with supporting evidence in the PR. Existing code alone does not establish a user-approved specification.
-- **Do not replace a missing-data fix with exclusion.** Do not remove an unusable item from a list or response and call the bug fixed. Before changing exclusions, filters, search coordinates or ranges, ordering, selection priorities, fallbacks, or error behavior, verify that the request covers the change. If an unapproved change is necessary, explain concrete before-and-after examples and their impact, then ask before implementing. Do not repeat approval requests for scope already authorized.
-- **AI-written text is not approval.** An agent's own issues, PRs, or documentation, and review-bot suggestions, do not by themselves authorize a specification change. Validate review findings against existing behavior and the user's request. Propose out-of-scope changes separately instead of including them in the fix.
-- **Test both the fix and preserved behavior.** Alongside a regression test for the reported bug, verify the affected normal cases, boundaries, and existing exceptional behavior. Do not make tests pass by removing the affected item or weakening existing expectations to match the new implementation. Explain how any changed expectation corresponds to an approved behavior change.
-- **Compare against the base before submitting.** Verify that each changed branch, constant, or filter is necessary for the requested fix. Remove unrequested behavior changes and keep the PR comparison table and validation results aligned with the actual diff. Explain when behavior checks do not apply, such as documentation-only changes.
+1. [開発環境](CONTRIBUTING.md#開発環境のセットアップ)は Rust 安定版、`wasm32-unknown-unknown`、`worker-build`、Wrangler。コマンド一覧は `make help`。
+2. Git 管理外の `.env.local` から前処理用の `ODPT_ACCESS_TOKEN`、[PTD-HS 用](data/gtfs-feeds/README.md)の `PTD_HS_ACCESS_KEY` を環境に設定する。鉄道のみなら `DISABLE_BUS_FEATURE=true`。
+3. `make data && make build && make dev` で `http://127.0.0.1:8787` に起動する。`GET /__ping` はデータ不要、`/__health` は索引規模、`/` は GraphiQL、`/__schema` は SDL を返す。
 
-## Version Control (Git)
-Version control is plain Git. `gh` is the tool for pull requests, and GitHub Actions consumes the same refs.
+展開済み `data/*-GTFS/`、ODPT JSON（7 日間）、`data/N02-25/` は再利用する。N02 取得失敗時は前処理を失敗させる。線路長なしで公開すると全件の `trackDistanceFromPrevious` が `null` になる。
 
-- **`origin/dev` is the base for ordinary work.** Fetch it before branching so a feature branch does not start from a stale `dev`; `master` is release-only.
-- **Stage deliberately.** `git add -u` picks up edits to tracked files; add an untracked file by explicit path rather than `git add -A` / `git add .`, so scratch files do not ride along. Read `git status` before committing.
-- **Never rewrite a pushed commit without asking.** `git commit --amend`, `git rebase`, and anything that needs `git push --force-with-lease` rewrite published history. Confirm with the user first.
-- **Update a remote-tracking ref with an explicit refspec.** `git fetch origin dev` leaves `refs/remotes/origin/dev` to whatever `remote.origin.fetch` happens to be; a narrowed refspec on one machine silently leaves `origin/dev` stale, and every branch, rebase, and diff taken from it is then measured against an old commit.
-- **The stash stack is shared with every worktree of this repository.** Prefer a temporary WIP commit to set work aside; if you must stash, use `git stash push -u -m "<tag>"` and restore with `git stash apply <sha>` rather than a bare `git stash pop`.
+### デプロイと認証
 
-A typical change:
-```bash
-git fetch origin "+refs/heads/dev:refs/remotes/origin/dev"  # explicit refspec, so origin/dev cannot be stale
-git switch -c feature/<description> origin/dev
-# ... edit files ...
-git status  # confirm exactly what the change contains
-git add -u  # plus explicit paths for new files
-git commit -m "日本語の単文"
-git push -u origin feature/<description>
-```
+ビルド、GTFS アーカイブ、認証情報、デプロイ、ドメインの変更前に [Worker のデプロイ手順](docs/worker-deployment.md)を読む。環境は固定し、手動実行もブランチを制限する。`WRANGLER_VERSION` は統一する。
 
-Commands this guide and `.claude/skills/create-pr` rely on:
+- `wrangler.jsonc` の検証環境は `dev`（`make deploy`）、本番は `master`（`make deploy-production`）限定。`build_worker.yml` に環境を設定しない。
+- 共通ビルド前に `actions/checkout`（`persist-credentials: false`）を実行。デプロイ時は `fail-on-missing-bus-feeds: true` 必須。データ変更時は WASM とバス用静的ファイルを一緒に再ビルド・デプロイする。
+- PTD-HS はリポジトリシークレットで固定 HUB に POST し、事業者・版別にキャッシュする。デプロイ時は GPG 共通鍵で暗号化した Actions キャッシュを再利用する。
+- `auto_fix_from_feedback.yml` は Claude Code Action の OIDC と GitHub App トークンの交換に `id-token: write` が必要。GitHub 提供の OIDC 環境変数はシークレットに追加しない。`ANTHROPIC_API_KEY` と `ISSUES_REPO_TOKEN` は必要。
 
-| Purpose | Command |
+## GraphQL クエリの概要
+
+クエリ・索引・データ処理の変更前に [GraphQL クエリとデータ処理](docs/graphql-and-data.md)の該当箇所を読む。リゾルバー、ユースケース、リポジトリ、索引、DTO、応答項目、既知のクライアントまで追い、鉄道・バス両経路と停留所グループ、候補上限、距離条件を確認する。
+
+- [項目選択](docs/graphql-and-data.md#graphql-field-selection)はルートごとに行う。入れ子の DTO・表示情報は選択した子項目に絞り、採否・順序・計算に必要な検索と検証は残す。GraphQL 以外は既定で全取得。依存変更時は限定取得と全取得の結果を比較する。
+- `busDataLicenses` は、ダウンロードキャッシュに依存せず、`src/pack_bus_licenses.rs` が有効な登録から生成する静的な表を参照する。出典には公開用の `source` を使い、判明した利用規約の URL は `terms` に追加する。表の変更時は `cargo test -p stationapi-worker bus_licenses` を実行する。
+- `QueryInteractor` 変更時は会社・種別・路線記号の付加と `update_station_vec_with_attributes`、`build_route_tree_map` なども確認する。
+- [座標検索](docs/graphql-and-data.md#coordinate-lookups)は空間グリッドを使い、交通種別省略時は鉄道優先、同距離は駅 ID 順。[近隣バス](docs/nearby-bus-stops.md)は路線別に停留所を記録するため一律 50 件で打ち切らない。座標・距離条件、同一グループからの路線追加、候補順で最初に一致した停留所の割り当てを保つ。
+- `trainRoute` は情報付加前に停車駅の範囲を切り出す。既定は `Legacy`、鉄道の `Estimated` は `estimateArrivalTimes` と一致させる。
+- 公開仕様は `src/graphql/` と `schema/public.graphql` を同時更新し、値の構造変更時は `stationapi/src/model.rs` と DTO も更新する。CI は `/__schema` との差分で失敗する。
+- 実装速度より品質・実行性能を優先し、反復走査 O(n×m) を索引で O(n+m) にできるか検討する。
+
+### メモリ通知とリクエストの照合
+
+受信時にサーバーで UUID v4 を生成し `stationapi.start <uuid>`、GraphQL POST 本文を読む前に `stationapi.graphql <uuid> unknown`、操作の解析後にスキーマ項目だけのラベルを出力する。Functions の通知は `InvocationId` があればログ照合に使う。欠落・切り詰めで ID がなくても時刻だけで同時リクエストを特定しない。
+
+## データ管理
+
+- [CSV](data/README.md) は依存順に `N!table.csv` と命名し、番号順に読む。`#` 始まりの列は無視する。列変更時は `preprocessor/src/rail.rs` の `*_COLUMNS` も更新し、生成 CSV の列順をそろえる。`src/index.rs` は列名、`build.rs` は位置で読む。
+- 直通の接続駅は種別ごとに同じ `station_g_cd` の全路線の `station_cd` を `5!station_station_types.csv` に登録し、両側を確認する（岐阜「ひだ」は `1141601` と `1150239`）。方向・路線固有の種別で片側を明示的に除く場合のみ例外。
+- [線路長](docs/graphql-and-data.md#track-distances)は N02 の形状・駅座標で自動算出が誤る場合だけ `8!connections.csv` の駅対（方向不問）と `distance`（m）で上書きし、出典を PR に記す。
+- `data_validator` は駅・種別 ID、接続駅の実在、距離の非負性、駅対の重複、`3!stations.csv` の駅順（`ORDER BY e_sort, station_cd`）を検証する。相互参照・順序依存の追加時は検証も拡張し、不正なら直ちにパニックで停止する。
+- [登録 GTFS](data/gtfs-feeds/README.md) の版別補正は更新時に配信元の時刻表と再照合する。中鉄バス・九州産交バスの[年末の例外](docs/graphql-and-data.md#gtfs-bus-integration)は指定 ID の便定義が欠ける間に限る。復旧した ID も、例外と無関係な参照エラーも検証する。
+- [運行制限](docs/route-service-audit.md)は一次資料で確認し、調整用 GTFS 標本や便名だけで推測しない。`data/route_service_rules.csv` に正式な `type_name`、`reason`、`checked_on`、`source` を記録し、名称と ID を照合する。共用種別 ID の制限は該当路線グループに限る。
+
+## テストと品質管理
+
+| 対象 | 実行・確認事項 |
 | --- | --- |
-| Repository root | `git rev-parse --show-toplevel` |
-| Working-tree state | `git status --short` |
-| Current branch | `git rev-parse --abbrev-ref HEAD` |
-| Commit subjects on a branch | `git log --pretty=%s origin/dev..origin/<branch>` |
-| Files changed against a base | `git diff --name-only origin/dev..origin/<branch>` |
-| Rebase onto the latest `dev` | `git fetch origin "+refs/heads/dev:refs/remotes/origin/dev" && git rebase origin/dev` |
+| コミット前 | `make fmt && make clippy` を実行し新規警告を解消する。Clippy と `make check` はネイティブ・wasm32 両方が対象。 |
+| テスト | `make test` でネイティブ全クレートと Worker（グリッドと全件走査の比較を含む）を検証する。C-758 は `build_worker.yml` で GTFS 生成後に別途実行し、バス路線がなければ失敗させる。 |
+| CSV 変更 | 必ず `cargo run -p data_validator` を実行し、結果を PR に記す。英語名・ローマ字変更時は `make ipa-audit` で未解決語と名称例を確認し、必要に応じ辞書を拡張する。 |
+| 速度表・一般規則・推定パラメーター | [所要時間の評価](travel_times/README.md)に従い、生成済みデータで `make travel-time-report` の変更前後の報告書を添付する。個別路線の精度を守り、意図した変更後は基準値を再生成する。 |
+| `Query` 追加 | `.claude/skills/benchmark-gql/queries.json` に事例を追加し、既存の変数は変えない。 |
 
-`CONTRIBUTING.md` documents the same workflow for outside contributors. Keep the two aligned — base branch, naming convention, and pull-request rules are identical.
+[性能測定](benchmarks/README.md)の `make bench` は本番に数百件送信するため通常の検査に含めない。[測定手順](.claude/skills/benchmark-gql/SKILL.md)に従い、実行別ヘッダーと `cf-ray` で利用者の通信を除く。CPU 時間には `workers_tail (read)` が必要。
 
-## Contribution Guidelines
-- **Git-flow** – Follow Git-flow with `dev` serving as this repository's `develop` branch. Create ordinary work branches from the latest `origin/dev`, use the `feature/<description>` naming convention, and target their pull requests to `dev`. Do not create or target a branch named `develop`. **Version Control (Git)** above has the full command sequence.
-- **Pull requests** – Assign every pull request to `@TinyKitten` when creating it, open it as ready for review rather than as a draft, and use `.github/pull_request_template.md` without omitting or replacing its sections or checklists.
-- **Prioritize quality and performance over implementation speed** – Always favor code quality and runtime performance over velocity. Be mindful of algorithmic complexity and look for opportunities to replace O(n×m) linear scans with O(n+m) indexed lookups (e.g., HashMaps). The indexes are rebuilt on every isolate start and every request scans them, so prefer indexed lookups over repeated full scans. When a change affects performance, document the before/after complexity and query plan impact in the pull request.
-- Document the commands you executed (for example, ``make fmt && make clippy && make test``) and their outcomes in every pull request.
-- For data pipeline or schema updates, add architectural notes under `docs/` and synchronize README references so onboarding materials stay accurate.
-- When modifying `QueryInteractor`, ensure the enrichment steps (companies, train types, line symbols) still behave as expected. Double-check helper methods such as `update_station_vec_with_attributes` and `build_route_tree_map`.
-- Introducing new tables, endpoints, or feature flags must come with matching updates to this document and any other affected guidance.
+## 開発とプルリクエストの規則
 
-Service-rule evidence must include the canonical `type_name`, `reason`, `checked_on`, and `source` in `data/route_service_rules.csv`. The validator checks names against IDs to prevent a numeric-ID typo from excluding unrelated services. Confirm restricted operation from a primary source and scope shared type IDs to the relevant line groups. See `docs/route-service-audit.md`; do not infer operating availability from calibration-only GTFS samples or a service name alone.
+- PR は `gh` で下書きにせず作成し、`@TinyKitten` に割り当てる。[テンプレート](.github/pull_request_template.md)の各節・チェックリストを省略・置換しない。
+- 全 PR に実行コマンド・結果・未検証範囲・対象外の理由を記す。予定と実績、自動テストと実画面・稼働環境の確認を区別し、未確認の挙動や修正を断定しない。
+- 性能変更時は前後の計算量とクエリ実行計画への影響を記す。リクエスト数・転送量の削減と実測応答時間を区別し、未計測の高速化を約束しない。
+- 手順・環境要件・記載した挙動の変更、テーブル・エンドポイント・機能フラグの追加時は本書と関連文書を同じ PR で更新する。データ処理・スキーマ変更時は `docs/` に設計を追記し README の参照も更新する。
 
-### Required issue linkage
+### 関連する課題の指定
 
-- Every PR must reference at least one issue for the same work in its `関連Issue` section. This applies to documentation, dependency updates, and release/canary PRs as well as code and data changes.
-- Before creating a PR, search existing issues by the problem, requested behavior, and affected component. Read candidate issues and reuse an issue for the same work, including one in another repository; do not create a duplicate merely to obtain an issue number.
-- If no issue covers the work, create one before opening the PR. Describe the problem or purpose, scope, and acceptance criteria, and assign it to `@TinyKitten`.
-- **Distinguish issue titles from PR titles.** An issue title states the problem, desired outcome, or investigation topic; a PR title describes the proposed change. Do not copy a PR's change declaration into an issue title or apply body-prose politeness rules to it. For Japanese issue titles, use concise wording such as `方面表示が欠落する` (problem), `バス路線一覧の方面表示の復元` (request), or `路線と運行系統の対応関係の調査` (investigation), rather than `方面表示を復元します`. That change declaration is suitable for the PR title. Judge the title by its meaning, not a mechanical suffix ban, and preserve an explicitly supplied user title. This applies to every issue-creation path, including PR, release/canary, and sync workflows.
-- Use `Closes #123` when the PR completes the issue, or `Refs #123` for partial work or a reference that must stay open. For cross-repository issues, use `Closes TrainLCD/Repository#123` or `Refs TrainLCD/Repository#123`. Check the issue's remaining scope before choosing a closing keyword.
-- Do not leave the section empty, retain only its template comment, or write "none" because the request came from chat. Verify the referenced issue exists and matches the PR before publishing or updating the PR.
-- This requirement takes precedence over any optional `related_issue` input or empty-issue fallback in PR creation instructions. Release/canary PRs may reuse the issues covered by their changes; do not close unfinished issues just to satisfy this rule.
+1. 文書・依存更新・リリース・カナリアを含む全 PR で `関連Issue` に同じ作業の課題を 1 件以上記す。他手順の `related_issue` が任意でも空欄・コメントのみ・「なし」は不可。
+2. PR 作成前に問題・期待動作・機能で他リポジトリも検索し、候補の本文を読んで該当課題を再利用する。リリース・カナリアは含まれる変更の課題を使える。なければ目的・範囲・完了条件を明記して起票し、`@TinyKitten` に割り当てる。
+3. 同期を含む全経路で課題名は問題・望む結果・調査対象、PR 名は変更内容と書き分ける。PR 名を流用せず、本文の敬体や語尾だけで判断しない。指定タイトルは維持する。
+4. 公開・更新前に実在・対応範囲・残作業を確認する。完了時のみ `Closes #123`、部分対応・継続は `Refs #123`。他リポジトリは `TrainLCD/Repository#123` 形式。
 
-## Maintenance
-When a workflow, environment requirement, or documented behavior changes, update `AGENTS.md` and the affected guides in `docs/` in the same pull request.
+## プルリクエスト提出前のローカルレビュー
 
-### Nearby Bus Route Candidate Limit
+全 PR（ドラフト・自動作成含む）の提出前にコーディングエージェントがローカルで全差分をレビューする。自動実行できなければ担当者が手配する。テスト・GitHub レビューも別途行う。
 
-Nearby bus stops are stored as per-line records, so do not truncate candidates at a fixed limit of 50. Preserve the existing search coordinates, distance conditions, addition of lines from the same stop group, and assignment of the first matching stop in candidate order.
-
-## Investigate Impact Before Changing Code
-
-- **Finish the relevant investigation before editing application code.** Record the requested outcome, existing behavior and its evidence, dependencies, expected impact, and a concrete validation plan in the task discussion before implementation. Carry that record into the PR. A promise to investigate later is not a substitute.
-- **Trace the complete data flow.** Follow producers through callers, indirect consumers, shared state and caches to displayed output or external effects. Check cache keys and ordering, prefetch versus on-demand requests, and what happens after user actions, retries, or failures. A missing prop or a single unused reference does not prove that data is unused. Treat similar UI or API paths separately until their dependencies are verified.
-- **Define the impact and tests first.** Identify what will change and what must remain unchanged for normal cases, boundaries, empty or missing data, and failures. Map each preservation claim to a specific test or inspection. For performance work, distinguish fewer requests or smaller payloads from measured latency; do not promise a speedup without measurement.
-- **Resolve material unknowns before dependent changes.** Investigate facts available in the repository or connected sources instead of asking the user to do that work. If intended behavior remains ambiguous, explain the evidence and concrete alternatives, then ask before implementing the dependent change. Continue independent investigation. Do not treat agent-written issues or review suggestions as authorization to change behavior.
-- **Preserve the approved contract.** Do not hide missing data by dropping items, or change filters, search criteria, ordering, selection priorities, fallbacks, or error behavior without authorization. Do not weaken existing tests to make a new implementation pass. Reuse prior authorization rather than asking again for the same scope.
-- **Report evidence precisely.** Separate planned checks from completed checks and automated tests from real UI or deployed-service verification. Do not call behavior unchanged, data unused, or a fix verified until the relevant path has been checked. State any remaining validation limits in the PR.
-
-For this API, trace GraphQL resolvers through use cases, repositories, indexes, and DTOs to the returned fields and known client consumers. Check rail and bus paths, stop groups, candidate limits and distance filters together; preserve IDs, ordering, and null behavior outside the approved fix.
-
-## PR 提出前のローカルレビュー
-
-すべての PR で、提出前にコーディングエージェントがローカルの作業ツリーでベースブランチとの全差分をレビューする。人・Bot・エージェントによる提出、ドラフト、依存更新、リリース・カナリアも対象とする。自動作成元で実行できない場合は、担当者がローカルレビューを手配する。
-
-レビュー前に提出対象の変更をコミットし、`git status --porcelain --untracked-files=all` の出力が空であることを確認する。レビュー直前に `base` を実際の PR のベースブランチ名に設定し、次のコマンドで全差分を確認する。
+提出分をコミットし、`git status --porcelain --untracked-files=all` が空であることを確認する。レビュー直前に実際のベースを指定する。
 
 ```bash
 base=dev  # PR のベースブランチ名
@@ -164,12 +118,10 @@ head_sha=$(git rev-parse HEAD) &&
   git diff "refs/remotes/origin/${base}...${head_sha}"
 ```
 
-`...` は更新したベースとの merge-base から対象 SHA までの差分を示す。指摘を修正した場合はコミットし、新しい SHA で同じ手順を繰り返す。新しいコミットを push した場合やベースブランチを変更した場合は再レビューし、本文の記録を更新する。テストや GitHub 上のレビューは別途、既存の要件に従う。
+分岐・定数・絞り込みごとに必要性を確認し、依頼外の挙動変更を除く。修正コミット・追加プッシュ・ベース変更のたびに再レビューし、本文の比較表・検証結果・レビュー記録を更新する。
 
-PR 本文には確認内容と指摘への対応を記載し、次の形式の行を1つ添える。SHA はレビュー時に控えた完全な値を使い、プレースホルダーは実際の値に置き換える。
+本文に確認内容と指摘への対応を記す。次の行を一つ添え、山括弧ごと実値に置き換える。SHA は省略しない。
 
 ```text
-Local-Agent-Review: PASS <head SHA> <base branch> by <agent name>
+Local-Agent-Review: PASS <対象コミットのSHA> <ベースブランチ名> by <エージェント名>
 ```
-
-StationAPI emits a server-generated UUID v4 as `stationapi.start <uuid>` at fetch entry. A GraphQL POST also emits `stationapi.graphql <uuid> unknown` before reading its body and a bounded schema-field label after parsing the selected operation. Use the optional `InvocationId` in the Functions memory webhook to find the producer logs. Missing or truncated logs can leave an alert without an ID. A timestamp alone cannot identify a concurrent request.
