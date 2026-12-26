@@ -240,13 +240,14 @@ fn load_registration(
             if registration.allow_routes_without_trips {
                 data.drop_routes_without_trips();
             } else if feed.id == "zz_gtfs_0634_okayama_0616" {
-                // 中鉄バスの年末版に便のない路線が6件ある。同名の別日付や復旧した便は残す。
-                const EMPTY_ROUTES: [&str; 6] = [
+                // 中鉄バスの12月25日・26日版で便のない路線だけを対象とする。同名の別日付や復旧した便は残す。
+                const EMPTY_ROUTES: [&str; 7] = [
                     "4_101_20261228",
                     "4_101_20261229",
                     "4_101_20261231",
                     "4_304_20261228",
                     "4_304_20261229",
+                    "4_304_20261231",
                     "4_703_20261231",
                 ];
                 data.drop_routes_without_trips_if(|id| {
@@ -384,6 +385,13 @@ mod tests {
         assert_eq!(data.routes.len(), 1);
         assert_eq!(data.routes[0].route_id, format!("{id}:r"));
         assert_eq!(data.routes[0].company_cd, Some(1219));
+
+        // 12月26日版では真庭方面の便が戻り、岡山神戸の便がなくなった。
+        let updated = format!("{routes}4_304_20261231,岡山神戸,3\n");
+        let trips_26 = "r,t\n4_703_20261231,u\n";
+        let data = import_fixture(id, &updated, trips_26, "t,s,1\nu,s,1\n");
+        assert_eq!(data.routes.len(), 2);
+        assert_eq!(data.routes[1].route_id, format!("{id}:4_703_20261231"));
 
         let restored = "r,t\n4_101_20261228,u\n";
         assert!(import_fixture(id, routes, restored, times)

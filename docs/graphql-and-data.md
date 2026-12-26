@@ -68,9 +68,9 @@ Registered feeds may explicitly select `normalization: "daito_2026"` for the Dai
 
 The Isesaki Aozora registration selects `isesaki_aozora_2026`. For feed version `20260617_001`, it corrects eight south-loop trips in the extracted `trips.txt` before route validation. See the [feed notes](../data/gtfs-feeds/README.md) for the city timetables and update procedure.
 
-The 2026-12-25 [Chutetsu Bus](https://loc.bus-vision.jp/gtfs_v2/chutetsu/gtfsFeed) and [Kyushu Sanko Bus](https://km.bus-vision.jp/gtfs/sankobus/gtfsFeed) editions have gaps in their year-end data. The importer handles these in memory, leaving the cached files intact.
+The [Chutetsu Bus](https://loc.bus-vision.jp/gtfs_v2/chutetsu/gtfsFeed) and [Kyushu Sanko Bus](https://km.bus-vision.jp/gtfs/sankobus/gtfsFeed) editions have gaps in their year-end data. The importer handles these in memory, leaving the cached files intact.
 
-- Chutetsu (`20261201_20261225`) lists six dated routes without trips. Before checking stop patterns, `registered.rs` permits only those six IDs to lack trips. Any route with a trip still needs a stop pattern.
+- Chutetsu lists six dated routes without trips in each edition. Between `20261201_20261225` and `20261201_20261226`, eight trips returned on `4_703_20261231` and `4_304_20261231` lost its trips. Only the seven IDs affected across both editions may lack trips in `registered.rs`. Any route with a trip still needs a stop pattern.
 - Kyushu Sanko (`20261204_20261225`) lists 70 stop times for five missing trips. Each ends at the undefined stop `6820_0`. While reading `trips.txt`, `parse.rs` removes every ID present in the file from the five candidates, even if its route reference is invalid. Only rows for the remaining missing IDs may bypass the reference error. Stop sequence validation still runs first.
 
 On a fresh import, restored IDs follow the normal rules automatically. Review these two ID lists when the publishers retire the affected editions. The deployment check still rejects skipped feeds.
