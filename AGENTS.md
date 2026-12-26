@@ -84,7 +84,7 @@
 | 対象 | 実行・確認事項 |
 | --- | --- |
 | コミット前 | `make fmt && make clippy` を実行し新規警告を解消する。Clippy と `make check` はネイティブ・wasm32 両方が対象。 |
-| テスト | `make test` でネイティブ全クレートと Worker（グリッドと全件走査の比較を含む）を検証する。C-758 は `build_worker.yml` で GTFS 生成後に別途実行し、バス路線がなければ失敗させる。 |
+| テスト | `make test` でネイティブ全クレートと Worker（グリッドと全件走査の比較を含む）を検証する。C-758 と伊勢崎市「あおぞら」の GraphQL テストは `build_worker.yml` で GTFS データ生成後に `--ignored` を付けて別途実行し、必要な路線が欠けていれば失敗させる。 |
 | CSV 変更 | 必ず `cargo run -p data_validator` を実行し、結果を PR に記す。英語名・ローマ字変更時は `make ipa-audit` で未解決語と名称例を確認し、必要に応じ辞書を拡張する。 |
 | 速度表・一般規則・推定パラメーター | [所要時間の評価](travel_times/README.md)に従い、生成済みデータで `make travel-time-report` の変更前後の報告書を添付する。個別路線の精度を守り、意図した変更後は基準値を再生成する。 |
 | `Query` 追加 | `.claude/skills/benchmark-gql/queries.json` に事例を追加し、既存の変数は変えない。 |
