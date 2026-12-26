@@ -1,0 +1,11 @@
+{
+  "name": "岡電バス",
+  "url": "https://loc.bus-vision.jp/gtfs/okaden/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/ryobi/view/opendata.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 219,
+  "stop_prefecture_fallbacks": {
+    "316_1": 33
+  }
+}
