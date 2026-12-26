@@ -1,0 +1,31 @@
+{
+  "name": "鞆鉄道",
+  "url": "https://bus-vision.jp/gtfs_v2/tomotetsubus/gtfsFeed",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1125,
+  "company": {
+    "name": "鞆鉄道",
+    "name_full": "鞆鉄道",
+    "kana": "トモテツドウ",
+    "english": "Tomotetsudo",
+    "url": "https://www.tomotetsu.co.jp/?page_id=1288"
+  },
+  "stop_prefecture_fallbacks": {
+    "586_1197": 34,
+    "806_1650": 34,
+    "1311_2712": 34,
+    "809_1657": 34,
+    "806_1651": 34,
+    "63_128": 34,
+    "131_269": 34,
+    "586_1198": 34,
+    "254_520": 34,
+    "63_127": 34,
+    "809_1656": 34,
+    "1252_2592": 34,
+    "1252_2593": 34,
+    "1108_2281": 34
+  }
+}
