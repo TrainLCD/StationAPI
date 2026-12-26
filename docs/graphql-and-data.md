@@ -1,6 +1,6 @@
 # GraphQL queries and data processing
 
-Use these rules with the [repository guidelines](../AGENTS.md#graphql-query-overview). Paths below are relative to the repository root.
+Use these rules with the [repository guidelines](../AGENTS.md#graphql-クエリの概要). Paths below are relative to the repository root.
 
 ## GraphQL field selection
 
