@@ -1,0 +1,18 @@
+{
+  "name": "広島バス",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/9/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "company_cd": 1115,
+  "company": {
+    "name": "広島バス",
+    "name_full": "広島バス",
+    "kana": "ヒロシマバス",
+    "english": "Hiroshima Bus",
+    "url": "http://www.hirobus.co.jp/route-bus/index.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "73980 1": 34,
+    "71460 1": 34
+  }
+}
