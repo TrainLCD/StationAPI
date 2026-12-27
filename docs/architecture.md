@@ -568,7 +568,7 @@ input RouteLegInput { lineGroupId: Int!  fromStationId: Int!  toStationId: Int! 
 `stationsByName` に `fromStationGroupId` を指定すると、その駅から行ける駅だけに
 絞り込みます。返すのは次の駅です。
 
-- 出発駅と系統を共有する駅 (直通で行ける駅)
+- 出発駅と系統を共有する駅 (片方向の指定があれば、その向きに乗車できる駅)
 - どちらかが系統を持たない場合は、同じ路線の駅
 - 乗り換えれば、その駅の路線の列車で到着できる鉄道駅
 
@@ -579,13 +579,15 @@ input RouteLegInput { lineGroupId: Int!  fromStationId: Int!  toStationId: Int! 
 
 判定には、`connectedRoutes` と同じ系統から作った**所要時間を持たない網**
 (`stationapi/src/domain/route_topology.rs` の `RouteTopology`) を使います。
-必要なのは「どの系統がどの駅に停車するか」だけなので、`Station` の組み立ても
+停車駅と運転方向が分かればよいので、`Station` の組み立ても
 所要時間の推定もせずに索引から直接構築でき、構築時間は約 20ms (所要時間
 つきの網の約 1/10) です。`RouteNetwork` も内部に同じ網を持っており、系統の
 整形 (`trim_pattern`) と駅の選び方 (`line_group_rows`) を共有しています。
 両者が一致することは、実データを使ったテストで確認しています。
 
 判定では、乗車 6 本以内の範囲で系統を幅優先探索します (1 回あたり数 ms)。
+片方向の系統は運転順に並べ、乗車駅より先を調べます。別の乗換でさらに手前から
+乗れるようになった場合は、未確認の区間だけを追加で調べます。
 ただし `connectedRoutes` の探索は、目的地の駅グループで途中下車して乗り継ぐ
 経路を作りません。そのため単純な幅優先探索では、「支線の分岐駅に、いったん
 支線へ出てから戻ってきて到着する」経路まで数えてしまいます (箕面線で

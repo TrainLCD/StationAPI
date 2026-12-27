@@ -2,12 +2,28 @@
 use super::entity::station::Station;
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
+
+/// Verified travel direction relative to the stored order of a line group.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ServiceDirection {
+    Forward,
+    Reverse,
+}
+
+impl ServiceDirection {
+    pub fn allows(self, forward: bool) -> bool {
+        (self == Self::Forward) == forward
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct ServiceRule {
     pub type_cd: i32,
     pub line_group_id: Option<i32>,
     pub requires_timetable: bool,
     pub boarding_wait_seconds: Option<i32>,
+    pub service_direction: Option<ServiceDirection>,
 }
 #[derive(Clone, Debug, Deserialize)]
 pub struct StopRule {

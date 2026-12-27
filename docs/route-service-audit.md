@@ -34,6 +34,17 @@ S-TRAINだけでなく、登録済みの全国の種別・系統を対象に、�
 | まほろば | 292 | [JR西日本](https://www.jr-odekake.net/railroad/mahorobalimitedexpress/): 土休日中心。2026年秋は指定された平日にも臨時運転 |
 | ニセコ・フラノラベンダーエクスプレス | 294・295 | [JR北海道2026年夏の臨時列車案内](https://www.jrhokkaido.co.jp/CM/Info/press/pdf/20260515_KO_2026summer.pdf): 季節・運転日指定の臨時列車 |
 
+## 特急宗谷の運転方向
+
+2026年12月28日に[JR北海道の停車駅案内](https://www.jrhokkaido.co.jp/train/tr008_01.html)と照合しました。
+美唄と砂川に停車するのは札幌発稚内行きの下りだけです。両系統とも札幌から稚内の順に
+登録されているため、種別217・系統272は格納順、種別216・系統271は逆順に限ります。
+両系統とも日時なしの自動探索に残し、待ち時間は従来どおりです。
+
+`4!types.csv` の上り・下りだけでは駅の格納順との対応を一律に決められません。
+この対応を確認した系統に `route_service_rules.csv` の `service_direction` を指定します。
+`cargo test -p stationapi-worker soya` で手動候補、推奨、所要時間、到達判定を検証できます。
+
 ## GTFSとの関係と残る範囲
 
 既存の鉄道GTFSは速度較正と実旅行時間の検証に使っています。今回、GTFSの

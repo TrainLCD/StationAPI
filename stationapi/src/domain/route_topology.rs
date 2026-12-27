@@ -10,7 +10,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::domain::route_search::MAX_RIDES;
+use crate::domain::{route_search::MAX_RIDES, service_rules::ServiceDirection};
 
 /// 系統の 1 駅。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,6 +40,8 @@ pub(crate) fn trim_pattern<T>(
 
 #[derive(Debug, PartialEq, Eq)]
 struct TopologyPattern {
+    /// 片方向の系統だけは運転順にそろえて格納する。
+    one_way: bool,
     /// 位置ごとの節点。環状でも一周ぶん。
     nodes: Vec<u32>,
     station_cds: Vec<i32>,
@@ -50,6 +52,21 @@ struct TopologyPattern {
 impl TopologyPattern {
     fn len(&self) -> usize {
         self.nodes.len()
+    }
+
+    /// 新たに降りられる範囲。片方向では、前回より手前から乗れるように
+    /// なった分だけ延ばす。旭川など同じ駅の路線違いはまとめて飛ばす。
+    fn new_alight_range(&self, board: usize, unscanned: &mut usize) -> std::ops::Range<usize> {
+        let mut start = 0;
+        if self.one_way {
+            start = board + 1;
+            while start < self.len() && self.nodes[start] == self.nodes[board] {
+                start += 1;
+            }
+        }
+        let end = *unscanned;
+        *unscanned = start.min(end);
+        start..end
     }
 }
 
@@ -110,9 +127,16 @@ impl RouteTopology {
     where
         I: IntoIterator<Item = Vec<RouteStop>>,
     {
+        Self::build_with_directions(line_groups.into_iter().map(|stops| (None, stops)))
+    }
+
+    /// 片方向の系統は駅列の格納順に対する運転方向を渡す。
+    pub fn build_with_directions(
+        line_groups: impl IntoIterator<Item = (Option<ServiceDirection>, Vec<RouteStop>)>,
+    ) -> Self {
         let mut topology = RouteTopology::default();
-        for stops in line_groups {
-            topology.add_pattern(stops);
+        for (direction, stops) in line_groups {
+            topology.add_pattern(direction, stops);
         }
         topology.finish();
         topology
@@ -123,9 +147,16 @@ impl RouteTopology {
     }
 
     /// 系統を 1 つ載せる。[`Self::finish`] を呼ぶまで到達判定には使えない。
-    pub(crate) fn add_pattern(&mut self, mut stops: Vec<RouteStop>) {
+    pub(crate) fn add_pattern(
+        &mut self,
+        direction: Option<ServiceDirection>,
+        mut stops: Vec<RouteStop>,
+    ) {
         if !trim_pattern(&mut stops, |s| s.station_cd, |s| s.stoppable) {
             return;
+        }
+        if direction == Some(ServiceDirection::Reverse) {
+            stops.reverse();
         }
         let pattern_index = self.patterns.len() as u32;
         let mut nodes = Vec::with_capacity(stops.len());
@@ -144,6 +175,7 @@ impl RouteTopology {
             nodes.push(node);
         }
         self.patterns.push(TopologyPattern {
+            one_way: direction.is_some(),
             nodes,
             station_cds: stops.iter().map(|s| s.station_cd).collect(),
             line_cds: stops.iter().map(|s| s.line_cd).collect(),
@@ -242,18 +274,16 @@ impl RouteTopology {
             return false;
         }
         let mut reached_nodes = vec![false; self.stop_patterns.len()];
-        let mut boarded_patterns = vec![false; self.patterns.len()];
+        let mut unscanned: Vec<_> = self.patterns.iter().map(TopologyPattern::len).collect();
         reached_nodes[origin as usize] = true;
         let mut frontier = vec![origin];
         for _ in 0..MAX_RIDES {
             let mut next = Vec::new();
             for &node in &frontier {
-                for &(pattern_index, _) in &self.stop_patterns[node as usize] {
-                    if std::mem::replace(&mut boarded_patterns[pattern_index as usize], true) {
-                        continue;
-                    }
-                    let pattern = &self.patterns[pattern_index as usize];
-                    for stop in 0..pattern.len() {
+                for &(pattern_index, pos) in &self.stop_patterns[node as usize] {
+                    let index = pattern_index as usize;
+                    let pattern = &self.patterns[index];
+                    for stop in pattern.new_alight_range(pos as usize, &mut unscanned[index]) {
                         let stop_node = pattern.nodes[stop];
                         if !pattern.stoppable[stop] || stop_node == node {
                             continue;
@@ -300,37 +330,41 @@ impl RouteTopology {
         let Some(&origin) = self.node_by_group.get(&from) else {
             return reachable;
         };
-        // パターンに最初に乗った節点と、別の節点からも乗れたか。乗った駅で
+        // 双方向のパターンに最初に乗った節点。乗った駅で
         // そのまま降りることはできないので、乗車駅と同じ駅グループの駅は、別の
         // 節点からも乗れたときに初めて「降りられる駅」になる (日比谷線で中目黒に
         // 着いただけでは、東横線の中目黒に東横線で着いたことにならない)
         let mut first_board: Vec<Option<u32>> = vec![None; self.patterns.len()];
-        let mut boarded_elsewhere = vec![false; self.patterns.len()];
+        let mut unscanned: Vec<_> = self.patterns.iter().map(TopologyPattern::len).collect();
         let mut reached_nodes = vec![false; self.stop_patterns.len()];
         reached_nodes[origin as usize] = true;
         let mut frontier = vec![origin];
         for _ in 0..MAX_RIDES {
             let mut next = Vec::new();
             for &node in &frontier {
-                for &(pattern_index, _) in &self.stop_patterns[node as usize] {
+                for &(pattern_index, pos) in &self.stop_patterns[node as usize] {
                     let index = pattern_index as usize;
                     let pattern = &self.patterns[index];
-                    // 初めて乗るなら乗車駅以外、別の節点から乗り直すなら最初の
-                    // 乗車駅だけが新たに降りられる駅になる
-                    let (boarded_at, first_time) = match first_board[index] {
-                        None => {
-                            first_board[index] = Some(node);
-                            (node, true)
+                    // 双方向では後で別の節点から乗れたら、初回の乗車駅も追加する。
+                    if unscanned[index] == 0 {
+                        let Some(first) = first_board[index].filter(|&first| first != node) else {
+                            continue;
+                        };
+                        first_board[index] = None;
+                        for stop in 0..pattern.len() {
+                            if pattern.stoppable[stop] && pattern.nodes[stop] == first {
+                                reachable.insert(pattern.station_cds[stop]);
+                            }
                         }
-                        Some(first) if first != node && !boarded_elsewhere[index] => {
-                            boarded_elsewhere[index] = true;
-                            (first, false)
-                        }
-                        Some(_) => continue,
-                    };
-                    for stop in 0..pattern.len() {
+                        continue;
+                    }
+                    if !pattern.one_way {
+                        first_board[index] = Some(node);
+                    }
+                    let range = pattern.new_alight_range(pos as usize, &mut unscanned[index]);
+                    for stop in range {
                         let stop_node = pattern.nodes[stop];
-                        if !pattern.stoppable[stop] || (stop_node == boarded_at) == first_time {
+                        if !pattern.stoppable[stop] || stop_node == node {
                             continue;
                         }
                         reachable.insert(pattern.station_cds[stop]);

@@ -317,6 +317,11 @@ preprocessor が国土数値情報の鉄道データ（N02）から自動で求�
 時刻表を入力しない経路探索では `requires_timetable` の系統を除きます。
 系統を指定した規則を種別全体の規則より優先します。
 
+片方向の運転を確認した場合は、全区間が同じ種別の直線状の系統に限り、
+`line_group_id` と `service_direction` を指定します。
+`5!station_station_types.csv` の格納順に運転する場合は `forward`、逆順なら `reverse` です。
+空欄では方向を制限しません。[特急宗谷の例](../docs/route-service-audit.md#特急宗谷の運転方向)も参照してください。
+
 `route_stop_rules.csv` には種別と駅グループ、格納順・逆順の乗車・降車許可を
 記載します。通過駅を停車駅へ変更する規則ではありません。
 両ファイルを変更した場合は `cargo run -p data_validator` で参照 ID と重複を検査し、

@@ -113,9 +113,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(|r| r[1].parse().unwrap())
         .collect();
     let mut seen = HashSet::new();
-    for rule in stationapi::domain::service_rules::parse_service_rules(&std::fs::read_to_string(
-        data_path.join("route_service_rules.csv"),
-    )?)? {
+    let service_rules = stationapi::domain::service_rules::parse_service_rules(
+        &std::fs::read_to_string(data_path.join("route_service_rules.csv"))?,
+    )?;
+    for rule in &service_rules {
         assert!(
             type_ids.contains(&(rule.type_cd as u32)),
             "unknown rule type"
@@ -150,18 +151,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut rdr = ReaderBuilder::new().from_path(data_path.join("5!station_station_types.csv"))?;
     let records: Vec<StringRecord> = rdr.records().collect::<Result<Vec<_>, _>>()?;
 
-    for rule in stationapi::domain::service_rules::parse_service_rules(&std::fs::read_to_string(
-        data_path.join("route_service_rules.csv"),
-    )?)? {
+    // The search reads the direction once per pattern. A rule on just one
+    // type of a through service would disagree with the other stop rows.
+    let mut group_types = std::collections::HashMap::<i32, HashSet<i32>>::new();
+    for row in &records {
+        if let (Ok(group), Ok(ty)) = (row[3].parse(), row[2].parse()) {
+            group_types.entry(group).or_default().insert(ty);
+        }
+    }
+    for rule in service_rules {
         if let Some(group) = rule.line_group_id {
+            let types = group_types.get(&group).expect("unknown service rule group");
+            assert!(types.contains(&rule.type_cd), "unknown service rule group");
             assert!(
-                records
-                    .iter()
-                    .any(
-                        |r| r.get(2).and_then(|v| v.parse::<i32>().ok()) == Some(rule.type_cd)
-                            && r.get(3).and_then(|v| v.parse::<i32>().ok()) == Some(group)
-                    ),
-                "unknown service rule group"
+                rule.service_direction.is_none() || types.len() == 1,
+                "direction must cover the entire line group {group}"
+            );
+        } else {
+            assert!(
+                rule.service_direction.is_none(),
+                "service direction needs a line group"
             );
         }
     }
