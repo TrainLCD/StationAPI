@@ -62,6 +62,9 @@ jobs:
       - name: Check C-758 stop order and platform codes
         run: cargo test -p stationapi-worker c758_graphql_keeps_the_platform_codes_in_stop_order -- --ignored
 
+      - name: Check Isesaki Aozora loop stops and route patterns
+        run: cargo test -p stationapi-worker isesaki_loops_return_to_the_same_stop_but_offer_each_pattern_once -- --ignored
+
       - uses: actions/upload-artifact@v4
         with:
           name: worker-build
