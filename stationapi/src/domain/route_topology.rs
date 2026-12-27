@@ -77,9 +77,8 @@ pub struct RouteTopology {
     node_by_group: HashMap<u32, u32>,
     /// 節点 -> (パターン, 位置)。乗降できる位置だけ。
     stop_patterns: Vec<Vec<(u32, u32)>>,
-    /// 節点が関節点か (取り除くと網が分かれるか)。[`Reachability::can_arrive`] が
-    /// 厳密な判定を要る駅を見分けるのに使う。
-    cut_nodes: Vec<bool>,
+    /// 目的駅での途中下車を禁止して到達を再確認する節点。
+    needs_stopover_check: Vec<bool>,
 }
 
 /// ある出発駅からの到達判定。[`RouteTopology::reachability`] で作る。
@@ -96,8 +95,8 @@ impl Reachability<'_> {
     /// 真なら、その路線を `via_line_id` にした [`RouteNetwork::search`](crate::domain::route_search::RouteNetwork::search) で経路が
     /// 見つかる。探索は目的地の駅グループで途中下車しないので、幅優先の到達判定
     /// だけでは「支線の根元の駅に、支線へ一度出てから戻って着く」ような経路を
-    /// 数えてしまう (石橋阪大前に箕面線で着く、など)。これが起きるのは駅グループが
-    /// 関節点のときだけなので、そのときに限り目的地で降りない探索で確かめる。
+    /// 数えてしまう (石橋阪大前に箕面線で着く、など)。双方向だけの連結成分では
+    /// 関節点を、片方向の系統を含む連結成分では全駅を再確認する。
     pub fn can_arrive(&self, station_cd: i32, station_group_id: u32, line_cd: i32) -> bool {
         if !self.station_cds.contains(&station_cd) {
             return false;
@@ -110,7 +109,17 @@ impl Reachability<'_> {
         if self.origin == Some(target) {
             return false;
         }
-        if !self.topology.cut_nodes[target as usize] {
+        if !self.topology.needs_stopover_check[target as usize] {
+            return true;
+        }
+        // 全停車位置が目的路線なら、最初にこの駅へ着いた時点で条件を満たす。
+        // 到達済みの単一路線の駅ごとに網全体を再探索する必要はない。
+        if self.topology.stop_patterns[target as usize]
+            .iter()
+            .all(|&(pattern, pos)| {
+                self.topology.patterns[pattern as usize].line_cds[pos as usize] == line_cd
+            })
+        {
             return true;
         }
         self.origin.is_some_and(|origin| {
@@ -183,15 +192,15 @@ impl RouteTopology {
         });
     }
 
-    /// 全系統を載せ終えたら呼ぶ。関節点を求める。
+    /// 全系統を載せ終えたら呼ぶ。
     pub(crate) fn finish(&mut self) {
-        self.cut_nodes = self.find_cut_nodes();
+        self.needs_stopover_check = self.find_stopover_checks();
     }
 
     /// 駅と系統を頂点、「系統がその駅に止まる」を辺とする二部グラフで、関節点に
     /// なる駅を求める (Tarjan、O(駅 + 系統 + 停車))。再帰すると長い系統で
     /// スタックが深くなるので、明示的なスタックで回す。
-    fn find_cut_nodes(&self) -> Vec<bool> {
+    fn find_stopover_checks(&self) -> Vec<bool> {
         let node_count = self.stop_patterns.len();
         let vertex_count = node_count + self.patterns.len();
         // 系統側の隣接 (乗降できる駅、重複なし)
@@ -223,7 +232,8 @@ impl RouteTopology {
         const UNVISITED: u32 = u32::MAX;
         let mut order = vec![UNVISITED; vertex_count];
         let mut low = vec![0u32; vertex_count];
-        let mut cut = vec![false; node_count];
+        let mut check = vec![false; node_count];
+        let mut component = Vec::new();
         let mut counter = 0u32;
         for root in 0..node_count {
             if order[root] != UNVISITED {
@@ -232,6 +242,9 @@ impl RouteTopology {
             order[root] = counter;
             low[root] = counter;
             counter += 1;
+            component.clear();
+            component.push(root);
+            let mut has_one_way = false;
             let mut root_children = 0;
             // (頂点, 親, 次に見る隣接の添字)
             let mut stack: Vec<(usize, usize, usize)> = vec![(root, usize::MAX, 0)];
@@ -242,6 +255,11 @@ impl RouteTopology {
                         continue;
                     }
                     if order[child] == UNVISITED {
+                        if child < node_count {
+                            component.push(child);
+                        } else {
+                            has_one_way |= self.patterns[child - node_count].one_way;
+                        }
                         order[child] = counter;
                         low[child] = counter;
                         counter += 1;
@@ -258,13 +276,20 @@ impl RouteTopology {
                 if parent != usize::MAX {
                     low[parent] = low[parent].min(low[vertex]);
                     if parent != root && parent < node_count && low[vertex] >= order[parent] {
-                        cut[parent] = true;
+                        check[parent] = true;
                     }
                 }
             }
-            cut[root] = root_children > 1;
+            check[root] = root_children > 1;
+            // 無向では迂回できても、片方向の系統があると目的駅での
+            // 乗換が必須になり得る。系統に直接接していない駅も対象。
+            if has_one_way {
+                for &node in &component {
+                    check[node] = true;
+                }
+            }
         }
-        cut
+        check
     }
 
     /// `origin` から、`target` の駅グループで途中下車せずに、`line_cd` の路線の
@@ -380,5 +405,37 @@ impl RouteTopology {
             frontier = next;
         }
         reachable
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_way_checks_are_scoped_to_the_connected_component() {
+        let stops = |line: i32, groups: &[u32]| {
+            groups
+                .iter()
+                .map(|&id| RouteStop {
+                    station_cd: line * 100 + id as i32,
+                    station_group_id: id,
+                    line_cd: line,
+                    stoppable: true,
+                })
+                .collect()
+        };
+        let topology = RouteTopology::build_with_directions([
+            (None, stops(1, &[1, 2])),
+            (Some(ServiceDirection::Forward), stops(2, &[2, 3])),
+            (None, stops(3, &[3, 1])),
+            (None, stops(4, &[4, 5])),
+            (None, stops(5, &[5, 6])),
+            (None, stops(6, &[6, 4])),
+        ]);
+        for id in 1..=6 {
+            let node = topology.node_by_group[&id] as usize;
+            assert_eq!(topology.needs_stopover_check[node], id <= 3);
+        }
     }
 }

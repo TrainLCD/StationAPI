@@ -183,35 +183,30 @@ const CIRCULAR_MAX_GAP_MEDIAN_RATIO: f64 = 3.0;
 /// 名城線・札幌市電・富山都心線・伊予鉄環状線のみが検出され、誤検出が
 /// 無いことを確認済み。
 pub fn is_circular_route(stops: &[&Station]) -> bool {
+    // 始点を末尾にも格納した閉じたループはラップ不要。
+    if stops.len() > 1 && stops[0].station_cd == stops[stops.len() - 1].station_cd {
+        return false;
+    }
+    is_circular_geometry(stops, |s| (s.lat, s.lon))
+}
+
+/// 駅列の緯度・経度から環状か推定する。正本 CSV の運転方向の検証と共有する。
+pub fn is_circular_geometry<T>(stops: &[T], coordinates: impl Fn(&T) -> (f64, f64)) -> bool {
     let n = stops.len();
     if n < CIRCULAR_MIN_STATIONS {
         return false;
     }
-    // 先頭駅が末尾にも重複して格納された「閉じた」ループはラップ不要
-    // (ラップすると閉じ駅が二重に現れる)。
-    if stops[0].station_cd == stops[n - 1].station_cd {
-        return false;
-    }
-    let mut gaps: Vec<f64> = (1..n)
-        .map(|i| {
-            haversine_distance(
-                stops[i - 1].lat,
-                stops[i - 1].lon,
-                stops[i].lat,
-                stops[i].lon,
-            )
-        })
-        .collect();
+    let distance = |a: &T, b: &T| {
+        let (lat1, lon1) = coordinates(a);
+        let (lat2, lon2) = coordinates(b);
+        haversine_distance(lat1, lon1, lat2, lon2)
+    };
+    let mut gaps: Vec<f64> = stops.windows(2).map(|w| distance(&w[0], &w[1])).collect();
     let mean_gap = gaps.iter().sum::<f64>() / gaps.len() as f64;
     if mean_gap <= 0.0 {
         return false;
     }
-    let seam = haversine_distance(
-        stops[n - 1].lat,
-        stops[n - 1].lon,
-        stops[0].lat,
-        stops[0].lon,
-    );
+    let seam = distance(&stops[n - 1], &stops[0]);
     if seam > CIRCULAR_SEAM_MAX_METERS || seam > CIRCULAR_SEAM_MEAN_RATIO * mean_gap {
         return false;
     }

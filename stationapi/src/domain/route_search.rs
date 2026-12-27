@@ -1697,6 +1697,35 @@ mod tests {
     }
 
     #[test]
+    fn one_way_links_can_force_a_stopover_even_at_a_non_cut_node() {
+        // 1 → 2 ⇄ 3 → 1。無向なら 1 → 3 → 2 と回れるが、実際は
+        // 路線 200 で 2 に着くには 2 で乗り換えて 3 まで出る必要がある。
+        let mut outbound = straight(272, &[(1, 0.0, 0.0), (2, 1.0, 0.0)]);
+        let mut inbound = straight(271, &[(1, 0.0, 0.0), (3, 0.0, 1.0)]);
+        for s in &mut outbound {
+            s.type_cd = Some(217);
+        }
+        for s in &mut inbound {
+            s.type_cd = Some(216);
+        }
+        let network = RouteNetwork::build(
+            [
+                outbound,
+                straight(200, &[(2, 1.0, 0.0), (3, 0.0, 1.0)]),
+                inbound,
+            ],
+            &EstimationParams::default(),
+        );
+        let topology = network.topology();
+        assert!(topology.reachable_station_cds(1).contains(&20000));
+        assert!(network.search(1, 2, Some(200)).is_empty());
+        assert!(!topology.reachability(1).can_arrive(20000, 2, 200));
+        assert!(topology.reachability(1).can_arrive(27201, 2, 272));
+        assert!(topology.reachability(1).can_arrive(20001, 3, 200));
+        assert!(topology.reachability(3).can_arrive(20000, 2, 200));
+    }
+
+    #[test]
     fn reachability_matches_search_on_a_ring_with_branches() {
         // 環状 (100) に支線 (200, 300) が付き、支線同士は 5 で接する。どの駅も
         // 「着けると判定した駅には経路がある」ことを総当たりで確かめる

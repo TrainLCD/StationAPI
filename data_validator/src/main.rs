@@ -1,17 +1,19 @@
 use core::panic;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use csv::{ReaderBuilder, StringRecord};
 
-/// `3!stations.csv` の列インデックス。
 /// `2!lines.csv` の列インデックス。
 const LINES_COL_LINE_CD: usize = 0;
+const LINES_COL_E_STATUS: usize = 23;
 
 /// `3!stations.csv` の列インデックス。
 const STATIONS_COL_STATION_CD: usize = 0;
 const STATIONS_COL_STATION_G_CD: usize = 1;
 const STATIONS_COL_LINE_CD: usize = 13;
+const STATIONS_COL_LON: usize = 17;
+const STATIONS_COL_LAT: usize = 18;
 const STATIONS_COL_E_STATUS: usize = 21;
 const STATIONS_COL_E_SORT: usize = 22;
 
@@ -78,7 +80,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Keep the evidence attached to its actual canonical type, rather than a
     // silently mistyped numeric ID (e.g. commuter express vs holiday S-TRAIN).
-    let type_names: std::collections::HashMap<i32, &str> = records
+    let type_names: HashMap<i32, &str> = records
         .iter()
         .map(|row| (row[1].parse().unwrap(), &row[2]))
         .collect();
@@ -153,20 +155,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // The search reads the direction once per pattern. A rule on just one
     // type of a through service would disagree with the other stop rows.
-    let mut group_types = std::collections::HashMap::<i32, HashSet<i32>>::new();
+    let mut group_types = HashMap::<i32, HashSet<i32>>::new();
     for row in &records {
         if let (Ok(group), Ok(ty)) = (row[3].parse(), row[2].parse()) {
             group_types.entry(group).or_default().insert(ty);
         }
     }
+    let mut directional_groups = HashSet::new();
     for rule in service_rules {
         if let Some(group) = rule.line_group_id {
             let types = group_types.get(&group).expect("unknown service rule group");
             assert!(types.contains(&rule.type_cd), "unknown service rule group");
-            assert!(
-                rule.service_direction.is_none() || types.len() == 1,
-                "direction must cover the entire line group {group}"
-            );
+            if rule.service_direction.is_some() {
+                assert_eq!(
+                    types.len(),
+                    1,
+                    "direction must cover the entire line group {group}"
+                );
+                directional_groups.insert(group);
+            }
         } else {
             assert!(
                 rule.service_direction.is_none(),
@@ -174,6 +181,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
         }
     }
+    validate_directional_groups(
+        &directional_groups,
+        &records,
+        &station_records,
+        &line_records,
+    );
     for record in &records {
         let line = || record.iter().collect::<Vec<&str>>().join(",");
 
@@ -263,6 +276,61 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("[VALID] No errors reported.");
     Ok(())
+}
+
+/// line_group_rows と同じく有効な駅・路線を CSV 順で取り出す。通過駅も
+/// 経路探索の環状判定に使うため、停車駅だけに絞らない。
+fn validate_directional_groups(
+    groups: &HashSet<i32>,
+    services: &[StringRecord],
+    stations: &[StringRecord],
+    lines: &[StringRecord],
+) {
+    let active_lines: HashSet<_> = lines
+        .iter()
+        .filter(|r| &r[LINES_COL_E_STATUS] == "0")
+        .map(|r| &r[LINES_COL_LINE_CD])
+        .collect();
+    let active_stations: HashMap<_, _> = stations
+        .iter()
+        .filter(|r| {
+            &r[STATIONS_COL_E_STATUS] == "0" && active_lines.contains(&r[STATIONS_COL_LINE_CD])
+        })
+        .map(|r| (&r[STATIONS_COL_STATION_CD], r))
+        .collect();
+    let mut patterns = HashMap::<i32, Vec<_>>::new();
+    for row in services {
+        let Ok(group) = row[3].parse::<i32>() else {
+            continue;
+        };
+        if groups.contains(&group) {
+            if let Some(&station) = active_stations.get(&row[1]) {
+                patterns.entry(group).or_default().push(station);
+            }
+        }
+    }
+    for (group, stops) in patterns {
+        // 旭川など直通の接続駅は、路線別の駅が隣接している。
+        let mut seen = HashSet::new();
+        let mut previous = None;
+        for stop in &stops {
+            let id = &stop[STATIONS_COL_STATION_G_CD];
+            if previous != Some(id) {
+                assert!(
+                    seen.insert(id),
+                    "directional line group {group} revisits station group {id}"
+                );
+                previous = Some(id);
+            }
+        }
+        assert!(
+            !stationapi::domain::arrival_estimation::is_circular_geometry(&stops, |s| (
+                s[STATIONS_COL_LAT].parse().unwrap(),
+                s[STATIONS_COL_LON].parse().unwrap(),
+            )),
+            "directional line group {group} is circular"
+        );
+    }
 }
 
 /// `EXPECTED_CONSECUTIVE_STATION_ORDERS` の各エントリについて、対象路線を
@@ -535,6 +603,57 @@ mod tests {
             .records()
             .collect::<Result<_, _>>()
             .unwrap()
+    }
+
+    fn check_directions(groups: &[i32], services: &[StringRecord]) {
+        validate_directional_groups(
+            &groups.iter().copied().collect(),
+            services,
+            &records(include_str!("../../data/3!stations.csv")),
+            &records(include_str!("../../data/2!lines.csv")),
+        );
+    }
+
+    #[test]
+    fn soya_allows_adjacent_asahikawa_rows_and_leaves_other_groups_unrestricted() {
+        check_directions(
+            &[271, 272],
+            &records(include_str!("../../data/5!station_station_types.csv")),
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "directional line group 363 is circular")]
+    fn direction_rejects_yamanote_without_a_repeated_endpoint() {
+        check_directions(
+            &[363],
+            &records(include_str!("../../data/5!station_station_types.csv")),
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "revisits station group 1110342")]
+    fn direction_rejects_non_adjacent_visits_even_with_different_station_codes() {
+        let services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1110342,217,272,0
+DEFAULT,1111502,217,272,1
+DEFAULT,1111501,217,272,0
+DEFAULT,1111553,217,272,0",
+        );
+        check_directions(&[272], &services);
+    }
+
+    #[test]
+    #[should_panic(expected = "revisits station group 1110315")]
+    fn direction_rejects_a_closed_loop_before_trimming_the_endpoint() {
+        let services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1110315,216,271,0
+DEFAULT,1111553,216,271,0
+DEFAULT,1110315,216,271,0",
+        );
+        check_directions(&[271], &services);
     }
 
     /// 循環線の駅順が正しくても両端の駅グループ不一致を検出する。
