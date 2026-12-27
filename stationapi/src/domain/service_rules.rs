@@ -40,10 +40,22 @@ pub fn parse_stop_rules(text: &str) -> Result<Vec<StopRule>, csv::Error> {
         .deserialize()
         .collect()
 }
-/// Group-specific rules take precedence over type-wide rules.
+pub type ServiceRuleMap = HashMap<(i32, Option<i32>), ServiceRule>;
+
+/// Group-specific rules take precedence over type-wide rules, including in CSV validation.
+pub fn lookup_service_rule(
+    rules: &ServiceRuleMap,
+    type_cd: i32,
+    group: Option<i32>,
+) -> Option<&ServiceRule> {
+    rules
+        .get(&(type_cd, group))
+        .or_else(|| rules.get(&(type_cd, None)))
+}
+
+/// Look up a rule in the embedded CSV.
 pub fn service_rule(type_cd: Option<i32>, group: Option<i32>) -> Option<&'static ServiceRule> {
-    type Rules = HashMap<(i32, Option<i32>), ServiceRule>;
-    static RULES: OnceLock<Rules> = OnceLock::new();
+    static RULES: OnceLock<ServiceRuleMap> = OnceLock::new();
     let rules = RULES.get_or_init(|| {
         parse_service_rules(include_str!("../../../data/route_service_rules.csv"))
             .expect("service rules")
@@ -51,10 +63,7 @@ pub fn service_rule(type_cd: Option<i32>, group: Option<i32>) -> Option<&'static
             .map(|r| ((r.type_cd, r.line_group_id), r))
             .collect()
     });
-    let type_cd = type_cd?;
-    rules
-        .get(&(type_cd, group))
-        .or_else(|| rules.get(&(type_cd, None)))
+    lookup_service_rule(rules, type_cd?, group)
 }
 fn stop_rule(station: &Station) -> Option<&'static StopRule> {
     static RULES: OnceLock<HashMap<(i32, i32), StopRule>> = OnceLock::new();
