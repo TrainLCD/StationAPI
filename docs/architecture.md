@@ -169,6 +169,7 @@ make data     # cargo run --profile tool -p stationapi-preprocessor
 7. [追加フィードの設定](../data/gtfs-feeds/)をファイル名順に読み込み、既存フィードの後に取り込む。追加フィードは停車順から運行パターンを作る。
    季節路線を路線一覧に残すフィードでは、設定で便のない路線だけを停車順の検証前に除外できる。
    大東市の令和8年度フィードには明示設定で専用正規化を適用する。文字コード・末尾任意列・既知3行の座標表記だけを補正し、通常パーサーの検証は維持する。
+   伊勢崎市「あおぞら」は[対象版の南巡回8便](../data/gtfs-feeds/README.md)の路線IDを読み込み前に補正する。北巡回と南巡回を別路線として検証し、どちらも始発・終着の伊勢崎駅南口を停車順に残す。
 8. バスのデータを lines / stations / types / station_station_types に統合する
 9. `generated/*.csv` に書き出す (8 テーブル)
 
@@ -184,6 +185,16 @@ make data     # cargo run --profile tool -p stationapi-preprocessor
 
 `station_station_types.id` はそのまま停車順として使われるため、行の順序に
 意味があります。書き出すときは必ず `id` の昇順に並べます。
+
+### バスデータの出典とライセンス
+
+ビルド時に `src/pack_bus_licenses.rs` が `data/gtfs-feeds/*.json` と
+`data/1!companies.csv` から公開用の表を作ります。全登録から事業者コードを解決し、
+フィード名、登録 ID の順で並べます。登録を基準にするため、ダウンロードやキャッシュの状態には依存しません。
+取得用の `url` や認証情報は表に含めません。
+
+`Query.busDataLicenses` は Wasm 内の表を直接参照します。クエリ実行時に JSON の読み込みや
+外部への問い合わせは発生しません。MobileApp は一覧を開いた時に取得し、端末で検索と表示を行います。
 
 ### 駅間の線路の長さ
 

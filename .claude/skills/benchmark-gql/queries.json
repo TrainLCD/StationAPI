@@ -34,6 +34,13 @@
     },
 
     {
+      "name": "busDataLicenses",
+      "weight": "medium",
+      "query": "query Bench_busDataLicenses { busDataLicenses { id name operatorNames sourceUrl license licenseUrl } }",
+      "variables": {},
+      "note": "アプリの出典画面で登録済みバス GTFS の利用条件を一括取得"
+    },
+    {
       "name": "station",
       "weight": "light",
       "uses": ["StationCore", "LineCore", "TrainTypeCore"],
@@ -48,6 +55,13 @@
       "query": "query Bench_stations($ids: [Int!]!) { stations(ids: $ids) { ...StationCore } }",
       "variables": { "ids": [1130101, 1130102, 1130103, 1130201, 1130202, 1130203, 1130205, 1130208, 1130212, 1130224, 1130228, 1130229, 1130230, 1141101, 1160214, 1130105, 2800201, 9930101, 2400601, 2600101] },
       "note": "主要 20 駅の一括取得"
+    },
+    {
+      "name": "nearbyBusStops",
+      "weight": "light",
+      "query": "query Bench_nearbyBusStops($lat: Float!, $lon: Float!) { nearbyBusStops(latitude: $lat, longitude: $lon) { id name line { id } } }",
+      "variables": { "lat": 35.658034, "lon": 139.701636 },
+      "note": "渋谷駅前のバス停と路線を取得"
     },
     {
       "name": "stationsNearby",

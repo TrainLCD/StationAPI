@@ -14,6 +14,20 @@ use stationapi::model;
 use super::enums::*;
 use super::scalar::UInt32;
 
+#[derive(SimpleObject)]
+pub struct BusDataLicense {
+    pub id: &'static str,
+    pub name: &'static str,
+    #[graphql(owned)]
+    pub operator_names: &'static [&'static str],
+    pub source_url: &'static str,
+    pub license: &'static str,
+    pub license_url: Option<&'static str>,
+}
+
+pub(super) static BUS_DATA_LICENSES: &[BusDataLicense] =
+    include!(concat!(env!("OUT_DIR"), "/bus_data_licenses.rs"));
+
 #[derive(SimpleObject, Clone)]
 #[graphql(name = "TtsSegment")]
 pub struct TtsSegment {

@@ -386,7 +386,7 @@ wrangler 4 は、複数の環境がある状態で `--env` を省略すると警
 `deploy_staging.yml` が staging へ、`master` への push で `deploy_production.yml`
 が本番へデプロイします。手元からは `make deploy` (staging) と
 `make deploy-production` (本番) を使い、どちらも対応するブランチ以外からは
-実行できません。詳しくは [AGENTS.md](../AGENTS.md) の「Running and Deploying」を
+実行できません。詳しくは [AGENTS.md](../AGENTS.md) の「起動とデプロイ」を
 参照してください。
 
 **custom domain は二重に登録できません。** ドメインを別の Worker へ移すときは、
