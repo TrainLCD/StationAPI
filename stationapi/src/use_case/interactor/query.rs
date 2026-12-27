@@ -45,6 +45,7 @@ use crate::{
             station_repository::StationRepository, train_type_repository::TrainTypeRepository,
         },
         route_search::{self, JourneySort},
+        service_rules,
     },
     model::{self, ConnectedRoute, Route},
     use_case::{
@@ -946,32 +947,25 @@ where
             .filter_map(|tt| tt.type_cd.map(|cd| (cd, tt.clone())))
             .collect();
 
-        // Build the set of stops (excluding pass-through stations) for each line group
-        // within the requested from→to segment. This lets us drop train types that are
-        // locally redundant, i.e. that stop at exactly the same stations between the two
-        // endpoints even though they are distinct services across their full route.
         let from_g_cd = from_station_id as i32;
         let to_g_cd = to_station_id as i32;
 
-        // `via_line_id` is only a route filter: when set, `stops` is restricted to the
-        // stations on that line, so each line group's stops would be incomplete and the
-        // dedup comparison (which needs the full from→to stopping pattern) would fall
-        // back to the per-line_group filter. Re-fetch the unrestricted route stops for
-        // the dedup signature so the behavior is identical with or without `via_line_id`.
-        let dedup_stops_storage;
-        let dedup_stops: &[Station] = if via_line_id.is_some() {
-            dedup_stops_storage = self
+        // A via line selects groups but can omit one endpoint of a through service.
+        // Use the full stop order for both directional permissions and deduplication.
+        let full_stops_storage;
+        let full_stops: &[Station] = if via_line_id.is_some() {
+            full_stops_storage = self
                 .station_repository
                 .get_route_stops(from_station_id, to_station_id, &[])
                 .await?;
-            &dedup_stops_storage
+            &full_stops_storage
         } else {
             &stops
         };
 
         let mut stops_by_line_group: std::collections::HashMap<i32, Vec<&Station>> =
             std::collections::HashMap::new();
-        for stop in dedup_stops {
+        for stop in full_stops {
             if let Some(lgc) = stop.line_group_cd {
                 stops_by_line_group.entry(lgc).or_default().push(stop);
             }
@@ -1010,11 +1004,17 @@ where
                     continue;
                 };
                 (Some(train_type.type_name.clone()), Some(signature))
+            } else if let Some(segment) =
+                group_stops.and_then(|stops| RouteSegment::between(stops, from_g_cd, to_g_cd))
+            {
+                // Check before deduplication so a restricted service cannot hide a usable one.
+                if !segment.ride_allowed() {
+                    continue;
+                }
+                (None, Some(segment.stop_signature()))
             } else {
-                (
-                    None,
-                    group_stops.and_then(|stops| segment_stop_signature(stops, from_g_cd, to_g_cd)),
-                )
+                // Preserve the per-group fallback when an endpoint is missing.
+                (None, None)
             };
             if let Some(signature) = signature {
                 if !seen_segment_signatures.insert((train_type.kind, destination, signature)) {
@@ -2565,36 +2565,42 @@ fn leg_not_found(leg: &model::RouteLegRequest) -> UseCaseError {
     }
 }
 
-/// Build a signature describing the stations a train type actually stops at within the
-/// requested from→to segment.
-///
-/// `group_stops` are the route stops belonging to a single line group, in route order.
-/// The signature is the sorted set of `station_g_cd`s between the two endpoints
-/// (inclusive) that are not passed through (`pass != 1`). Two train types sharing the
-/// same signature stop at exactly the same stations across the segment and are therefore
-/// locally redundant. Returns `None` when either endpoint is not part of the line group.
-fn segment_stop_signature(
-    group_stops: &[&Station],
-    from_g_cd: i32,
-    to_g_cd: i32,
-) -> Option<Vec<i32>> {
-    let from_pos = group_stops
-        .iter()
-        .position(|s| s.station_g_cd == from_g_cd)?;
-    let to_pos = group_stops.iter().position(|s| s.station_g_cd == to_g_cd)?;
-    let (start, end) = if from_pos <= to_pos {
-        (from_pos, to_pos)
-    } else {
-        (to_pos, from_pos)
-    };
-    let mut signature: Vec<i32> = group_stops[start..=end]
-        .iter()
-        .filter(|s| s.pass != Some(1))
-        .map(|s| s.station_g_cd)
-        .collect();
-    signature.sort_unstable();
-    signature.dedup();
-    Some(signature)
+/// Positions in the full line group, before via-line filtering or sorting for deduplication.
+struct RouteSegment<'a> {
+    stops: &'a [&'a Station],
+    from: usize,
+    to: usize,
+}
+
+impl<'a> RouteSegment<'a> {
+    fn between(stops: &'a [&'a Station], from_g_cd: i32, to_g_cd: i32) -> Option<Self> {
+        Some(Self {
+            stops,
+            from: stops.iter().position(|s| s.station_g_cd == from_g_cd)?,
+            to: stops.iter().position(|s| s.station_g_cd == to_g_cd)?,
+        })
+    }
+
+    fn ride_allowed(&self) -> bool {
+        let from = self.stops[self.from];
+        if self.from == self.to || from.transport_type != TransportType::Rail {
+            return true;
+        }
+        service_rules::manual_ride_allowed(from, self.stops[self.to], self.from < self.to)
+    }
+
+    /// The sorted set of non-passing station groups, independent of travel direction.
+    fn stop_signature(&self) -> Vec<i32> {
+        let range = self.from.min(self.to)..=self.from.max(self.to);
+        let mut signature: Vec<i32> = self.stops[range]
+            .iter()
+            .filter(|s| s.pass != Some(1))
+            .map(|s| s.station_g_cd)
+            .collect();
+        signature.sort_unstable();
+        signature.dedup();
+        signature
+    }
 }
 
 /// A directed bus pattern serves the segment only when boarding precedes alighting.
@@ -2792,6 +2798,10 @@ mod tests {
     // ========================================
     // segment_stop_signature tests
     // ========================================
+
+    fn segment_stop_signature(stops: &[&Station], from: i32, to: i32) -> Option<Vec<i32>> {
+        RouteSegment::between(stops, from, to).map(|segment| segment.stop_signature())
+    }
 
     /// Helper to build a route stop with a stop condition (`pass`) for a line group.
     fn create_stop(station_g_cd: i32, line_group_cd: i32, pass: Option<i32>) -> Station {
@@ -3243,6 +3253,29 @@ mod tests {
                 .collect();
             cds.sort_unstable();
             cds
+        }
+
+        #[tokio::test]
+        async fn restricted_type_does_not_hide_an_equivalent_service_with_via_line() {
+            // Only the unrestricted stop list contains the pickup-only destination.
+            let mut destination = create_stop(1130210, 216, Some(0));
+            destination.type_cd = Some(405);
+            let origins = vec![
+                create_stop(2200701, 216, Some(0)),
+                create_stop(2200701, 300, Some(0)),
+            ];
+            let mut stops = origins.clone();
+            stops.extend([destination, create_stop(1130210, 300, Some(0))]);
+            let mut liner = create_train_type(216);
+            liner.type_cd = Some(405);
+            let interactor =
+                build_interactor(stops, origins, vec![liner, create_train_type(300)], vec![]);
+
+            let types = interactor
+                .get_train_types(2200701, 1130210, Some(99))
+                .await
+                .unwrap();
+            assert_eq!(line_group_cds(&types), vec![300]);
         }
 
         #[tokio::test]

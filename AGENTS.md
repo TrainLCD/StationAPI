@@ -65,6 +65,7 @@ Issue や PR の Assignee は、利用者や対象リポジトリから別の指
 - `QueryInteractor` 変更時は会社・種別・路線記号の付加と `update_station_vec_with_attributes`、`build_route_tree_map` なども確認する。
 - [座標検索](docs/graphql-and-data.md#coordinate-lookups)は空間グリッドを使い、交通種別省略時は鉄道優先、同距離は駅 ID 順。[近隣バス](docs/nearby-bus-stops.md)は路線別に停留所を記録するため一律 50 件で打ち切らない。座標・距離条件、同一グループからの路線追加、候補順で最初に一致した停留所の割り当てを保つ。
 - `trainRoute` は情報付加前に停車駅の範囲を切り出す。既定は `Legacy`、鉄道の `Estimated` は `estimateArrivalTimes` と一致させる。
+- `routeTypes` と `connectedRoutes.legs.trainTypes` は、停車パターンの重複を除く前に、駅の格納順に対する運転方向と発着駅での乗降可否を確認する。時刻表が必要な系統も乗降可能な区間では手動選択を維持する。`manual_direction` は自動探索の対象外で片方向運転を確認した系統に限る。[手動候補の乗降制約](docs/route-service-audit.md#手動候補の乗降制約)を参照する。
 - 公開仕様は `src/graphql/` と `schema/public.graphql` を同時更新し、値の構造変更時は `stationapi/src/model.rs` と DTO も更新する。CI は `/__schema` との差分で失敗する。
 - 実装速度より品質・実行性能を優先し、反復走査 O(n×m) を索引で O(n+m) にできるか検討する。
 

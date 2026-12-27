@@ -1,17 +1,20 @@
 use core::panic;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use csv::{ReaderBuilder, StringRecord};
+use stationapi::domain::service_rules::{lookup_service_rule, parse_service_rules, ServiceRuleMap};
 
-/// `3!stations.csv` の列インデックス。
 /// `2!lines.csv` の列インデックス。
 const LINES_COL_LINE_CD: usize = 0;
+const LINES_COL_E_STATUS: usize = 23;
 
 /// `3!stations.csv` の列インデックス。
 const STATIONS_COL_STATION_CD: usize = 0;
 const STATIONS_COL_STATION_G_CD: usize = 1;
 const STATIONS_COL_LINE_CD: usize = 13;
+const STATIONS_COL_LON: usize = 17;
+const STATIONS_COL_LAT: usize = 18;
 const STATIONS_COL_E_STATUS: usize = 21;
 const STATIONS_COL_E_SORT: usize = 22;
 
@@ -108,12 +111,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
 
-    let station_groups: HashSet<i32> = station_records
+    let mut rdr = ReaderBuilder::new().from_path(data_path.join("5!station_station_types.csv"))?;
+    let records: Vec<StringRecord> = rdr.records().collect::<Result<_, _>>()?;
+    let station_groups: HashMap<&str, i32> = station_records
         .iter()
-        .map(|r| r[1].parse().unwrap())
+        .map(|r| {
+            (
+                &r[STATIONS_COL_STATION_CD],
+                r[STATIONS_COL_STATION_G_CD].parse().unwrap(),
+            )
+        })
         .collect();
-    let mut seen = HashSet::new();
-    for rule in stationapi::domain::service_rules::parse_service_rules(&std::fs::read_to_string(
+    let mut service_groups = HashSet::new();
+    let mut stops = HashSet::new();
+    for row in &records {
+        let (Ok(ty), Ok(group)) = (row[2].parse::<i32>(), row[3].parse::<i32>()) else {
+            continue;
+        };
+        service_groups.insert((ty, group));
+        if is_stoppable(&row[4]) {
+            if let Some(&station_group) = station_groups.get(&row[1]) {
+                stops.insert((ty, station_group));
+            }
+        }
+    }
+
+    let mut rules = ServiceRuleMap::new();
+    for rule in parse_service_rules(&std::fs::read_to_string(
         data_path.join("route_service_rules.csv"),
     )?)? {
         assert!(
@@ -121,50 +145,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "unknown rule type"
         );
         assert!(
-            seen.insert((rule.type_cd, rule.line_group_id)),
-            "duplicate service rule"
-        );
-        assert!(
-            rule.boarding_wait_seconds.is_none_or(|s| s >= 0),
+            rule.boarding_wait_seconds.is_none_or(|w| w >= 0),
             "negative wait"
         );
+        assert!(
+            rule.manual_direction.is_none() || rule.requires_timetable,
+            "manual direction on automatically routed service {}",
+            rule.type_cd
+        );
+        if let Some(group) = rule.line_group_id {
+            assert!(
+                service_groups.contains(&(rule.type_cd, group)),
+                "unknown service rule group"
+            );
+        }
+        assert!(
+            rules
+                .insert((rule.type_cd, rule.line_group_id), rule)
+                .is_none(),
+            "duplicate service rule"
+        );
     }
+    validate_manual_directions(&records, &station_records, &line_records, &type_ids, &rules);
     let mut seen = HashSet::new();
     for rule in stationapi::domain::service_rules::parse_stop_rules(&std::fs::read_to_string(
         data_path.join("route_stop_rules.csv"),
     )?)? {
+        let key = (rule.type_cd, rule.station_group_id);
         assert!(
             type_ids.contains(&(rule.type_cd as u32)),
             "unknown stop rule type"
         );
-        assert!(
-            station_groups.contains(&rule.station_group_id),
-            "unknown stop rule group"
-        );
-        assert!(
-            seen.insert((rule.type_cd, rule.station_group_id)),
-            "duplicate stop rule"
-        );
+        assert!(stops.contains(&key), "no matching stop for rule {key:?}");
+        assert!(seen.insert(key), "duplicate stop rule {key:?}");
     }
 
-    let mut rdr = ReaderBuilder::new().from_path(data_path.join("5!station_station_types.csv"))?;
-    let records: Vec<StringRecord> = rdr.records().collect::<Result<Vec<_>, _>>()?;
-
-    for rule in stationapi::domain::service_rules::parse_service_rules(&std::fs::read_to_string(
-        data_path.join("route_service_rules.csv"),
-    )?)? {
-        if let Some(group) = rule.line_group_id {
-            assert!(
-                records
-                    .iter()
-                    .any(
-                        |r| r.get(2).and_then(|v| v.parse::<i32>().ok()) == Some(rule.type_cd)
-                            && r.get(3).and_then(|v| v.parse::<i32>().ok()) == Some(group)
-                    ),
-                "unknown service rule group"
-            );
-        }
-    }
     for record in &records {
         let line = || record.iter().collect::<Vec<&str>>().join(",");
 
@@ -254,6 +269,67 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("[VALID] No errors reported.");
     Ok(())
+}
+
+/// build.rs と同じ数値変換を行い、通過（1）の場合だけ停車行から外す。
+fn is_stoppable(pass: &str) -> bool {
+    pass.trim().parse::<i32>().ok() != Some(1)
+}
+
+/// 手動候補は乗車駅の種別、自動探索と到達判定は系統の先頭の種別で規則を引く。
+fn validate_manual_directions(
+    services: &[StringRecord],
+    stations: &[StringRecord],
+    lines: &[StringRecord],
+    type_ids: &HashSet<u32>,
+    rules: &ServiceRuleMap,
+) {
+    // build.rs の駅索引と repository::line_group_rows と同じく、座標を
+    // 読めない駅、無効な駅・路線、参照先のない行を先頭にしない。
+    let number = |value: &str| value.trim().parse::<i32>().ok();
+    let active_lines: HashMap<_, _> = lines
+        .iter()
+        .filter_map(|r| {
+            Some((
+                number(&r[LINES_COL_LINE_CD])?,
+                number(&r[LINES_COL_E_STATUS]).unwrap_or(0) == 0,
+            ))
+        })
+        .collect();
+    let active_stations: HashMap<_, _> = stations
+        .iter()
+        .filter(|r| {
+            r[STATIONS_COL_LON].trim().parse::<f64>().is_ok()
+                && r[STATIONS_COL_LAT].trim().parse::<f64>().is_ok()
+        })
+        .filter_map(|r| {
+            let line = number(&r[STATIONS_COL_LINE_CD]).unwrap_or(0);
+            let enabled = number(&r[STATIONS_COL_E_STATUS]).unwrap_or(0) == 0
+                && active_lines.get(&line) == Some(&true);
+            Some((number(&r[STATIONS_COL_STATION_CD])?, enabled))
+        })
+        .collect();
+
+    // 正規 CSV の行順が sst.id 順。通過駅も含めて先頭を決める。
+    let mut first_types = HashMap::new();
+    for row in services {
+        let (Some(station), Some(ty), Some(group)) =
+            (number(&row[1]), number(&row[2]), number(&row[3]))
+        else {
+            continue;
+        };
+        if !type_ids.contains(&(ty as u32)) || active_stations.get(&station) != Some(&true) {
+            continue;
+        }
+        let first = *first_types.entry(group).or_insert(ty);
+        if lookup_service_rule(rules, ty, Some(group)).is_some_and(|r| r.manual_direction.is_some())
+        {
+            assert!(
+                lookup_service_rule(rules, first, Some(group)).is_some_and(|r| r.requires_timetable),
+                "manual direction on automatically routed group {group} (type {ty}, first type {first})"
+            );
+        }
+    }
 }
 
 /// `EXPECTED_CONSECUTIVE_STATION_ORDERS` の各エントリについて、対象路線を
@@ -526,6 +602,84 @@ mod tests {
             .records()
             .collect::<Result<_, _>>()
             .unwrap()
+    }
+
+    #[test]
+    fn only_numeric_pass_one_excludes_a_stop() {
+        for pass in ["1", "01", " 1 "] {
+            assert!(!is_stoppable(pass), "{pass:?}");
+        }
+        for pass in ["0", "2", "3", "4", "5", ""] {
+            assert!(is_stoppable(pass), "{pass:?}");
+        }
+    }
+
+    // 系統181と同じ種別変更を再現。無効な駅・路線の次の通過駅が先頭になる。
+    fn check_directions(rule_rows: &str) {
+        let lines = [("10", "0"), ("20", "3")].map(|(id, status)| {
+            let mut row = vec![""; LINES_COL_E_STATUS + 1];
+            row[LINES_COL_LINE_CD] = id;
+            row[LINES_COL_E_STATUS] = status;
+            StringRecord::from(row)
+        });
+        let stations = [
+            ("1", "10", "1"),
+            ("2", "20", "0"),
+            ("4", "10", "0"),
+            ("3", "10", "0"),
+            ("5", "10", "0"),
+        ]
+        .map(|(id, line, status)| {
+            let mut row = vec![""; STATIONS_COL_E_STATUS + 1];
+            row[STATIONS_COL_STATION_CD] = id;
+            row[STATIONS_COL_LINE_CD] = line;
+            row[STATIONS_COL_E_STATUS] = status;
+            row[STATIONS_COL_LAT] = "35";
+            row[STATIONS_COL_LON] = "139";
+            StringRecord::from(row)
+        });
+        let services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1,102,181,0
+DEFAULT,2,102,181,0
+DEFAULT,4,300,181,1
+DEFAULT,3,102,1310,0
+DEFAULT,3,102,181,0
+DEFAULT,5,102,181,0
+DEFAULT,5,102,1310,0",
+        );
+        let rules = parse_service_rules(&format!(
+            "type_cd,line_group_id,requires_timetable,manual_direction\n{rule_rows}"
+        ))
+        .unwrap()
+        .into_iter()
+        .map(|r| ((r.type_cd, r.line_group_id), r))
+        .collect();
+        validate_manual_directions(
+            &services,
+            &stations,
+            &lines,
+            &HashSet::from([102, 300]),
+            &rules,
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "automatically routed group 181 (type 102, first type 300)")]
+    fn direction_on_later_type_requires_exclusion_of_the_group() {
+        check_directions("102,181,true,forward");
+    }
+
+    #[test]
+    #[should_panic(expected = "automatically routed group 181 (type 102, first type 300)")]
+    fn type_wide_direction_checks_every_group_and_the_first_type_override() {
+        check_directions("102,,true,reverse\n300,,true,\n300,181,false,");
+    }
+
+    #[test]
+    fn direction_respects_group_exclusion_and_overrides() {
+        check_directions("102,181,true,forward\n300,181,true,");
+        check_directions("102,,true,reverse\n102,181,false,");
     }
 
     /// 循環線の駅順が正しくても両端の駅グループ不一致を検出する。

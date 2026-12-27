@@ -2,12 +2,22 @@
 use super::entity::station::Station;
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
+
+/// Direction relative to the group's stored station order, independent of 上り/下り.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ManualDirection {
+    Forward,
+    Reverse,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct ServiceRule {
     pub type_cd: i32,
     pub line_group_id: Option<i32>,
     pub requires_timetable: bool,
     pub boarding_wait_seconds: Option<i32>,
+    pub manual_direction: Option<ManualDirection>,
 }
 #[derive(Clone, Debug, Deserialize)]
 pub struct StopRule {
@@ -30,10 +40,22 @@ pub fn parse_stop_rules(text: &str) -> Result<Vec<StopRule>, csv::Error> {
         .deserialize()
         .collect()
 }
-/// Group-specific rules take precedence over type-wide rules.
+pub type ServiceRuleMap = HashMap<(i32, Option<i32>), ServiceRule>;
+
+/// Group-specific rules take precedence over type-wide rules, including in CSV validation.
+pub fn lookup_service_rule(
+    rules: &ServiceRuleMap,
+    type_cd: i32,
+    group: Option<i32>,
+) -> Option<&ServiceRule> {
+    rules
+        .get(&(type_cd, group))
+        .or_else(|| rules.get(&(type_cd, None)))
+}
+
+/// Look up a rule in the embedded CSV.
 pub fn service_rule(type_cd: Option<i32>, group: Option<i32>) -> Option<&'static ServiceRule> {
-    type Rules = HashMap<(i32, Option<i32>), ServiceRule>;
-    static RULES: OnceLock<Rules> = OnceLock::new();
+    static RULES: OnceLock<ServiceRuleMap> = OnceLock::new();
     let rules = RULES.get_or_init(|| {
         parse_service_rules(include_str!("../../../data/route_service_rules.csv"))
             .expect("service rules")
@@ -41,10 +63,7 @@ pub fn service_rule(type_cd: Option<i32>, group: Option<i32>) -> Option<&'static
             .map(|r| ((r.type_cd, r.line_group_id), r))
             .collect()
     });
-    let type_cd = type_cd?;
-    rules
-        .get(&(type_cd, group))
-        .or_else(|| rules.get(&(type_cd, None)))
+    lookup_service_rule(rules, type_cd?, group)
 }
 fn stop_rule(station: &Station) -> Option<&'static StopRule> {
     static RULES: OnceLock<HashMap<(i32, i32), StopRule>> = OnceLock::new();
@@ -78,6 +97,20 @@ pub fn alight_allowed(station: &Station, forward: bool) -> bool {
         }
     })
 }
+/// One-way patterns can have no restricted stops, or share a type with the opposite pattern.
+pub fn manual_ride_allowed(from: &Station, to: &Station, forward: bool) -> bool {
+    let direction = if forward {
+        ManualDirection::Forward
+    } else {
+        ManualDirection::Reverse
+    };
+    service_rule(from.type_cd, from.line_group_cd)
+        .and_then(|rule| rule.manual_direction)
+        .is_none_or(|allowed| allowed == direction)
+        && board_allowed(from, forward)
+        && alight_allowed(to, forward)
+}
+
 /// Wait at the actual boarding station.
 pub fn boarding_wait(station: &Station) -> i32 {
     service_rule(station.type_cd, station.line_group_cd)
