@@ -129,7 +129,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         };
         service_groups.insert((ty, group));
-        if &row[4] != "1" {
+        if is_stoppable(&row[4]) {
             if let Some(&station_group) = station_groups.get(&row[1]) {
                 stops.insert((ty, station_group));
             }
@@ -269,6 +269,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("[VALID] No errors reported.");
     Ok(())
+}
+
+/// build.rs と同じ数値変換を行い、通過（1）の場合だけ停車行から外す。
+fn is_stoppable(pass: &str) -> bool {
+    pass.trim().parse::<i32>().ok() != Some(1)
 }
 
 /// 手動候補は乗車駅の種別、自動探索と到達判定は系統の先頭の種別で規則を引く。
@@ -597,6 +602,16 @@ mod tests {
             .records()
             .collect::<Result<_, _>>()
             .unwrap()
+    }
+
+    #[test]
+    fn only_numeric_pass_one_excludes_a_stop() {
+        for pass in ["1", "01", " 1 "] {
+            assert!(!is_stoppable(pass), "{pass:?}");
+        }
+        for pass in ["0", "2", "3", "4", "5", ""] {
+            assert!(is_stoppable(pass), "{pass:?}");
+        }
     }
 
     // 系統181と同じ種別変更を再現。無効な駅・路線の次の通過駅が先頭になる。
