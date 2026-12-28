@@ -1,0 +1,15 @@
+{
+  "name": "津幡町営バス",
+  "url": "https://catalog-data.city.kanazawa.ishikawa.jp/dataset/8cd7f0dc-aab0-4bf4-a09d-c1d79faf4512/resource/9565f9b7-3bf7-4937-bee5-789d2aa4bf8a/download/gtfs-jp_tsubata.zip",
+  "source": "https://catalog-data.city.kanazawa.ishikawa.jp/dataset/gtfs-jp",
+  "license": "CC BY 4.0",
+  "company_cd": 1354,
+  "company": {
+    "name": "津幡町",
+    "name_full": "津幡町",
+    "kana": "ツバタマチ",
+    "english": "Tsubata Town",
+    "url": "https://www.town.tsubata.lg.jp/page/1397.html"
+  },
+  "normalization": "tsubata_csv"
+}
