@@ -1,0 +1,31 @@
+{
+  "name": "高速バス（亀の井バス幹事）",
+  "url": "https://data.bodik.jp/dataset/4e332c7a-3ac9-4c7a-a4b0-f78665e635da/resource/be2e8be4-44d1-4a85-aea6-78c8147f41c5/download/gtfs10_highway03kamenoi.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs10_highwaybus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "4320001006282": {
+      "company_cd": 1362,
+      "company": {
+        "name": "亀の井バス",
+        "name_full": "亀の井バス株式会社",
+        "kana": "カメノイバス",
+        "english": "Kamenoi Bus",
+        "url": "https://kamenoibus.com/"
+      }
+    },
+    "4290001009413": {
+      "company_cd": 26
+    },
+    "6320001010183": {
+      "company_cd": 1363,
+      "company": {
+        "name": "日田バス",
+        "name_full": "日田バス株式会社",
+        "kana": "ヒタバス",
+        "english": "Hita Bus",
+        "url": "https://hitabus.com/"
+      }
+    }
+  }
+}
