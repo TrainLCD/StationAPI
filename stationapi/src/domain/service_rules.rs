@@ -3,12 +3,20 @@ use super::entity::station::Station;
 use serde::Deserialize;
 use std::{collections::HashMap, sync::OnceLock};
 
-/// Direction relative to the group's stored station order, independent of 上り/下り.
+/// Verified travel direction relative to the stored order of a line group.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-pub enum ManualDirection {
+pub enum ServiceDirection {
     Forward,
     Reverse,
+}
+
+pub use ServiceDirection as ManualDirection;
+
+impl ServiceDirection {
+    pub fn allows(self, forward: bool) -> bool {
+        (self == Self::Forward) == forward
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -17,6 +25,7 @@ pub struct ServiceRule {
     pub line_group_id: Option<i32>,
     pub requires_timetable: bool,
     pub boarding_wait_seconds: Option<i32>,
+    pub service_direction: Option<ServiceDirection>,
     pub manual_direction: Option<ManualDirection>,
 }
 #[derive(Clone, Debug, Deserialize)]
@@ -99,14 +108,9 @@ pub fn alight_allowed(station: &Station, forward: bool) -> bool {
 }
 /// One-way patterns can have no restricted stops, or share a type with the opposite pattern.
 pub fn manual_ride_allowed(from: &Station, to: &Station, forward: bool) -> bool {
-    let direction = if forward {
-        ManualDirection::Forward
-    } else {
-        ManualDirection::Reverse
-    };
     service_rule(from.type_cd, from.line_group_cd)
         .and_then(|rule| rule.manual_direction)
-        .is_none_or(|allowed| allowed == direction)
+        .is_none_or(|allowed| allowed.allows(forward))
         && board_allowed(from, forward)
         && alight_allowed(to, forward)
 }

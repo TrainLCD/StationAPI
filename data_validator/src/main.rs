@@ -113,29 +113,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut rdr = ReaderBuilder::new().from_path(data_path.join("5!station_station_types.csv"))?;
     let records: Vec<StringRecord> = rdr.records().collect::<Result<_, _>>()?;
-    let station_groups: HashMap<&str, i32> = station_records
-        .iter()
-        .map(|r| {
-            (
-                &r[STATIONS_COL_STATION_CD],
-                r[STATIONS_COL_STATION_G_CD].parse().unwrap(),
-            )
-        })
-        .collect();
+    let station_groups = station_group_ids(&station_records)?;
     let mut service_groups = HashSet::new();
     let mut stops = HashSet::new();
     for row in &records {
-        let (Ok(ty), Ok(group)) = (row[2].parse::<i32>(), row[3].parse::<i32>()) else {
+        let (Some(ty), Some(group)) = (number(&row[2]), number(&row[3])) else {
             continue;
         };
         service_groups.insert((ty, group));
         if is_stoppable(&row[4]) {
-            if let Some(&station_group) = station_groups.get(&row[1]) {
+            if let Some(&station_group) = number(&row[1]).and_then(|cd| station_groups.get(&cd)) {
                 stops.insert((ty, station_group));
             }
         }
     }
 
+    let mut direction_errors = Vec::new();
+    let mut directional_groups = HashSet::new();
     let mut rules = ServiceRuleMap::new();
     for rule in parse_service_rules(&std::fs::read_to_string(
         data_path.join("route_service_rules.csv"),
@@ -154,10 +148,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             rule.type_cd
         );
         if let Some(group) = rule.line_group_id {
-            assert!(
-                service_groups.contains(&(rule.type_cd, group)),
-                "unknown service rule group"
-            );
+            if !service_groups.contains(&(rule.type_cd, group)) {
+                direction_errors.push(format!(
+                    "unknown service rule group {group} for type {}",
+                    rule.type_cd
+                ));
+            }
+            if rule.service_direction.is_some() {
+                if service_groups
+                    .iter()
+                    .any(|&(ty, g)| g == group && ty != rule.type_cd)
+                {
+                    direction_errors.push(format!(
+                        "direction must cover the entire line group {group}"
+                    ));
+                }
+                directional_groups.insert(group);
+            }
+        } else if rule.service_direction.is_some() {
+            direction_errors.push(format!(
+                "service direction needs a line group for type {}",
+                rule.type_cd
+            ));
         }
         assert!(
             rules
@@ -166,6 +178,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "duplicate service rule"
         );
     }
+    direction_errors.extend(validate_directional_groups(
+        &directional_groups,
+        &records,
+        &station_records,
+        &station_groups,
+        &line_records,
+    ));
     validate_manual_directions(&records, &station_records, &line_records, &type_ids, &rules);
     let mut seen = HashSet::new();
     for rule in stationapi::domain::service_rules::parse_stop_rules(&std::fs::read_to_string(
@@ -250,7 +269,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         || !invalid_type_ids.is_empty()
         || !invalid_line_ids.is_empty()
         || !invalid_station_orders.is_empty()
-        || !invalid_connections.is_empty();
+        || !invalid_connections.is_empty()
+        || !direction_errors.is_empty();
 
     if has_err {
         let report = build_markdown_report(
@@ -259,6 +279,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &invalid_line_ids,
             &invalid_station_orders,
             &invalid_connections,
+            &direction_errors,
         );
         let report_path =
             std::env::var("VALIDATION_REPORT_PATH").unwrap_or("/tmp/validation_report.md".into());
@@ -271,9 +292,100 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// build.rs と同じく、前後の空白を除いて整数として照合する。
+fn number(value: &str) -> Option<i32> {
+    value.trim().parse().ok()
+}
+
+fn station_group_ids(
+    station_records: &[StringRecord],
+) -> Result<HashMap<i32, i32>, std::num::ParseIntError> {
+    station_records
+        .iter()
+        .map(|r| {
+            Ok((
+                r[STATIONS_COL_STATION_CD].trim().parse()?,
+                r[STATIONS_COL_STATION_G_CD].trim().parse()?,
+            ))
+        })
+        .collect()
+}
+
+/// line_group_rows と同じく有効な駅・路線を CSV 順で取り出す。通過駅も
+/// 経路探索の環状判定に使うため、停車駅だけに絞らない。
+fn validate_directional_groups(
+    groups: &HashSet<i32>,
+    services: &[StringRecord],
+    stations: &[StringRecord],
+    station_groups: &HashMap<i32, i32>,
+    lines: &[StringRecord],
+) -> Vec<String> {
+    let mut errors = Vec::new();
+    let active_lines: HashSet<_> = lines
+        .iter()
+        .filter(|r| number(&r[LINES_COL_E_STATUS]).unwrap_or(0) == 0)
+        .filter_map(|r| number(&r[LINES_COL_LINE_CD]))
+        .collect();
+    let active_stations: HashMap<_, _> = stations
+        .iter()
+        .filter(|r| {
+            number(&r[STATIONS_COL_E_STATUS]).unwrap_or(0) == 0
+                && number(&r[STATIONS_COL_LINE_CD]).is_some_and(|line| active_lines.contains(&line))
+        })
+        .filter_map(|r| Some((number(&r[STATIONS_COL_STATION_CD])?, r)))
+        .collect();
+    let mut patterns = HashMap::<i32, Vec<_>>::new();
+    for row in services {
+        let Some(group) = number(&row[3]).filter(|g| groups.contains(g)) else {
+            continue;
+        };
+        if let Some((&cd, &station)) =
+            number(&row[1]).and_then(|cd| active_stations.get_key_value(&cd))
+        {
+            patterns.entry(group).or_default().push((cd, station));
+        }
+    }
+    for (group, stops) in patterns {
+        // 旭川など直通の接続駅は、路線別の駅が隣接している。
+        let mut seen = HashSet::new();
+        let mut previous = None;
+        let mut coordinates = Vec::with_capacity(stops.len());
+        for (station_cd, stop) in &stops {
+            let id = station_groups[station_cd];
+            if previous != Some(id) {
+                if !seen.insert(id) {
+                    errors.push(format!(
+                        "directional line group {group} revisits station group {id}"
+                    ));
+                }
+                previous = Some(id);
+            }
+            match (
+                stop[STATIONS_COL_LAT].trim().parse::<f64>(),
+                stop[STATIONS_COL_LON].trim().parse::<f64>(),
+            ) {
+                (Ok(lat), Ok(lon)) if lat.is_finite() && lon.is_finite() => {
+                    coordinates.push((lat, lon))
+                }
+                _ => errors.push(format!(
+                    "directional line group {group} has invalid coordinates at station {station_cd}"
+                )),
+            }
+        }
+        // 欠損した駅を飛ばして環状判定すると、実際とは異なる駅間距離になる。
+        if coordinates.len() == stops.len()
+            && stationapi::domain::arrival_estimation::is_circular_geometry(&coordinates, |&c| c)
+        {
+            errors.push(format!("directional line group {group} is circular"));
+        }
+    }
+    errors.sort();
+    errors
+}
+
 /// build.rs と同じ数値変換を行い、通過（1）の場合だけ停車行から外す。
 fn is_stoppable(pass: &str) -> bool {
-    pass.trim().parse::<i32>().ok() != Some(1)
+    number(pass) != Some(1)
 }
 
 /// 手動候補は乗車駅の種別、自動探索と到達判定は系統の先頭の種別で規則を引く。
@@ -286,7 +398,6 @@ fn validate_manual_directions(
 ) {
     // build.rs の駅索引と repository::line_group_rows と同じく、座標を
     // 読めない駅、無効な駅・路線、参照先のない行を先頭にしない。
-    let number = |value: &str| value.trim().parse::<i32>().ok();
     let active_lines: HashMap<_, _> = lines
         .iter()
         .filter_map(|r| {
@@ -498,6 +609,7 @@ fn build_markdown_report(
     invalid_line_ids: &[String],
     invalid_station_orders: &[String],
     invalid_connections: &[String],
+    direction_errors: &[String],
 ) -> String {
     let mut md = String::new();
 
@@ -584,6 +696,12 @@ fn build_markdown_report(
         md.push('\n');
     }
 
+    if !direction_errors.is_empty() {
+        md.push_str("### 運行規則のエラー\n\n");
+        for message in direction_errors {
+            md.push_str(&format!("- {}\n", escape_markdown_cell(message)));
+        }
+    }
     md
 }
 
@@ -602,6 +720,151 @@ mod tests {
             .records()
             .collect::<Result<_, _>>()
             .unwrap()
+    }
+
+    fn check_service_directions(groups: &[i32], services: &[StringRecord]) -> String {
+        let stations = records(include_str!("../../data/3!stations.csv"));
+        check_station_rows(groups, services, &stations)
+    }
+
+    fn check_station_rows(
+        groups: &[i32],
+        services: &[StringRecord],
+        stations: &[StringRecord],
+    ) -> String {
+        validate_directional_groups(
+            &groups.iter().copied().collect(),
+            services,
+            stations,
+            &station_group_ids(stations).unwrap(),
+            &records(include_str!("../../data/2!lines.csv")),
+        )
+        .join("\n")
+    }
+
+    #[test]
+    fn soya_allows_adjacent_asahikawa_rows_and_leaves_other_groups_unrestricted() {
+        assert!(check_service_directions(
+            &[271, 272],
+            &records(include_str!("../../data/5!station_station_types.csv")),
+        )
+        .is_empty());
+    }
+
+    #[test]
+    fn direction_rejects_yamanote_without_a_repeated_endpoint() {
+        assert!(check_service_directions(
+            &[363],
+            &records(include_str!("../../data/5!station_station_types.csv")),
+        )
+        .contains("directional line group 363 is circular"));
+    }
+
+    #[test]
+    fn direction_rejects_non_adjacent_visits_even_with_different_station_codes() {
+        let services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1110342,217,272,0
+DEFAULT,1111502,217,272,1
+DEFAULT,1111501,217,272,0
+DEFAULT,1111553,217,272,0",
+        );
+        assert!(
+            check_service_directions(&[272], &services).contains("revisits station group 1110342")
+        );
+    }
+
+    fn set_station_field(stations: &mut [StringRecord], cd: &str, column: usize, value: &str) {
+        let row = stations
+            .iter_mut()
+            .find(|r| &r[STATIONS_COL_STATION_CD] == cd)
+            .unwrap();
+        let mut fields: Vec<_> = row.iter().collect();
+        fields[column] = value;
+        *row = StringRecord::from(fields);
+    }
+
+    #[test]
+    fn direction_compares_numeric_station_groups_for_adjacent_and_return_visits() {
+        let mut stations = records(include_str!("../../data/3!stations.csv"));
+        set_station_field(
+            &mut stations,
+            "1111501",
+            STATIONS_COL_STATION_G_CD,
+            "01110342",
+        );
+        let mut services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1110342,217,272,0
+DEFAULT,1111501,217,272,0
+DEFAULT,1111502,217,272,1",
+        );
+        assert!(check_station_rows(&[272], &services, &stations).is_empty());
+        services.swap(1, 2);
+        assert_eq!(
+            check_station_rows(&[272], &services, &stations),
+            "directional line group 272 revisits station group 1110342"
+        );
+    }
+
+    #[test]
+    fn direction_keeps_intermediate_stations_with_padded_codes() {
+        let mut stations = records(include_str!("../../data/3!stations.csv"));
+        set_station_field(&mut stations, "1111502", STATIONS_COL_LINE_CD, "011115");
+        let services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1110342,217,272,0
+DEFAULT,01111502,217, 272 ,1
+DEFAULT,1111501,217,272,0",
+        );
+        assert_eq!(
+            check_station_rows(&[272], &services, &stations),
+            "directional line group 272 revisits station group 1110342"
+        );
+    }
+
+    #[test]
+    fn direction_trims_coordinates_and_reports_invalid_stations_without_partial_geometry() {
+        let services = records(include_str!("../../data/5!station_station_types.csv"));
+        let mut stations = records(include_str!("../../data/3!stations.csv"));
+        set_station_field(&mut stations, "1130201", STATIONS_COL_LAT, " 35.6197 ");
+        set_station_field(&mut stations, "1130201", STATIONS_COL_LON, " 139.7285 ");
+        assert_eq!(
+            check_station_rows(&[363], &services, &stations),
+            "directional line group 363 is circular"
+        );
+
+        set_station_field(&mut stations, "1130201", STATIONS_COL_LAT, "");
+        set_station_field(&mut stations, "1130202", STATIONS_COL_LON, "invalid");
+        set_station_field(&mut stations, "1130203", STATIONS_COL_LAT, "NaN");
+        set_station_field(&mut stations, "1130204", STATIONS_COL_LON, "inf");
+        set_station_field(
+            &mut stations,
+            "1111502",
+            STATIONS_COL_STATION_G_CD,
+            "1110315",
+        );
+        assert_eq!(
+            check_station_rows(&[272, 363], &services, &stations),
+            "directional line group 272 revisits station group 1110315\n\
+             directional line group 363 has invalid coordinates at station 1130201\n\
+             directional line group 363 has invalid coordinates at station 1130202\n\
+             directional line group 363 has invalid coordinates at station 1130203\n\
+             directional line group 363 has invalid coordinates at station 1130204"
+        );
+    }
+
+    #[test]
+    fn direction_rejects_a_closed_loop_before_trimming_the_endpoint() {
+        let services = records(
+            "id,station_cd,type_cd,line_group_cd,pass
+DEFAULT,1110315,216,271,0
+DEFAULT,1111553,216,271,0
+DEFAULT,1110315,216,271,0",
+        );
+        assert!(
+            check_service_directions(&[271], &services).contains("revisits station group 1110315")
+        );
     }
 
     #[test]

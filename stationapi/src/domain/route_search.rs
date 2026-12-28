@@ -98,6 +98,7 @@ fn push_board(queue: &mut VecDeque<(f64, usize)>, base: f64, board: usize) {
 #[derive(Clone, Debug)]
 struct Pattern {
     line_group_id: u32,
+    direction: Option<service_rules::ServiceDirection>,
     /// 位置ごとの節点。環状の場合は一周ぶん(閉じた終端を除く)。
     nodes: Vec<u32>,
     station_cds: Vec<i32>,
@@ -316,6 +317,9 @@ impl RouteNetwork {
                     } else {
                         (board, alight, direct)
                     };
+                    if pattern.direction.is_some_and(|d| !d.allows(board < alight)) {
+                        continue;
+                    }
                     let seconds = pattern.ride_seconds(board, alight);
                     // 同じグループが複数回出る系統も、ETA の切り出しと同じく
                     // 駅数が最も少ない区間を使う。同点は格納順を保つ。
@@ -355,12 +359,11 @@ impl RouteNetwork {
         let Some(line_group_id) = stations.first().and_then(|s| s.line_group_cd) else {
             return;
         };
-        if stations.first().is_some_and(|s| {
-            service_rules::service_rule(s.type_cd, s.line_group_cd)
-                .is_some_and(|r| r.requires_timetable)
-        }) {
+        let rule = service_rules::service_rule(stations[0].type_cd, Some(line_group_id));
+        if rule.is_some_and(|r| r.requires_timetable) {
             return;
         }
+        let direction = rule.and_then(|r| r.service_direction);
         let is_stoppable =
             |s: &Station| s.pass != Some(1) && s.stop_condition != crate::model::StopCondition::Not;
         // 系統の整え方は到達判定の網と共有する (同じ系統から同じ網を作るため)
@@ -369,6 +372,7 @@ impl RouteNetwork {
         }
         let stoppable: Vec<bool> = stations.iter().map(is_stoppable).collect();
         self.topology.add_pattern(
+            direction,
             stations
                 .iter()
                 .map(|s| RouteStop {
@@ -502,6 +506,7 @@ impl RouteNetwork {
             }
         }
         self.patterns.push(Pattern {
+            direction,
             line_group_id: line_group_id as u32,
             nodes,
             station_cds: stations.iter().map(|s| s.station_cd).collect(),
@@ -963,6 +968,9 @@ impl RoundState<'_> {
         forward: bool,
         positions: I,
     ) {
+        if pattern.direction.is_some_and(|d| !d.allows(forward)) {
+            return;
+        }
         let len = pattern.len();
         let end = pattern.span() - 1;
         let mut boarded: VecDeque<(f64, usize)> = VecDeque::new();
@@ -1686,6 +1694,35 @@ mod tests {
         assert!(topology.reachable_station_cds(1).contains(&10000));
         assert!(!topology.reachability(1).can_arrive(10000, 1, 100));
         assert!(network.search(1, 1, Some(100)).is_empty());
+    }
+
+    #[test]
+    fn one_way_links_can_force_a_stopover_even_at_a_non_cut_node() {
+        // 1 → 2 ⇄ 3 → 1。無向なら 1 → 3 → 2 と回れるが、実際は
+        // 路線 200 で 2 に着くには 2 で乗り換えて 3 まで出る必要がある。
+        let mut outbound = straight(272, &[(1, 0.0, 0.0), (2, 1.0, 0.0)]);
+        let mut inbound = straight(271, &[(1, 0.0, 0.0), (3, 0.0, 1.0)]);
+        for s in &mut outbound {
+            s.type_cd = Some(217);
+        }
+        for s in &mut inbound {
+            s.type_cd = Some(216);
+        }
+        let network = RouteNetwork::build(
+            [
+                outbound,
+                straight(200, &[(2, 1.0, 0.0), (3, 0.0, 1.0)]),
+                inbound,
+            ],
+            &EstimationParams::default(),
+        );
+        let topology = network.topology();
+        assert!(topology.reachable_station_cds(1).contains(&20000));
+        assert!(network.search(1, 2, Some(200)).is_empty());
+        assert!(!topology.reachability(1).can_arrive(20000, 2, 200));
+        assert!(topology.reachability(1).can_arrive(27201, 2, 272));
+        assert!(topology.reachability(1).can_arrive(20001, 3, 200));
+        assert!(topology.reachability(3).can_arrive(20000, 2, 200));
     }
 
     #[test]

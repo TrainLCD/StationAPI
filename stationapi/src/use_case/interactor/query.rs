@@ -987,9 +987,25 @@ where
             if !seen_line_group_cds.insert(lgc) {
                 continue;
             }
-            // Skip train types whose stops within the requested segment are identical to a
-            // train type of the same kind we've already emitted.
             let group_stops = stops_by_line_group.get(&lgc).map(Vec::as_slice);
+            // Use the full pattern even when viaLineId selects only one side of
+            // a through service. A wrong-way group must not win deduplication.
+            let direction = service_rules::service_rule(train_type.type_cd, Some(lgc))
+                .and_then(|rule| rule.service_direction);
+            if let (Some(direction), Some(stops)) = (direction, group_stops) {
+                let position = |group| {
+                    stops
+                        .iter()
+                        .position(|s| s.station_g_cd == group && s.pass != Some(1))
+                };
+                // Preserve the group-level fallback for missing or identical endpoints.
+                if position(from_g_cd)
+                    .zip(position(to_g_cd))
+                    .is_some_and(|(from, to)| from != to && !direction.allows(from < to))
+                {
+                    continue;
+                }
+            }
             let directed_bus = train_type.kind == Some(model::TrainTypeKind::BusRoute as i32)
                 && matches!(
                     train_type
