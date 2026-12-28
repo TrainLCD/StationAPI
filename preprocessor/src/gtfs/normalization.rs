@@ -6,6 +6,7 @@ use std::{fs, path::Path};
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum Normalization {
+    TsukubaCsv,
     #[serde(rename = "daito_2026")]
     Daito2026,
     AsakaNestedZip,
@@ -16,11 +17,24 @@ pub(super) enum Normalization {
 impl Normalization {
     pub(super) fn prepare(self, directory: &Path) -> Result<()> {
         match self {
+            Self::TsukubaCsv => normalize_tsukuba(directory),
             Self::AsakaNestedZip => unpack_asaka(directory),
             Self::Daito2026 => normalize_daito(directory),
             Self::IsesakiAozora2026 => normalize_isesaki_aozora(directory),
         }
     }
+}
+
+/// つくば市の配布ZIPでは一部のGTFSテーブルに .csv 拡張子が付く。
+fn normalize_tsukuba(directory: &Path) -> Result<()> {
+    for table in ["trips", "stop_times", "translations"] {
+        let source = directory.join(format!("{table}.csv"));
+        let target = directory.join(format!("{table}.txt"));
+        if !target.exists() && source.is_file() {
+            fs::rename(source, target)?;
+        }
+    }
+    Ok(())
 }
 
 /// 市の時刻表で南巡回と確認した8便が、北巡回の route_id を参照している。
