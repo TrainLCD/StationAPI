@@ -364,7 +364,13 @@ mod tests {
         let mut registered = RegisteredFeed::read(&path).unwrap();
         registered.cache = dir.path().to_str().unwrap().to_owned();
         let mut data = GtfsData::default();
-        let mut companies = Table::new(crate::rail::COMPANY_COLUMNS, Some("company_cd"));
+        let mut companies = if registered.registration.company.is_none() {
+            crate::rail::Dataset::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data"))
+                .unwrap()
+                .companies
+        } else {
+            Table::new(crate::rail::COMPANY_COLUMNS, Some("company_cd"))
+        };
         load_registration(&mut data, &mut companies, &registered, Ok(())).unwrap();
         data
     }
@@ -402,6 +408,41 @@ mod tests {
         assert_eq!(data.stop_times.len(), 2);
         let unknown = "r,５３号線,3\n4_101_20261230,５３号線,3\n";
         assert!(import_fixture(id, unknown, trips, times).routes.is_empty());
+    }
+
+    #[test]
+    fn okaden_only_skips_known_times_until_the_trip_returns() {
+        let id = "zz_gtfs_0635_okayama_0617";
+        let routes = "r,大学病院線,3\n";
+        let trips = "r,t\n";
+        let times = "t,s,1\n1191_1104416_20261231,s,1\n";
+        let data = import_fixture(id, routes, trips, times);
+        assert_eq!(data.stop_times.len(), 1);
+        assert_eq!(data.stop_times[0].trip_id, format!("{id}:t"));
+
+        let restored = "r,t\nr,1191_1104416_20261231\n";
+        let data = import_fixture(id, routes, restored, times);
+        assert_eq!(data.stop_times.len(), 2);
+        assert_eq!(
+            data.stop_times[1].trip_id,
+            format!("{id}:1191_1104416_20261231")
+        );
+        for invalid in [
+            "1191_1104417_20261231,s,1",
+            "1191_1104416_20261231,unknown,1",
+            "1191_1104416_20261231,s,-1",
+        ] {
+            assert!(
+                import_fixture(id, routes, trips, &format!("t,s,1\n{invalid}\n"))
+                    .routes
+                    .is_empty()
+            );
+        }
+        assert!(
+            import_fixture("zz_gtfs_0692_kumamoto_0770", routes, trips, times)
+                .routes
+                .is_empty()
+        );
     }
 
     #[test]

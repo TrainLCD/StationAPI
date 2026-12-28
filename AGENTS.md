@@ -79,7 +79,7 @@ Issue や PR の Assignee は、利用者や対象リポジトリから別の指
 - 直通の接続駅は種別ごとに同じ `station_g_cd` の全路線の `station_cd` を `5!station_station_types.csv` に登録し、両側を確認する（岐阜「ひだ」は `1141601` と `1150239`）。方向・路線固有の種別で片側を明示的に除く場合のみ例外。
 - [線路長](docs/graphql-and-data.md#track-distances)は N02 の形状・駅座標で自動算出が誤る場合だけ `8!connections.csv` の駅対（方向不問）と `distance`（m）で上書きし、出典を PR に記す。
 - `data_validator` は駅・種別 ID、接続駅の実在、距離の非負性、駅対の重複、`3!stations.csv` の駅順（`ORDER BY e_sort, station_cd`）を検証する。相互参照・順序依存の追加時は検証も拡張し、不正なら直ちにパニックで停止する。
-- [登録 GTFS](data/gtfs-feeds/README.md) の版別補正は更新時に配信元の時刻表と再照合する。中鉄バス・九州産交バスの[年末の例外](docs/graphql-and-data.md#gtfs-bus-integration)は指定 ID の便定義が欠ける間に限る。復旧した ID も、例外と無関係な参照エラーも検証する。
+- [登録 GTFS](data/gtfs-feeds/README.md) の版別補正は更新時に配信元の時刻表と再照合する。中鉄バス・岡電バス・九州産交バスの[年末の例外](docs/graphql-and-data.md#gtfs-bus-integration)は指定 ID の便定義が欠ける間に限る。復旧した ID も、例外と無関係な参照エラーも検証する。
 - [運行制限](docs/route-service-audit.md)は一次資料で確認し、調整用 GTFS 標本や便名だけで推測しない。`data/route_service_rules.csv` に正式な `type_name`、`reason`、`checked_on`、`source` を記録し、名称と ID を照合する。共用種別 ID の制限は該当路線グループに限る。片方向の `service_direction` は駅の格納順と運転方向を確認した単一種別の非環状系統（同じ駅グループの非隣接の再訪なし）だけに指定し、手動候補・自動探索・到達判定を両方向で検証する。
 
 ## テストと品質管理
