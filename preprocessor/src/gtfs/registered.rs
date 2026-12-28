@@ -462,15 +462,15 @@ mod tests {
         for path in paths {
             let entry = RegisteredFeed::read(&path).unwrap();
             let registration = entry.registration;
-            let mut check = |code, company: &Company| {
-                register_company(&mut companies, code, Some(company))
+            let mut check = |code, company: Option<&Company>| {
+                register_company(&mut companies, code, company)
                     .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
             };
             if let (Some(code), Some(company)) = (registration.company_cd, &registration.company) {
-                check(code, company);
+                check(code, Some(company));
             }
             for agency in registration.agencies.values() {
-                check(agency.company_cd, &agency.company);
+                check(agency.company_cd, agency.company.as_ref());
             }
         }
     }
