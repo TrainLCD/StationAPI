@@ -1,0 +1,15 @@
+{
+  "name": "美浜町コミュニティバス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/mihama_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1478,
+  "company": {
+    "name": "美浜町",
+    "name_full": "美浜町",
+    "kana": "ミハマチョウ",
+    "english": "Mihama Town",
+    "url": "https://www.town.fukui-mihama.lg.jp/soshiki/9/9932.html"
+  },
+  "normalization": "mihama_csv"
+}
