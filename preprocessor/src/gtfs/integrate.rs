@@ -663,7 +663,13 @@ fn stops_to_stations(
 
         // 「県界」の起終点は県境ポリゴンでは佐賀県側に入るが、
         // 国土地理院の逆ジオコーダでは諫早市小長井町遠竹（42204）。
-        let pref_cd = if stop.stop_id == "zz_gtfs_0754_nagasaki_0768:884180_05"
+        // 県境沿いの「日向」は国土地理院の逆ジオコーダで南部町万沢（19366）。
+        let pref_cd = if stop.stop_id == "zz_gtfs_0925_yamanashi_0345:118_0"
+            && (stop.stop_lat - 35.1901532714102).abs() < 1e-7
+            && (stop.stop_lon - 138.513087932441).abs() < 1e-7
+        {
+            19
+        } else if stop.stop_id == "zz_gtfs_0754_nagasaki_0768:884180_05"
             && (stop.stop_lat - 32.958519).abs() < 1e-7
             && (stop.stop_lon - 130.202178).abs() < 1e-7
         {
