@@ -8,6 +8,7 @@ use std::{fs, path::Path};
 pub(super) enum Normalization {
     #[serde(rename = "daito_2026")]
     Daito2026,
+    TsubataCsv,
     AsakaNestedZip,
     #[serde(rename = "isesaki_aozora_2026")]
     IsesakiAozora2026,
@@ -17,6 +18,7 @@ impl Normalization {
     pub(super) fn prepare(self, directory: &Path) -> Result<()> {
         match self {
             Self::AsakaNestedZip => unpack_asaka(directory),
+            Self::TsubataCsv => normalize_tsubata(directory),
             Self::Daito2026 => normalize_daito(directory),
             Self::IsesakiAozora2026 => normalize_isesaki_aozora(directory),
         }
@@ -80,6 +82,25 @@ fn normalize_isesaki_aozora(directory: &Path) -> Result<()> {
     );
     if changed {
         trips.into_inner()?.persist(path)?;
+    }
+    Ok(())
+}
+
+/// 津幡町の配布ZIPでは一部のGTFSテーブルに .csv 拡張子が付く。
+fn normalize_tsubata(directory: &Path) -> Result<()> {
+    for table in [
+        "stop_times",
+        "calendar",
+        "calendar_dates",
+        "fare_rules",
+        "shapes",
+        "translations",
+    ] {
+        let source = directory.join(format!("{table}.csv"));
+        let target = directory.join(format!("{table}.txt"));
+        if !target.exists() && source.is_file() {
+            fs::rename(source, target)?;
+        }
     }
     Ok(())
 }
