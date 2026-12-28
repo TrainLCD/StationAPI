@@ -47,3 +47,7 @@ type_cd,line_group_id,requires_timetable,boarding_wait_seconds,source,type_name,
 584,1315,true,,https://www.jrkyushu.co.jp/byarea/fukuoka_saga/info/__icsFiles/afieldfile/2026/11/02/20261102_Rapid_trains_stop_at_Fukuyoshi_on_weekends_and_holiday_during_oyster_season.pdf,快速(福吉臨時停車),2026年11月7日〜2027年2月28日の土日祝の各方向2本に限定,2026-12-23,,
 216,271,false,,https://www.jrhokkaido.co.jp/train/tr008_01.html,宗谷,稚内発札幌行き・美唄と砂川を通過,2026-12-28,,reverse
 217,272,false,,https://www.jrhokkaido.co.jp/train/tr008_01.html,宗谷,札幌発稚内行き・美唄と砂川に停車,2026-12-28,,forward
+590,1300,true,,https://www.hiroden.co.jp/train/pdf/r01.pdf,快速,2026年3月28日改正・平日朝の広島駅発7:33・7:51のみ,2026-12-23,forward,
+590,1301,true,,https://www.hiroden.co.jp/train/pdf/r02.pdf,快速,2026年3月28日改正・平日朝の広島駅発7:40・8:03のみ,2026-12-23,forward,
+591,1302,true,,https://www.hiroden.co.jp/train/pdf/r09.pdf,普通(白島～江波),9号線の江波直通は平日各方向2本・土休日各方向1本,2026-12-23,,
+592,1303,true,,https://watetsu.com/train/torowasshi.php,トロッコわっしー号,公式運転日限定・冬期3号4号及び同一停車駅の他季節便,2026-12-23,,
