@@ -56,11 +56,11 @@ For manual rail choices, `routeTypes` and `connectedRoutes.legs.trainTypes` use 
 
 ## GTFS bus integration
 
-`preprocessor/src/gtfs/` reads the GTFS feeds into an in-memory representation and then projects them onto the shared `stations` / `lines` / `types` / `station_station_types` tables (`gtfs/integrate.rs`). The shared importer builds patterns from routes, stops, trips, and stop_times. Feed-specific normalization can also read feed_info to identify a particular edition. Every configured GTFS feed is imported, including Seibu Bus and Keio Bus (both downloaded from ODPT with `ODPT_ACCESS_TOKEN`).
+`preprocessor/src/gtfs/` reads the GTFS feeds into an in-memory representation and then projects them onto the shared `stations` / `lines` / `types` / `station_station_types` tables (`gtfs/integrate.rs`). The shared importer builds patterns from routes, stops, trips, and stop_times. It also reads optional `translations.txt` entries for stop names. Feed-specific normalization can also read feed_info to identify a particular edition. Every configured GTFS feed is imported, including Seibu Bus and Keio Bus (both downloaded from ODPT with `ODPT_ACCESS_TOKEN`).
 
 Tokyu Bus ordinary-route `BusroutePattern`, `BusstopPole`, and `BusTimetable` JSON are converted into the same representation; pattern IDs become `shape_id` values so route variants remain queryable as bus TrainTypes. Hokkaido Chuo Bus and Hokkaido express bus trips without a shape ID derive a pattern key from the ordered stop IDs, preserving different stop orders.
 
-Registered Gunma, Kanagawa, Osaka, Aichi, Saitama, and Chiba feeds assign prefecture codes from stop coordinates, including stops across prefecture borders. For stops outside the coastline polygons, a registered feed can specify `stop_prefecture_fallbacks` keyed by source stop_id. Use a verified municipality code to determine the prefecture. Coordinate matches take priority.
+Registered Gunma, Kanagawa, Osaka, Aichi, Saitama, and Chiba feeds assign prefecture codes from stop coordinates, including stops across prefecture borders. For stops outside the coastline polygons, a registered feed can specify `stop_prefecture_fallbacks` keyed by source stop_id. Use a verified municipality code to determine the prefecture. Coordinate matches take priority. Seibu Bus and Tokyu Bus ordinary routes also use stop coordinates, retaining the historical Tokyo code when coordinates cannot be resolved.
 
 Registered feeds with multiple operators use an `agencies` map keyed by the source `routes.txt` agency_id. Each entry supplies company_cd and company metadata. An unmapped operator fails the import. The Hokkaido express feed maps each route to the company specified by its `agency_id` and rejects unknown agencies.
 
