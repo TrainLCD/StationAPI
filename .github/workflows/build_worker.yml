@@ -8,29 +8,6 @@
 # どこかの環境へ向くことがないようにしている。
 on:
   pull_request:
-    # GitHub Actions は YAML のアンカー / エイリアスを解釈しないため、
-    # このリストは push 側と二重に書く必要がある。片方だけ直さないこと。
-    paths:
-      - "src/**"
-      - "schema/**"
-      - "scripts/compare_schema.py"
-      - "scripts/build_worker.py"
-      - "stationapi/**"
-      - "preprocessor/**"
-      - "data/**"
-      - "build.rs"
-      - "wrangler.jsonc"
-      - "Cargo.lock"
-      - "Cargo.toml"
-      - ".github/actions/build-worker/action.yml"
-      - ".github/workflows/build_worker.yml"
-      - "travel_times/**"
-  push:
-    # dev / master は deploy_staging.yml / deploy_production.yml が同じ
-    # composite action で検証してからデプロイするため、ここでは走らせない。
-    branches-ignore:
-      - dev
-      - master
     paths:
       - "src/**"
       - "schema/**"
@@ -84,6 +61,9 @@ jobs:
       # 公開GTFSから生成したデータで、のりば番号と停車順をGraphQL経由で検証する。
       - name: Check C-758 stop order and platform codes
         run: cargo test -p stationapi-worker c758_graphql_keeps_the_platform_codes_in_stop_order -- --ignored
+
+      - name: Check Isesaki Aozora loop stops and route patterns
+        run: cargo test -p stationapi-worker isesaki_loops_return_to_the_same_stop_but_offer_each_pattern_once -- --ignored
 
       - uses: actions/upload-artifact@v4
         with:
