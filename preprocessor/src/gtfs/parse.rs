@@ -406,17 +406,17 @@ fn load_trips(
     let Some(mut rdr) = reader(&dir.join("trips.txt"))? else {
         return Ok(HashSet::new());
     };
-    // 九州産交バスの年末版。路線参照の誤りで取り込めなかった便と原本にない便を区別する。
-    let mut missing_trips = if feed.id == "zz_gtfs_0692_kumamoto_0770" {
-        HashSet::from([
+    // 岡電バス・九州産交バスの年末版。路線参照の誤りで取り込めなかった便と原本にない便を区別する。
+    let mut missing_trips = match feed.id {
+        "zz_gtfs_0635_okayama_0617" => HashSet::from(["1191_1104416_20261231"]),
+        "zz_gtfs_0692_kumamoto_0770" => HashSet::from([
             "728801_9524_20261231",
             "728802_11955_20261231",
             "728803_14374_20261231",
             "728804_16804_20261231",
             "728805_19235_20261231",
-        ])
-    } else {
-        HashSet::new()
+        ]),
+        _ => HashSet::new(),
     };
     // route_id,service_id,trip_id,trip_headsign,trip_short_name,
     // direction_id,block_id,shape_id,...
@@ -538,7 +538,10 @@ fn load_stop_times(
             stop_sequence: stop_sequence.unwrap_or(0),
             shape_dist_traveled: cell(&record, 8).and_then(|v| v.parse().ok()),
         });
-        if result == PushStopTimeResult::InvalidReference && missing_trips.contains(trip_id) {
+        if result == PushStopTimeResult::InvalidReference && missing_trips.contains(trip_id)
+            // 岡電バスの欠落便は全停留所が定義済み。未知の停留所は引き続き検出する。
+            && (feed.id != "zz_gtfs_0635_okayama_0617" || data.has_stop(&scoped_id(feed, stop_id)))
+        {
             orphan_rows += 1;
             continue;
         }
