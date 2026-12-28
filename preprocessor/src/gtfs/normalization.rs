@@ -13,6 +13,7 @@ pub(super) enum Normalization {
     #[serde(rename = "isesaki_aozora_2026")]
     IsesakiAozora2026,
     EiheijiCsv,
+    MihamaCsv,
 }
 
 impl Normalization {
@@ -23,6 +24,7 @@ impl Normalization {
             Self::Daito2026 => normalize_daito(directory),
             Self::IsesakiAozora2026 => normalize_isesaki_aozora(directory),
             Self::EiheijiCsv => normalize_eiheiji(directory),
+            Self::MihamaCsv => normalize_mihama(directory),
         }
     }
 }
@@ -234,6 +236,18 @@ fn normalize_daito(directory: &Path) -> Result<()> {
 /// 永平寺町の配布ZIPでは一部のGTFSテーブルに .csv 拡張子が付く。
 fn normalize_eiheiji(directory: &Path) -> Result<()> {
     for table in ["stop_times", "calendar_dates", "calendar", "translations"] {
+        let source = directory.join(format!("{table}.csv"));
+        let target = directory.join(format!("{table}.txt"));
+        if !target.exists() && source.is_file() {
+            fs::rename(source, target)?;
+        }
+    }
+    Ok(())
+}
+
+/// 美浜町の配布ZIPでは一部のGTFSテーブルに .csv 拡張子が付く。
+fn normalize_mihama(directory: &Path) -> Result<()> {
+    for table in ["routes", "calendar_dates"] {
         let source = directory.join(format!("{table}.csv"));
         let target = directory.join(format!("{table}.txt"));
         if !target.exists() && source.is_file() {
