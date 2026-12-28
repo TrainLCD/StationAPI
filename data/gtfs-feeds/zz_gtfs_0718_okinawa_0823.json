@@ -1,0 +1,14 @@
+{
+  "name": "読谷村コミュニティバス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/7000020473243",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1289,
+  "company": {
+    "name": "読谷村",
+    "name_full": "読谷村",
+    "kana": "ヨミタンソン",
+    "english": "Yomitan Village",
+    "url": "https://www.vill.yomitan.okinawa.jp/soshiki/seikatsukankyo/gyomu/doro_kotsu/index.html"
+  }
+}

@@ -12,10 +12,10 @@ A GraphQL API that provides nearby Japanese train stations and bus stops, runnin
 
 - For automation agent and contributor workflows, see [AGENTS.md](AGENTS.md).
 - For contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
-- For system architecture and design decisions, see [docs/architecture.md](docs/architecture.md).
+- For system architecture, GTFS import ordering, and design decisions, see [docs/architecture.md](docs/architecture.md).
 
 - For the design of the transfer route search (`connectedRoutes`, RAPTOR), see [docs/route-search.md](docs/route-search.md).
-- For the source-backed operating constraints used by timetable-free search, see [docs/route-service-audit.md](docs/route-service-audit.md).
+- For verified operating constraints and direction rules for automatic and manual route search, see [the service audit](docs/route-service-audit.md).
 - For the Keio stopping-pattern audit and regression checks, see [docs/keio-stopping-pattern-audit.md](docs/keio-stopping-pattern-audit.md).
 - For technical debt analysis and architectural concerns, see [docs/technical_debt.md](docs/technical_debt.md).
 - For the record of the Cloudflare Workers migration, see [docs/cloudflare-workers-migration.md](docs/cloudflare-workers-migration.md).
@@ -27,6 +27,10 @@ This project includes a comprehensive dataset of Japanese railway information in
 
 ## Data Sources
 
+The GraphQL query `busDataLicenses` returns the names, operators, public sources and licensing terms of [registered GTFS feeds](data/gtfs-feeds/). StationAPI rebuilds the list with each Worker build.
+
+- StationAPI は伊勢崎市が公開する[コミュニティバス「あおぞら」のGTFSデータ](https://www.city.isesaki.lg.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/communitybus_aozora/19526.html)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）を加工し、路線・停留所・運行パターンの検索に使用しています。
+- とかしき観光バスのGTFSは、とかしき観光バス合同会社が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布しています。StationAPI は停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。
 - Track lengths between adjacent stations (`Station.trackDistanceFromPrevious`) are
   derived from the MLIT National Land Numerical Information railway data (N02),
   licensed under CC BY 4.0:
@@ -48,8 +52,8 @@ This project includes a comprehensive dataset of Japanese railway information in
 - Bunkyo B-guru routes and stops use the [GTFS feed from Hitachi Automobile Transportation](https://ckan.odpt.org/dataset/hitachi_automobile_transportation_all_lines)
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), processed for TrainLCD.
 - Nagoya City SRT bus routes and stops use the Nagoya City Housing and City Planning
-  Bureau GTFS (2026-09-11), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-  [source](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines/resource/a7588aea-27fd-4962-b39a-912209f19a1b), processed for TrainLCD.
+  Bureau GTFS, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  [source](https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines), processed for TrainLCD.
 - Odakyu Bus routes and stops use the [GTFS feed from Odakyu Bus Co., Ltd.](https://ckan.odpt.org/dataset/odakyu_bus_aii_lines)
   ([Public Transportation Open Data Basic License](https://developer.odpt.org/terms/data_basic_license.html)), processed for TrainLCD.
 - Nishi Tokyo Bus routes and stops use the [GTFS feed from Nishi Tokyo Bus Co., Ltd.](https://ckan.odpt.org/dataset/nishi_tokyo_bus_nt_bus)
@@ -60,6 +64,7 @@ This project includes a comprehensive dataset of Japanese railway information in
 - Daito City community buses and shared taxis: [source and attribution](data/gtfs-feeds/zz_gtfs_0263_osaka_extra_daito.md), CC BY 4.0. See the [Osaka coverage audit](docs/osaka-gtfs-audit.md) for additional candidates and access requirements.
 - Fujimino City publishes the Fujimin-go GTFS. See its [source, terms of use, and processing notice](data/gtfs-feeds/zz_gtfs_0314_saitama_0205_fujimino.md).
 - TrainLCD processes the additional bus GTFS feeds into StationAPI routes, stops, and operating patterns. Each [feed registration](data/gtfs-feeds/) identifies the source dataset and its terms of use.
+- See [GTFS bus integration](docs/graphql-and-data.md#gtfs-bus-integration) for how StationAPI handles missing year-end trips in the December 25 and 26 Chutetsu Bus feeds and the December 25 Kyushu Sanko Bus feed (2026).
 - Gunma GTFS stop prefectures are assigned using [prefecture boundaries derived by Kyodo News](https://github.com/kyodo-official/japan-choropleth/tree/eccecca8f37d0569e13b56f62d71b137c75ea2f5)
   from the MLIT [2025 administrative area dataset](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Some of the reference travel times in `travel_times/cases.csv` are derived from
@@ -102,8 +107,9 @@ Do you like this project? Join our Discord community!
 
 ## Development
 
-No database is required. The data is generated into `generated/*.csv` and embedded
-into the WASM binary at build time.
+The build packs rail data and search indexes into Wasm. Bus lines whose services
+all stay on one line use versioned Static Assets for stop sequences and service
+types. Lines with a service that spans multiple lines keep all their services in Wasm.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -137,6 +143,8 @@ make deploy             # staging   -> stationapi-stg
 make deploy-production  # production -> stationapi
 ```
 
-The data lives inside the WASM binary, so **a data change needs a rebuild and a
-redeploy**; it is not picked up at runtime.
+A data update rebuilds and deploys the Wasm and bus assets together.
 
+### Bus data credits
+
+久米島町営バスのデータは、久米島町が提供し、[OTTOP](https://www.ottop.org/opendata-feed) が配布するGTFSを使用しています。StationAPI は原本を停留所・系統・運行パターンの検索用に加工しています。ライセンスは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) です。

@@ -1,0 +1,14 @@
+{
+  "name": "室戸市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/murotocity/feeds/GTFS-Murotocity_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=murotocity*GTFS-Murotocity_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1504,
+  "company": {
+    "name": "室戸市",
+    "name_full": "室戸市",
+    "kana": "ムロトシ",
+    "english": "Muroto City",
+    "url": "https://www.city.muroto.kochi.jp/pages/page3735.php"
+  }
+}

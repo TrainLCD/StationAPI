@@ -1,0 +1,14 @@
+{
+  "name": "都農町コミュニティバス(地域福祉バス)",
+  "url": "https://data.bodik.jp/dataset/130b7f5f-d6e0-493d-a6cf-dae8184a65e5/resource/22040e40-88a9-4bdc-9f20-0caef084f086/download",
+  "source": "https://data.bodik.jp/dataset/454061_",
+  "license": "CC BY 4.0",
+  "company_cd": 1376,
+  "company": {
+    "name": "都農町",
+    "name_full": "都農町",
+    "kana": "ツノチョウ",
+    "english": "Tsuno Town",
+    "url": "https://www.town.tsuno.lg.jp/article?articleId=604ec335889ebd12ec684b26"
+  }
+}

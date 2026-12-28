@@ -1,0 +1,14 @@
+{
+  "name": "青木村営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/aokivillage/feeds/aokisoneibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=aokivillage*aokisoneibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1168,
+  "company": {
+    "name": "青木村",
+    "name_full": "青木村",
+    "kana": "アオキムラ",
+    "english": "Aoki Village",
+    "url": "https://www.vill.aoki.nagano.jp/buss.html"
+  }
+}

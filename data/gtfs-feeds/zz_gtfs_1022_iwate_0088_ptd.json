@@ -1,0 +1,17 @@
+{
+  "name": "岩手県北バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "0301",
+    "version": "20261127133025"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1548,
+  "company": {
+    "name": "岩手県北バス",
+    "kana": "イワテケンポクバス",
+    "english": "Iwate Kenpoku Bus",
+    "url": "http://www.iwate-kenpokubus.co.jp/"
+  }
+}

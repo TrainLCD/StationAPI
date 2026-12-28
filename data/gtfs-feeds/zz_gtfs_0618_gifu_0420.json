@@ -1,0 +1,14 @@
+{
+  "name": "瑞浪市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/mizunamicity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=mizunamicity",
+  "license": "CC BY 4.0",
+  "company_cd": 1205,
+  "company": {
+    "name": "瑞浪市",
+    "name_full": "瑞浪市",
+    "kana": "ミズナミシ",
+    "english": "Mizunami City",
+    "url": "https://www.city.mizunami.lg.jp/kurashi/koutsu/1004598/1001556.html"
+  }
+}

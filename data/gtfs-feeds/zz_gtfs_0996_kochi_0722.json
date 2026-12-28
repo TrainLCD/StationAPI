@@ -1,0 +1,14 @@
+{
+  "name": "津野町 つのバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-tsunotown/feeds/GTFS-Tsunotown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-tsunotown*GTFS-Tsunotown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1528,
+  "company": {
+    "name": "津野町",
+    "name_full": "津野町",
+    "kana": "ツノチョウ",
+    "english": "Tsuno Town",
+    "url": "https://town.kochi-tsuno.lg.jp/section/post_3690"
+  }
+}

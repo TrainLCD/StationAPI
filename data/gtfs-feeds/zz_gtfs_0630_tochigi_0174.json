@@ -1,0 +1,14 @@
+{
+  "name": "真岡市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/639ef804-6982-40f1-af28-665cd0b1729c/resource/c926df44-f6fe-44f4-a305-5638c499a303/download",
+  "source": "https://data.bodik.jp/dataset/092096_26307",
+  "license": "CC BY 2.1",
+  "company_cd": 1215,
+  "company": {
+    "name": "真岡市コミュニティバス",
+    "name_full": "真岡市コミュニティバス",
+    "kana": "モオカシコミュニティバス",
+    "english": "Moka City Community Bus",
+    "url": "https://www.city.moka.lg.jp/kakuka/sogoseisaku/gyomu/doro_kotsu/kokyo_kotsu/7555.html"
+  }
+}

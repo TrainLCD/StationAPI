@@ -1,0 +1,14 @@
+{
+  "name": "金沢市 金沢ふらっとバス",
+  "url": "https://catalog-data.city.kanazawa.ishikawa.jp/dataset/1196beb4-f9f9-463c-9723-5b38d8127425/resource/9636cac5-1449-4656-893b-ec98d834eb23/download/flatbus20260401.zip",
+  "source": "https://catalog-data.city.kanazawa.ishikawa.jp/dataset/172014-flatbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1348,
+  "company": {
+    "name": "金沢市",
+    "name_full": "金沢市",
+    "kana": "カナザワシ",
+    "english": "Kanazawa City",
+    "url": "https://www4.city.kanazawa.lg.jp/soshikikarasagasu/kotsuseisakuka/gyomuannai/1/3/8042.html"
+  }
+}

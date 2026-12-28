@@ -30,17 +30,27 @@ def get(url):
 
 
 def current_archive(url, resource):
-    """On a publisher 403, check its harvested revision before using the original ZIP."""
+    """On a publisher 403, validate the bundled edition and check the catalog when available."""
     manifest = json.loads((ARCHIVES / f"{resource}.json").read_text(encoding="utf-8"))
     query = urlencode({"id": manifest["catalog"]})
-    response = json.loads(get(f"{CATALOG}?{query}"))
-    dataset = response["result"]
-    dates = [e["value"] for e in dataset["extras"] if e["key"] == "updatedat"]
-    urls = {r["url"] for r in dataset["resources"]}
-    if (not response["success"] or dataset["state"] != "active"
-            or dataset["license_id"] != "pdl" or dates != [manifest["updated"]]
-            or url != manifest["source"] or url not in urls):
-        raise ValueError(f"Publisher metadata changed for {url}. Recheck the official ZIP.")
+    if url != manifest["source"]:
+        raise ValueError(f"Official ZIP source mismatch for {url}")
+    try:
+        payload = get(f"{CATALOG}?{query}")
+    except HTTPError as error:
+        if not 500 <= error.code < 600:
+            raise
+        print(f"::warning::BODIK returned HTTP {error.code} for {url}. "
+              "The current publisher revision could not be confirmed.")
+    else:
+        response = json.loads(payload)
+        dataset = response["result"]
+        dates = [e["value"] for e in dataset["extras"] if e["key"] == "updatedat"]
+        urls = {r["url"] for r in dataset["resources"]}
+        if (not response["success"] or dataset["state"] != "active"
+                or dataset["license_id"] != "pdl" or dates != [manifest["updated"]]
+                or url not in urls):
+            raise ValueError(f"Publisher metadata changed for {url}. Recheck the official ZIP.")
     data = (ARCHIVES / f"{resource}.zip").read_bytes()
     if hashlib.sha256(data).hexdigest() != manifest["sha256"]:
         raise ValueError(f"Official ZIP checksum mismatch for {url}")
@@ -52,7 +62,7 @@ def current_archive(url, resource):
                   for key in ("feed_start_date", "feed_end_date"))
     if not start <= datetime.now(ZoneInfo("Asia/Tokyo")).date() <= end:
         raise ValueError(f"Official edition outside {start} to {end} for {url}")
-    print(f"Publisher returned HTTP 403. Using verified {manifest['updated']} edition through {end}.")
+    print(f"Publisher returned HTTP 403. Using archived {manifest['updated']} edition through {end}.")
     return data
 
 

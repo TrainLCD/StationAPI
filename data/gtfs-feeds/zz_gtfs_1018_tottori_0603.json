@@ -1,0 +1,14 @@
+{
+  "name": "岩美町営バス",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/4.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1543,
+  "company": {
+    "name": "岩美町",
+    "name_full": "岩美町",
+    "kana": "イワミチョウ",
+    "english": "Iwami Town",
+    "url": "http://www.iwami.gr.jp/1079.htm"
+  }
+}

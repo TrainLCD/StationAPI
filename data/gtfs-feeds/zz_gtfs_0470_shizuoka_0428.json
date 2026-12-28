@@ -1,0 +1,14 @@
+{
+  "name": "静岡市清水区両河内地区「ココバス(両河内線 大平・板井沢・但沼系統)」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shizuokacity/feeds/ryougouchi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shizuokacity*ryougouchi",
+  "license": "CC BY 4.0",
+  "company_cd": 1088,
+  "company": {
+    "name": "静岡市自主運行バス",
+    "name_full": "静岡市自主運行バス",
+    "kana": "シズオカシジシュウンコウバス",
+    "english": "Shizuoka City Bus",
+    "url": "https://www.city.shizuoka.lg.jp/p008613.html"
+  }
+}

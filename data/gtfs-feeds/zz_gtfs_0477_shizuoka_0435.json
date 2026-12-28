@@ -1,0 +1,14 @@
+{
+  "name": "掛川市コミュニティバス(掛川大須賀線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kakegawacity/feeds/kakegawaosuka/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kakegawacity*kakegawaosuka",
+  "license": "CC-BY",
+  "company_cd": 1092,
+  "company": {
+    "name": "掛川市",
+    "name_full": "掛川市",
+    "kana": "カケガワシ",
+    "english": "Kakegawa City",
+    "url": "https://www.city.kakegawa.shizuoka.jp/gyosei/kurashi/kotsu/bus/"
+  }
+}

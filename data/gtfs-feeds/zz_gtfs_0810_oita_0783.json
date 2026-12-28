@@ -1,0 +1,14 @@
+{
+  "name": "玖珠観光バス",
+  "url": "https://data.bodik.jp/dataset/b90a15f4-9680-4b7c-bcf9-d510d426e210/resource/d99bc99a-4358-4eab-af68-b140c12477a0/download/gtfs06_kusukanko.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs06_kusukanko",
+  "license": "CC BY 4.0",
+  "company_cd": 1367,
+  "company": {
+    "name": "玖珠観光バス",
+    "name_full": "玖珠観光バス",
+    "kana": "クスカンコウバス",
+    "english": "Kusu Kanko Bus",
+    "url": "https://www.oitakotsu.co.jp/"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "中泊町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nakadomaritown/feeds/nakadomari-communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nakadomaritown*nakadomari-communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1338,
+  "company": {
+    "name": "中泊町",
+    "name_full": "中泊町",
+    "kana": "ナカドマリマチ",
+    "english": "Nakadomari Town",
+    "url": "https://www.town.nakadomari.lg.jp/soshikikarasagasu/sogosenryakuka/gyomuannai/7/1/4530.html"
+  }
+}

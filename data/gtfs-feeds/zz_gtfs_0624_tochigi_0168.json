@@ -1,0 +1,14 @@
+{
+  "name": "矢板市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yaitacity/feeds/chuuou-junkan/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yaitacity*chuuou-junkan",
+  "license": "CC BY 4.0",
+  "company_cd": 1210,
+  "company": {
+    "name": "矢板市",
+    "name_full": "矢板市",
+    "kana": "ヤイタシ",
+    "english": "Yaita City",
+    "url": "https://www.city.yaita.tochigi.jp/soshiki/toshiseibi/koutsuu-renewal.html"
+  }
+}

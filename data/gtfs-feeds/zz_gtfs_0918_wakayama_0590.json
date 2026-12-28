@@ -1,0 +1,14 @@
+{
+  "name": "くしもと観光周遊バス まぐトル号",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kushimoto/feeds/bus-kushimotokankoshuyu-wakayama-jp/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kushimoto*bus-kushimotokankoshuyu-wakayama-jp",
+  "license": "CC BY 4.0",
+  "company_cd": 1455,
+  "company": {
+    "name": "串本タクシー",
+    "name_full": "串本タクシー",
+    "kana": "クシモトタクシー",
+    "english": "Kushimoto Taxi",
+    "url": "http://www.kushimoto-taxi.co.jp/"
+  }
+}

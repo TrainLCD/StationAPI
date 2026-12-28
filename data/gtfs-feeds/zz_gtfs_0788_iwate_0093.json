@@ -1,0 +1,14 @@
+{
+  "name": "一関市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ichinosekicity/feeds/Ichinosekibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ichinosekicity*Ichinosekibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1347,
+  "company": {
+    "name": "一関市",
+    "name_full": "一関市",
+    "kana": "イチノセキシ",
+    "english": "Ichinoseki City",
+    "url": "https://www.city.ichinoseki.iwate.jp/index.cfm/8%2C0%2C100%2Chtml"
+  }
+}

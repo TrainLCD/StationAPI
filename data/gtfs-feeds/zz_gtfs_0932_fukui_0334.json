@@ -1,0 +1,14 @@
+{
+  "name": "越前市民バス「のろっさ」",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/echizensi_bus.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1472,
+  "company": {
+    "name": "越前市",
+    "name_full": "越前市",
+    "kana": "エチゼンシ",
+    "english": "Echizen City",
+    "url": "http://www.city.echizen.lg.jp/office/030/015/shiminbasujikokuhyou.html"
+  }
+}

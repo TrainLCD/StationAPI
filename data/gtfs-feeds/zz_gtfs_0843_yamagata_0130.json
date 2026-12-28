@@ -1,0 +1,14 @@
+{
+  "name": "新庄市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shinjocity/feeds/ShinjoCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shinjocity*ShinjoCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1392,
+  "company": {
+    "name": "新庄市",
+    "name_full": "新庄市",
+    "kana": "シンジョウシ",
+    "english": "Shinjo City",
+    "url": "https://www.city.shinjo.yamagata.jp/g/kurashi/020/080/index.html"
+  }
+}

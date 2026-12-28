@@ -1,0 +1,14 @@
+{
+  "name": "本巣市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/motosucity/feeds/shieibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=motosucity",
+  "license": "CC BY 4.0",
+  "company_cd": 1187,
+  "company": {
+    "name": "本巣市",
+    "name_full": "岐阜県本巣市",
+    "kana": "モトスシ",
+    "english": "Motosu City",
+    "url": "https://www.city.motosu.lg.jp/category/1-11-1-0-0-0-0-0-0-0.html"
+  }
+}

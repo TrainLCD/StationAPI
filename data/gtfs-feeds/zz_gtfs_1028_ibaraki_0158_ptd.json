@@ -1,0 +1,17 @@
+{
+  "name": "大洗町内循環バス「海遊号・なっちゃん号」",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "2000020083097",
+    "version": "20260929105600"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1556,
+  "company": {
+    "name": "大洗町",
+    "kana": "オオアライマチ",
+    "english": "Oarai Town",
+    "url": "https://www.town.oarai.lg.jp/cat1/koutsuu/junnkannbasu/13549/"
+  }
+}

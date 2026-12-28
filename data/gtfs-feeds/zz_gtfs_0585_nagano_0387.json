@@ -1,0 +1,14 @@
+{
+  "name": "大鹿村(大鹿線)(南信州公共交通システム)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-Ooshika-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-Ooshika-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1177,
+  "company": {
+    "name": "伊那バス",
+    "name_full": "伊那バス",
+    "kana": "イナバス",
+    "english": "Ina Bus",
+    "url": "https://www.ibgr.jp/general-route/"
+  }
+}

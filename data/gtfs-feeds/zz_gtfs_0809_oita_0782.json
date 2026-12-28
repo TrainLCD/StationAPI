@@ -1,0 +1,17 @@
+{
+  "name": "大野竹田バス",
+  "url": "https://data.bodik.jp/dataset/82f8e394-562d-4ccf-b279-cf31e2454d13/resource/c9321261-fa35-434a-8a6a-ad0c992b1194/download/gtfs02_oonotaketabus.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs02_oonotaketabus",
+  "license": "CC BY 4.0",
+  "company_cd": 1366,
+  "company": {
+    "name": "大野竹田バス",
+    "name_full": "大野竹田バス",
+    "kana": "オオノタケタバス",
+    "english": "Ono Taketa Bus",
+    "url": "https://www.oitabus.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "5048 9": 44
+  }
+}

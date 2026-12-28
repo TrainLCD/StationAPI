@@ -1,0 +1,14 @@
+{
+  "name": "ジェイアール四国バス(高知県・大栃線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/jr-shikoku-bus-kochi/feeds/GTFS-JRbus_Otochi/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=jr-shikoku-bus-kochi*GTFS-JRbus_Otochi",
+  "license": "CC BY 4.0",
+  "company_cd": 1501,
+  "company": {
+    "name": "ジェイアール四国バス",
+    "name_full": "ジェイアール四国バス株式会社",
+    "kana": "ジェイアールシコクバス",
+    "english": "JR Shikoku Bus",
+    "url": "https://www.jr-shikokubus.co.jp/"
+  }
+}

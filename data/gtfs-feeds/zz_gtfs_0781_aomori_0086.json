@@ -1,0 +1,14 @@
+{
+  "name": "平川市碇ヶ関・平賀線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hirakawacity/feeds/hirakwacitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hirakawacity*hirakwacitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1342,
+  "company": {
+    "name": "平川市",
+    "name_full": "平川市",
+    "kana": "ヒラカワシ",
+    "english": "Hirakawa City",
+    "url": "https://www.city.hirakawa.lg.jp/kurashi/koutsu/hirakawashibasu.html"
+  }
+}

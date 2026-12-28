@@ -1,0 +1,14 @@
+{
+  "name": "那須町民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nasutown/feeds/nasutown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nasutown*nasutown",
+  "license": "CC BY 4.0",
+  "company_cd": 1212,
+  "company": {
+    "name": "那須町",
+    "name_full": "那須町",
+    "kana": "ナスマチ",
+    "english": "Nasu Town",
+    "url": "https://www.town.nasu.lg.jp/0085/info-0000000031-1.html"
+  }
+}

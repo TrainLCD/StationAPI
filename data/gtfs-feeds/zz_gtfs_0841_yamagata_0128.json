@@ -1,0 +1,14 @@
+{
+  "name": "河北町路線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kahokutown/feeds/KahokuTown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kahokutown*KahokuTown",
+  "license": "CC BY 4.0",
+  "company_cd": 1390,
+  "company": {
+    "name": "河北町",
+    "name_full": "河北町",
+    "kana": "カホクチョウ",
+    "english": "Kahoku Town",
+    "url": "https://www.town.kahoku.yamagata.jp/soshiki/machizukurisuishinka/seikatukankyo/index.html"
+  }
+}

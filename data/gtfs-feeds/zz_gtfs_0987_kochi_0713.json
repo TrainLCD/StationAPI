@@ -1,0 +1,14 @@
+{
+  "name": "本山町 さくらバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/motoyamatown/feeds/GTFS-Motoyamatown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=motoyamatown*GTFS-Motoyamatown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1521,
+  "company": {
+    "name": "本山町",
+    "name_full": "本山町",
+    "kana": "モトヤマチョウ",
+    "english": "Motoyama Town",
+    "url": "https://www.town.motoyama.kochi.jp/soshikikarasagasu/seisakukikakuka/1_1/387.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "南部町営ふれあいバス",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/11.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1536,
+  "company": {
+    "name": "南部町",
+    "name_full": "南部町",
+    "kana": "ナンブチョウ",
+    "english": "Nanbu Town",
+    "url": "https://www.town.nanbu.tottori.jp/admin/benri_menu/bus1/"
+  }
+}

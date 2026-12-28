@@ -1,0 +1,14 @@
+{
+  "name": "沖縄エアポートシャトルLLP",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/360005005779",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1273,
+  "company": {
+    "name": "沖縄エアポートシャトル",
+    "name_full": "沖縄エアポートシャトルLLP",
+    "kana": "オキナワエアポートシャトル",
+    "english": "Okinawa Airport Shuttle",
+    "url": "https://www.okinawa-shuttle.co.jp/"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "海津市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kaizucity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kaizucity",
+  "license": "CC BY 4.0",
+  "company_cd": 1199,
+  "company": {
+    "name": "海津市",
+    "name_full": "海津市",
+    "kana": "カイヅシ",
+    "english": "Kaizu City",
+    "url": "https://www.city.kaizu.lg.jp/kurashi/category/1-5-5-1-0-0-0-0-0-0.html"
+  }
+}

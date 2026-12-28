@@ -1,3 +1,4 @@
+use crate::use_case::dto::fields::Fields;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// Maximum distance in meters to search for nearby bus stops from a rail station
@@ -25,7 +26,7 @@ fn filter_to_db_type(filter: TransportTypeFilter) -> Option<TransportType> {
 use crate::{
     domain::{
         arrival_estimation::{
-            estimate_arrival_minutes_with_track, is_circular_route, select_circular_arc,
+            estimate_arrival_minutes_with_track, is_circular_route, is_stop, select_circular_arc,
             track_distance_key, EstimatedStop, EstimationParams, TrackDistances,
         },
         entity::{
@@ -44,6 +45,7 @@ use crate::{
             station_repository::StationRepository, train_type_repository::TrainTypeRepository,
         },
         route_search::{self, JourneySort},
+        service_rules,
     },
     model::{self, ConnectedRoute, Route},
     use_case::{
@@ -84,6 +86,8 @@ impl<'a> StationTrainTypes<'a> {
 
 #[derive(Clone)]
 pub struct QueryInteractor<SR, LR, TR, CR> {
+    pub fields: Fields,
+    pub station_fields: Fields,
     pub station_repository: SR,
     pub line_repository: LR,
     pub train_type_repository: TR,
@@ -268,6 +272,23 @@ where
         line_ids: &[u32],
         transport_type: TransportTypeFilter,
     ) -> Result<Vec<Station>, UseCaseError> {
+        if !self.station_requires_group_lookup() {
+            let mut seen = HashSet::new();
+            let unique_ids: Vec<_> = line_ids
+                .iter()
+                .copied()
+                .filter(|id| seen.insert(*id))
+                .collect();
+            let mut stations = self
+                .station_repository
+                .get_by_line_id_vec(&unique_ids)
+                .await?;
+            stations
+                .retain(|station| matches_transport_filter(station.transport_type, transport_type));
+            return self
+                .update_station_vec_with_attributes(stations, None, transport_type, true)
+                .await;
+        }
         // Fetch all stations at station groups matching the requested line IDs.
         // This returns a superset that includes stations on other lines at the same
         // physical locations, eliminating the need for a separate group station query.
@@ -405,6 +426,21 @@ where
         let mut stations = self
             .update_station_vec_with_attributes(stations, None, transport_type, true)
             .await?;
+
+        if !self.station_fields.has("trainType")
+            && !self
+                .station_fields
+                .child("lines")
+                .child("station")
+                .has("trainType")
+            && !self
+                .station_fields
+                .child("line")
+                .child("station")
+                .has("trainType")
+        {
+            return Ok(stations);
+        }
 
         // 複数line_group_idの列車種別を一括取得してセット
         let train_types = self
@@ -597,6 +633,22 @@ where
             .get_by_station_id(station_id)
             .await?;
 
+        let type_fields = self.train_type_fields();
+        if !type_fields.has("line") && !type_fields.has("lines") {
+            return Ok(
+                if self
+                    .line_repository
+                    .find_by_station_id(station_id)
+                    .await?
+                    .is_some()
+                {
+                    train_types
+                } else {
+                    vec![]
+                },
+            );
+        }
+
         let train_type_ids = train_types
             .iter()
             .filter_map(|tt| tt.line_group_cd.map(|id| id as u32))
@@ -651,14 +703,23 @@ where
                     .collect::<Vec<Line>>();
 
                 for line in lines.iter_mut() {
-                    line.company = company_map.get(&line.company_cd).copied().cloned();
+                    line.company = company_map
+                        .get(&line.company_cd)
+                        .copied()
+                        .cloned()
+                        .map(Box::new);
                     line.line_symbols = self.get_line_symbols(line);
                     line.train_type = tt_by_pair
                         .get(&(line_group_cd as u32, line.line_cd as u32))
-                        .cloned();
+                        .cloned()
+                        .map(Box::new);
                 }
 
-                line.company = company_map.get(&line.company_cd).copied().cloned();
+                line.company = company_map
+                    .get(&line.company_cd)
+                    .copied()
+                    .cloned()
+                    .map(Box::new);
                 line.line_symbols = self.get_line_symbols(&line);
 
                 tt.lines = lines;
@@ -714,6 +775,17 @@ where
             })
             .collect();
 
+        let routes_fields = self.fields.child("routes");
+        if !routes_fields.has("stops") {
+            return Ok(route_groups
+                .into_iter()
+                .map(|(id, _)| Route {
+                    id: *id as u32,
+                    stops: vec![],
+                })
+                .collect());
+        }
+        let stop_fields = routes_fields.child("stops");
         // 経路候補ごとに個別クエリを発行せず、全line_group_cdの路線を一括取得する
         let line_group_id_vec: Vec<u32> = route_groups
             .iter()
@@ -726,10 +798,13 @@ where
             .into_iter()
             .collect();
 
-        let mut all_tt_lines = self
-            .line_repository
-            .get_by_line_group_id_vec_for_routes(&line_group_id_vec)
-            .await?;
+        let mut all_tt_lines = if stop_fields.has("trainType") {
+            self.line_repository
+                .get_by_line_group_id_vec_for_routes(&line_group_id_vec)
+                .await?
+        } else {
+            vec![]
+        };
 
         // Add line_symbols to all lines first
         for line in all_tt_lines.iter_mut() {
@@ -807,12 +882,12 @@ where
 
                         let stop = self.build_station_from_row(row, &extracted_line, train_type);
 
-                        return stop.into();
+                        return model::Station::project(stop, stop_fields);
                     }
 
                     let stop = self.build_station_from_row(row, &extracted_line, None);
 
-                    stop.into()
+                    model::Station::project(stop, stop_fields)
                 })
                 .collect::<Vec<model::Station>>();
 
@@ -850,10 +925,14 @@ where
             .get_by_line_group_id_vec(&line_group_id_vec)
             .await?;
 
-        let mut tt_lines = self
-            .line_repository
-            .get_by_line_group_id_vec(&line_group_id_vec)
-            .await?;
+        let type_fields = self.train_type_fields();
+        let mut tt_lines = if type_fields.has("lines") || type_fields.has("line") {
+            self.line_repository
+                .get_by_line_group_id_vec(&line_group_id_vec)
+                .await?
+        } else {
+            vec![]
+        };
 
         // Add line_symbols to all lines first
         for line in tt_lines.iter_mut() {
@@ -864,35 +943,29 @@ where
         // This clones only the TrainTypes needed for embedding in Lines
         let train_type_by_type_cd: std::collections::HashMap<i32, TrainType> = train_types
             .iter()
+            .filter(|_| !tt_lines.is_empty())
             .filter_map(|tt| tt.type_cd.map(|cd| (cd, tt.clone())))
             .collect();
 
-        // Build the set of stops (excluding pass-through stations) for each line group
-        // within the requested from→to segment. This lets us drop train types that are
-        // locally redundant, i.e. that stop at exactly the same stations between the two
-        // endpoints even though they are distinct services across their full route.
         let from_g_cd = from_station_id as i32;
         let to_g_cd = to_station_id as i32;
 
-        // `via_line_id` is only a route filter: when set, `stops` is restricted to the
-        // stations on that line, so each line group's stops would be incomplete and the
-        // dedup comparison (which needs the full from→to stopping pattern) would fall
-        // back to the per-line_group filter. Re-fetch the unrestricted route stops for
-        // the dedup signature so the behavior is identical with or without `via_line_id`.
-        let dedup_stops_storage;
-        let dedup_stops: &[Station] = if via_line_id.is_some() {
-            dedup_stops_storage = self
+        // A via line selects groups but can omit one endpoint of a through service.
+        // Use the full stop order for both directional permissions and deduplication.
+        let full_stops_storage;
+        let full_stops: &[Station] = if via_line_id.is_some() {
+            full_stops_storage = self
                 .station_repository
                 .get_route_stops(from_station_id, to_station_id, &[])
                 .await?;
-            &dedup_stops_storage
+            &full_stops_storage
         } else {
             &stops
         };
 
         let mut stops_by_line_group: std::collections::HashMap<i32, Vec<&Station>> =
             std::collections::HashMap::new();
-        for stop in dedup_stops {
+        for stop in full_stops {
             if let Some(lgc) = stop.line_group_cd {
                 stops_by_line_group.entry(lgc).or_default().push(stop);
             }
@@ -914,9 +987,25 @@ where
             if !seen_line_group_cds.insert(lgc) {
                 continue;
             }
-            // Skip train types whose stops within the requested segment are identical to a
-            // train type of the same kind we've already emitted.
             let group_stops = stops_by_line_group.get(&lgc).map(Vec::as_slice);
+            // Use the full pattern even when viaLineId selects only one side of
+            // a through service. A wrong-way group must not win deduplication.
+            let direction = service_rules::service_rule(train_type.type_cd, Some(lgc))
+                .and_then(|rule| rule.service_direction);
+            if let (Some(direction), Some(stops)) = (direction, group_stops) {
+                let position = |group| {
+                    stops
+                        .iter()
+                        .position(|s| s.station_g_cd == group && s.pass != Some(1))
+                };
+                // Preserve the group-level fallback for missing or identical endpoints.
+                if position(from_g_cd)
+                    .zip(position(to_g_cd))
+                    .is_some_and(|(from, to)| from != to && !direction.allows(from < to))
+                {
+                    continue;
+                }
+            }
             let directed_bus = train_type.kind == Some(model::TrainTypeKind::BusRoute as i32)
                 && matches!(
                     train_type
@@ -931,11 +1020,17 @@ where
                     continue;
                 };
                 (Some(train_type.type_name.clone()), Some(signature))
+            } else if let Some(segment) =
+                group_stops.and_then(|stops| RouteSegment::between(stops, from_g_cd, to_g_cd))
+            {
+                // Check before deduplication so a restricted service cannot hide a usable one.
+                if !segment.ride_allowed() {
+                    continue;
+                }
+                (None, Some(segment.stop_signature()))
             } else {
-                (
-                    None,
-                    group_stops.and_then(|stops| segment_stop_signature(stops, from_g_cd, to_g_cd)),
-                )
+                // Preserve the per-group fallback when an endpoint is missing.
+                (None, None)
             };
             if let Some(signature) = signature {
                 if !seen_segment_signatures.insert((train_type.kind, destination, signature)) {
@@ -1013,7 +1108,8 @@ where
         &self,
         legs: &[model::RouteLegRequest],
     ) -> Result<Vec<EstimatedStop>, UseCaseError> {
-        self.estimate_legs(legs).await
+        self.estimate_legs(legs, self.arrival_times_requested())
+            .await
     }
 
     async fn get_connected_train_route(
@@ -1051,7 +1147,7 @@ where
         // 見込みは estimateArrivalTimes に同じ legs を渡したときと同じ値にする
         // (乗換の徒歩と待ち時間の見込みも含む)。バスは推定のモデルの対象外
         if estimated_model && !has_bus {
-            let estimated = self.estimate_legs(legs).await?;
+            let estimated = self.estimate_legs(legs, true).await?;
             apply_estimated_model(&mut segments, &estimated)?;
         }
         Ok(segments)
@@ -1124,6 +1220,8 @@ where
         // 降車駅の路線) そのもの。探索は停車駅が同じ並行種別 (各停・快速など) を
         // 1 つの経路にまとめるので、アプリが種別を選べるようにここで列挙し直す。
         // 同じ区間を複数の経路が使うので、組ごとに 1 回だけ引く
+        let leg_fields = self.fields.child("legs");
+        let type_fields = leg_fields.child("trainTypes");
         let mut leg_train_types: HashMap<(u32, u32, u32), Vec<model::TrainType>> = HashMap::new();
         for leg in journeys.iter().flat_map(|journey| journey.legs.iter()) {
             let (Some(&from_group), Some(&to_group), Some(to_station)) = (
@@ -1141,7 +1239,7 @@ where
                 .get_train_types(key.0, key.1, Some(key.2))
                 .await?
                 .into_iter()
-                .map(model::TrainType::from)
+                .map(|t| model::TrainType::project(t, type_fields))
                 .collect();
             leg_train_types.insert(key, train_types);
         }
@@ -1167,7 +1265,7 @@ where
                     .into_iter()
                     .find(|tt| tt.line_group_cd == Some(leg.line_group_id as i32))
                 {
-                    types.push(model::TrainType::from(preferred));
+                    types.push(model::TrainType::project(preferred, type_fields));
                 }
             }
         }
@@ -1195,10 +1293,32 @@ where
                         }
                         Some(model::RouteLeg {
                             recommended_group_id: leg.line_group_id,
-                            train_types: leg_train_types.get(&key)?.clone(),
-                            from_station: model::Station::from(from_station.clone()),
-                            to_station: model::Station::from(to_station.clone()),
-                            station_group_ids: leg.station_group_ids.clone(),
+                            train_types: if leg_fields.has("trainTypes") {
+                                leg_train_types.get(&key)?.clone()
+                            } else {
+                                vec![]
+                            },
+                            from_station: if leg_fields.has("fromStation") {
+                                model::Station::project(
+                                    from_station.clone(),
+                                    leg_fields.child("fromStation"),
+                                )
+                            } else {
+                                Default::default()
+                            },
+                            to_station: if leg_fields.has("toStation") {
+                                model::Station::project(
+                                    to_station.clone(),
+                                    leg_fields.child("toStation"),
+                                )
+                            } else {
+                                Default::default()
+                            },
+                            station_group_ids: if leg_fields.has("stationGroupIds") {
+                                leg.station_group_ids.clone()
+                            } else {
+                                vec![]
+                            },
                         })
                     })
                     // 駅か種別を引けない区間があれば、その経路は返さない
@@ -1237,13 +1357,17 @@ where
 
         let mut result: Vec<EstimatedStop> = Vec::new();
         for group_stops in route_row_tree_map.values() {
-            let track = self.track_distances_of(group_stops).await?;
+            let track = if self.arrival_times_requested() {
+                Some(self.track_distances_of(group_stops).await?)
+            } else {
+                None
+            };
             if let Some(segment) = estimate_group_segment(
                 group_stops,
                 SegmentEndpoints::exact(from_station_id, to_station_id),
                 direction_id.is_some(),
                 &params,
-                Some(&track),
+                track.as_ref(),
             ) {
                 result.extend(segment);
             }
@@ -1260,12 +1384,33 @@ where
     TR: TrainTypeRepository,
     CR: CompanyRepository,
 {
+    fn station_requires_group_lookup(&self) -> bool {
+        let line = self.station_fields.child("line");
+        self.station_fields.has("lines") || line.has("company") || line.has("station")
+    }
+
+    fn train_type_fields(&self) -> &Fields {
+        if self.fields.has("legs") {
+            self.fields.child("legs").child("trainTypes")
+        } else if self.fields.has("trainTypes") {
+            self.fields.child("trainTypes")
+        } else {
+            &self.fields
+        }
+    }
+
+    fn arrival_times_requested(&self) -> bool {
+        let stops = self.fields.child("routes").child("stops");
+        stops.has("cumulativeMinutes") || stops.has("departureCumulativeMinutes")
+    }
+
     /// 区間 (`legs`) をつないだ経路の到着見込み。`estimateArrivalTimes` と
     /// `trainRoute` の `Estimated` が使い、求め直した較正と線路の長さで推定する。
     /// `connectedRoutes` の所要時間は元の較正で見積もるので、この値とは一致しない。
     async fn estimate_legs(
         &self,
         legs: &[model::RouteLegRequest],
+        timing: bool,
     ) -> Result<Vec<EstimatedStop>, UseCaseError> {
         let group_of = self.validate_route_legs(legs).await?;
         let params = arrival_estimation_params();
@@ -1280,7 +1425,11 @@ where
                 .get_by_line_group_id(leg.line_group_id)
                 .await?;
             let group_stops: Vec<&Station> = stations.iter().collect();
-            let track = self.track_distances_of(&group_stops).await?;
+            let track = if timing {
+                Some(self.track_distances_of(&group_stops).await?)
+            } else {
+                None
+            };
             let (from_group, to_group) =
                 (group_of[&leg.from_station_id], group_of[&leg.to_station_id]);
             let segment = estimate_group_segment(
@@ -1292,9 +1441,14 @@ where
                 },
                 false,
                 &params,
-                Some(&track),
+                track.as_ref(),
             )
             .ok_or_else(|| leg_not_found(leg))?;
+
+            if !timing {
+                result.extend(segment);
+                continue;
+            }
 
             // 乗換では、乗換駅に歩いて着いた時刻を到着、乗換先の列車を待った後を
             // 出発とする。徒歩と待ち時間の見込みは connectedRoutes と同じ (最初の列車の
@@ -1423,7 +1577,7 @@ where
     ///
     /// 並びが確定してから呼ぶこと (長さは並びの隣どうしで決まる)。
     async fn attach_track_distances(&self, stations: &mut [Station]) -> Result<(), UseCaseError> {
-        if stations.len() < 2 {
+        if !self.station_fields.has("trackDistanceFromPrevious") || stations.len() < 2 {
             return Ok(());
         }
         let pairs: Vec<(u32, u32)> = stations
@@ -1508,7 +1662,8 @@ where
             }
             prev_stop = Some((station.lat, station.lon, station.station_cd));
 
-            let model_station: model::Station = station.into();
+            let model_station =
+                model::Station::project(station, self.fields.child("segments").child("station"));
             segments.push(model::TrainRouteSegment {
                 station: Some(model_station),
                 stops,
@@ -1568,7 +1723,7 @@ where
         stations: &mut [Station],
         transport_type: TransportTypeFilter,
     ) -> Result<(), UseCaseError> {
-        if transport_type != TransportTypeFilter::RailAndBus {
+        if !self.station_fields.has("lines") || transport_type != TransportTypeFilter::RailAndBus {
             return Ok(());
         }
 
@@ -1605,6 +1760,7 @@ where
             .map(|company| (company.company_cd, company))
             .collect();
 
+        let include_station = self.station_fields.child("lines").has("station");
         for stop in stations {
             let Some(nearby_stations) = candidates.get(&stop.station_cd) else {
                 continue;
@@ -1614,10 +1770,12 @@ where
                 if seen_lines.insert(station.line_cd) {
                     let mut line = self.extract_line_from_station(station);
                     line.line_symbols = self.get_line_symbols(&line);
-                    line.company = companies.get(&line.company_cd).cloned();
-                    let mut station = station.clone();
-                    station.station_numbers = self.get_station_numbers(&station);
-                    line.station = Some(station);
+                    line.company = companies.get(&line.company_cd).cloned().map(Box::new);
+                    if include_station {
+                        let mut station = station.clone();
+                        station.station_numbers = self.get_station_numbers(&station);
+                        line.station = Some(Box::new(station));
+                    }
                     stop.lines.push(line);
                 }
             }
@@ -1651,6 +1809,37 @@ where
         skip_types_join: bool,
         prefetched_group_stations: Option<Vec<Station>>,
     ) -> Result<Vec<Station>, UseCaseError> {
+        let fields = &self.station_fields;
+        let line = fields.child("line");
+        if !self.station_requires_group_lookup() {
+            let types = if fields.has("trainType") && line_group_id.is_some() {
+                let ids = stations
+                    .iter()
+                    .map(|station| station.station_cd as u32)
+                    .collect::<Vec<_>>();
+                self.get_train_types_by_station_id_vec(&ids, line_group_id)
+                    .await?
+            } else {
+                vec![]
+            };
+            let types = StationTrainTypes::new(&types);
+            for station in &mut stations {
+                if let Some(tt) = types.get(station) {
+                    station.train_type = Some(Box::new(tt.clone()));
+                }
+                if fields.has("stationNumbers") {
+                    station.station_numbers = self.get_station_numbers(station);
+                }
+                if fields.has("line") {
+                    let mut own_line = self.extract_line_from_station(station);
+                    if line.has("lineSymbols") {
+                        own_line.line_symbols = self.get_line_symbols(&own_line);
+                    }
+                    station.line = Some(Box::new(own_line));
+                }
+            }
+            return Ok(stations);
+        }
         let mut station_group_ids: Vec<u32> = stations
             .iter()
             .map(|station| station.station_g_cd as u32)
@@ -1659,7 +1848,8 @@ where
         station_group_ids.dedup();
 
         // Determine if bus enrichment is needed
-        let should_include_bus_routes = transport_type == TransportTypeFilter::RailAndBus;
+        let should_include_bus_routes =
+            fields.has("lines") && transport_type == TransportTypeFilter::RailAndBus;
 
         // Collect unique coordinates for batch bus stop lookup
         let unique_bus_coords: Vec<(u32, f64, f64)> = if should_include_bus_routes {
@@ -1777,7 +1967,13 @@ where
 
         // Collect company IDs from rail lines
         // 路線ごとに重複した会社IDをそのままIN句に並べないよう先に一意化する
-        let mut company_ids: Vec<u32> = lines.iter().map(|l| l.company_cd as u32).collect();
+        let transfer = fields.child("lines");
+        let need_companies = line.has("company") || transfer.has("company");
+        let mut company_ids: Vec<u32> = if need_companies {
+            lines.iter().map(|l| l.company_cd as u32).collect()
+        } else {
+            vec![]
+        };
         company_ids.sort_unstable();
         company_ids.dedup();
 
@@ -1791,7 +1987,9 @@ where
 
         // Collect bus company IDs and fetch any missing companies
         let bus_company_ids: Vec<u32> = all_bus_lines.iter().map(|l| l.company_cd as u32).collect();
-        company_ids.extend(bus_company_ids);
+        if need_companies {
+            company_ids.extend(bus_company_ids);
+        }
         company_ids.sort_unstable();
         company_ids.dedup();
 
@@ -1846,18 +2044,29 @@ where
         }
 
         for station in stations.iter_mut() {
-            let mut line = self.extract_line_from_station(station);
-            line.line_symbols = self.get_line_symbols(&line);
-            line.company = company_map.get(&line.company_cd).cloned();
+            let mut own_line = self.extract_line_from_station(station);
+            if line.has("lineSymbols") {
+                own_line.line_symbols = self.get_line_symbols(&own_line);
+            }
+            own_line.company = company_map.get(&own_line.company_cd).cloned().map(Box::new);
 
-            let station_numbers: Vec<StationNumber> = self.get_station_numbers(station);
-            station.station_numbers = station_numbers;
+            if fields.has("stationNumbers")
+                || line.child("station").has("stationNumbers")
+                || transfer.child("station").has("stationNumbers")
+            {
+                station.station_numbers = self.get_station_numbers(station);
+            }
             if let Some(tt) = train_type_map.get(station).cloned().map(Box::new) {
                 station.train_type = Some(tt);
             }
 
-            line.station = Some(station.clone());
-            station.line = Some(Box::new(line));
+            if line.has("station") || (transfer.has("station") && station.sst_id.is_some()) {
+                own_line.station = Some(Box::new(station.clone()));
+            }
+            station.line = Some(Box::new(own_line));
+            if !fields.has("lines") {
+                continue;
+            }
 
             let mut seen_line_cds = std::collections::HashSet::new();
             let mut station_lines: Vec<Line> = lines_by_g_cd
@@ -1926,12 +2135,17 @@ where
                         }
 
                         for bus_line in bus_lines.iter_mut() {
-                            bus_line.line_symbols = self.get_line_symbols(bus_line);
+                            if transfer.has("lineSymbols") {
+                                bus_line.line_symbols = self.get_line_symbols(bus_line);
+                            }
+                            if !transfer.has("station") {
+                                continue;
+                            }
                             if let Some(&bus_stop) = bus_stop_by_line_cd.get(&bus_line.line_cd) {
                                 let mut station_copy = bus_stop.clone();
                                 station_copy.station_numbers =
                                     self.get_station_numbers(&station_copy);
-                                bus_line.station = Some(station_copy);
+                                bus_line.station = Some(Box::new(station_copy));
                             }
                         }
 
@@ -1945,13 +2159,21 @@ where
             }
 
             for line in station_lines.iter_mut() {
-                line.company = company_map.get(&line.company_cd).cloned();
-                line.line_symbols = self.get_line_symbols(line);
+                line.company = company_map.get(&line.company_cd).cloned().map(Box::new);
+                if transfer.has("lineSymbols") {
+                    line.line_symbols = self.get_line_symbols(line);
+                }
+                if !transfer.has("station") {
+                    continue;
+                }
                 // SST 行のある自路線は停車順上の出現を保持し、なければ駅IDで引く。
                 let same_line_station = if line.line_cd != station.line_cd {
                     None
                 } else if station.sst_id.is_some() {
-                    station.line.as_ref().and_then(|line| line.station.as_ref())
+                    station
+                        .line
+                        .as_ref()
+                        .and_then(|line| line.station.as_deref())
                 } else {
                     station_lookup_by_id.get(&station.station_cd).copied()
                 };
@@ -1972,7 +2194,7 @@ where
                     {
                         station_copy.train_type = Some(tt);
                     }
-                    line.station = Some(station_copy);
+                    line.station = Some(Box::new(station_copy));
                 }
             }
             station.lines = station_lines;
@@ -2045,7 +2267,8 @@ where
                 station: None,
                 train_type: line
                     .type_cd
-                    .and_then(|cd| train_type_by_type_cd.get(&cd).cloned()),
+                    .and_then(|cd| train_type_by_type_cd.get(&cd).cloned())
+                    .map(Box::new),
                 line_group_cd: line.line_group_cd,
                 station_cd: line.station_cd,
                 station_g_cd: line.station_g_cd,
@@ -2213,15 +2436,37 @@ fn estimate_group_segment(
         route_stops = &route_stops[..route_stops.len() - 1];
     }
     let (from, to) = endpoints.positions(route_stops)?;
-    Some(if is_circular_route(route_stops) {
-        let arc = select_circular_arc(route_stops, from, to, directed);
-        estimate_arrival_minutes_with_track(&arc, route_stops, params, track)
+    let owned;
+    let segment = if is_circular_route(route_stops) {
+        owned = select_circular_arc(route_stops, from, to, directed);
+        owned.as_slice()
     } else if from < to {
-        estimate_arrival_minutes_with_track(&route_stops[from..=to], route_stops, params, track)
+        &route_stops[from..=to]
     } else {
-        let mut segment: Vec<&Station> = route_stops[to..=from].to_vec();
-        segment.reverse();
-        estimate_arrival_minutes_with_track(&segment, route_stops, params, track)
+        owned = route_stops[to..=from]
+            .iter()
+            .rev()
+            .copied()
+            .collect::<Vec<_>>();
+        owned.as_slice()
+    };
+    Some(match track {
+        Some(track) => {
+            estimate_arrival_minutes_with_track(segment, route_stops, params, Some(track))
+        }
+        None => segment
+            .iter()
+            .enumerate()
+            .map(|(i, station)| EstimatedStop {
+                station_cd: station.station_cd,
+                station_g_cd: station.station_g_cd,
+                line_group_cd: station.line_group_cd.or(Some(station.line_cd)),
+                stops_here: is_stop(station, i == 0 || i + 1 == segment.len()),
+                cumulative_minutes: 0.0,
+                departure_cumulative_minutes: 0.0,
+                max_speed_kmh: 0.0,
+            })
+            .collect(),
     })
 }
 
@@ -2336,36 +2581,42 @@ fn leg_not_found(leg: &model::RouteLegRequest) -> UseCaseError {
     }
 }
 
-/// Build a signature describing the stations a train type actually stops at within the
-/// requested from→to segment.
-///
-/// `group_stops` are the route stops belonging to a single line group, in route order.
-/// The signature is the sorted set of `station_g_cd`s between the two endpoints
-/// (inclusive) that are not passed through (`pass != 1`). Two train types sharing the
-/// same signature stop at exactly the same stations across the segment and are therefore
-/// locally redundant. Returns `None` when either endpoint is not part of the line group.
-fn segment_stop_signature(
-    group_stops: &[&Station],
-    from_g_cd: i32,
-    to_g_cd: i32,
-) -> Option<Vec<i32>> {
-    let from_pos = group_stops
-        .iter()
-        .position(|s| s.station_g_cd == from_g_cd)?;
-    let to_pos = group_stops.iter().position(|s| s.station_g_cd == to_g_cd)?;
-    let (start, end) = if from_pos <= to_pos {
-        (from_pos, to_pos)
-    } else {
-        (to_pos, from_pos)
-    };
-    let mut signature: Vec<i32> = group_stops[start..=end]
-        .iter()
-        .filter(|s| s.pass != Some(1))
-        .map(|s| s.station_g_cd)
-        .collect();
-    signature.sort_unstable();
-    signature.dedup();
-    Some(signature)
+/// Positions in the full line group, before via-line filtering or sorting for deduplication.
+struct RouteSegment<'a> {
+    stops: &'a [&'a Station],
+    from: usize,
+    to: usize,
+}
+
+impl<'a> RouteSegment<'a> {
+    fn between(stops: &'a [&'a Station], from_g_cd: i32, to_g_cd: i32) -> Option<Self> {
+        Some(Self {
+            stops,
+            from: stops.iter().position(|s| s.station_g_cd == from_g_cd)?,
+            to: stops.iter().position(|s| s.station_g_cd == to_g_cd)?,
+        })
+    }
+
+    fn ride_allowed(&self) -> bool {
+        let from = self.stops[self.from];
+        if self.from == self.to || from.transport_type != TransportType::Rail {
+            return true;
+        }
+        service_rules::manual_ride_allowed(from, self.stops[self.to], self.from < self.to)
+    }
+
+    /// The sorted set of non-passing station groups, independent of travel direction.
+    fn stop_signature(&self) -> Vec<i32> {
+        let range = self.from.min(self.to)..=self.from.max(self.to);
+        let mut signature: Vec<i32> = self.stops[range]
+            .iter()
+            .filter(|s| s.pass != Some(1))
+            .map(|s| s.station_g_cd)
+            .collect();
+        signature.sort_unstable();
+        signature.dedup();
+        signature
+    }
 }
 
 /// A directed bus pattern serves the segment only when boarding precedes alighting.
@@ -2563,6 +2814,10 @@ mod tests {
     // ========================================
     // segment_stop_signature tests
     // ========================================
+
+    fn segment_stop_signature(stops: &[&Station], from: i32, to: i32) -> Option<Vec<i32>> {
+        RouteSegment::between(stops, from, to).map(|segment| segment.stop_signature())
+    }
 
     /// Helper to build a route stop with a stop condition (`pass`) for a line group.
     fn create_stop(station_g_cd: i32, line_group_cd: i32, pass: Option<i32>) -> Station {
@@ -2975,6 +3230,8 @@ mod tests {
             DedupMockCompanyRepository,
         > {
             QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: DedupMockStationRepository {
                     stops_unrestricted,
                     stops_via,
@@ -3012,6 +3269,29 @@ mod tests {
                 .collect();
             cds.sort_unstable();
             cds
+        }
+
+        #[tokio::test]
+        async fn restricted_type_does_not_hide_an_equivalent_service_with_via_line() {
+            // Only the unrestricted stop list contains the pickup-only destination.
+            let mut destination = create_stop(1130210, 216, Some(0));
+            destination.type_cd = Some(405);
+            let origins = vec![
+                create_stop(2200701, 216, Some(0)),
+                create_stop(2200701, 300, Some(0)),
+            ];
+            let mut stops = origins.clone();
+            stops.extend([destination, create_stop(1130210, 300, Some(0))]);
+            let mut liner = create_train_type(216);
+            liner.type_cd = Some(405);
+            let interactor =
+                build_interactor(stops, origins, vec![liner, create_train_type(300)], vec![]);
+
+            let types = interactor
+                .get_train_types(2200701, 1130210, Some(99))
+                .await
+                .unwrap();
+            assert_eq!(line_group_cds(&types), vec![300]);
         }
 
         #[tokio::test]
@@ -3786,6 +4066,8 @@ mod tests {
             MockCompanyRepository,
         > {
             QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: MockStationRepository,
                 line_repository: MockLineRepository,
                 train_type_repository: MockTrainTypeRepository,
@@ -4421,6 +4703,7 @@ mod tests {
         /// Configurable mock train type repository for testing
         struct ConfigurableMockTrainTypeRepository {
             train_types: Vec<TrainType>,
+            group_lookup_count: std::sync::atomic::AtomicUsize,
             expected_line_group_id: Option<u32>,
         }
 
@@ -4429,6 +4712,7 @@ mod tests {
                 Self {
                     train_types,
                     expected_line_group_id: None,
+                    group_lookup_count: Default::default(),
                 }
             }
 
@@ -4511,6 +4795,8 @@ mod tests {
                 &self,
                 line_group_ids: &[u32],
             ) -> Result<Vec<TrainType>, DomainError> {
+                self.group_lookup_count
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 Ok(self
                     .train_types
                     .iter()
@@ -4632,6 +4918,8 @@ mod tests {
             ConfigurableMockCompanyRepository,
         > {
             QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: ConfigurableMockStationRepository::new(
                     stations_by_group,
                     bus_stops,
@@ -4651,6 +4939,8 @@ mod tests {
                 .map(|i| create_test_station(3000 + i, 30, 1, Some(3000)))
                 .collect();
             let interactor = QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: ConfigurableMockStationRepository::new(vec![], vec![])
                     .with_track_distance(1234.0),
                 line_repository: ConfigurableMockLineRepository::new(vec![]),
@@ -4711,6 +5001,19 @@ mod tests {
                 .unwrap();
             assert_eq!(bus_only.len(), 2);
             assert!(bus_only.iter().all(|station| station.lines.is_empty()));
+
+            interactor.station_fields = Fields::EMPTY;
+            interactor.station_fields.include("lines").include("id");
+            let ids_only = interactor
+                .get_stations_by_line_group_id(20, TransportTypeFilter::RailAndBus)
+                .await
+                .unwrap();
+            let [transfer] = ids_only[0].lines.as_slice() else {
+                panic!("expected one rail transfer");
+            };
+            assert_eq!(transfer.line_cd, 30);
+            assert!(transfer.station.is_none());
+            assert!(ids_only[1].lines.is_empty());
         }
 
         #[tokio::test]
@@ -4848,6 +5151,8 @@ mod tests {
                     }
                     let expected: Vec<_> = stations.iter().map(|s| s.sst_id).collect();
                     let interactor = QueryInteractor {
+                        fields: Default::default(),
+                        station_fields: Default::default(),
                         station_repository: ConfigurableMockStationRepository::new(
                             stations.clone(),
                             vec![],
@@ -4912,7 +5217,9 @@ mod tests {
             let stations = vec![first, second];
             let mut line = create_test_line_for_station_group(100, 1001);
             line.transport_type = TransportType::Bus;
-            let interactor = QueryInteractor {
+            let mut interactor = QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: ConfigurableMockStationRepository::new(
                     stations.clone(),
                     vec![],
@@ -4921,16 +5228,34 @@ mod tests {
                 train_type_repository: ConfigurableMockTrainTypeRepository::new(vec![]),
                 company_repository: ConfigurableMockCompanyRepository::new(vec![]),
             };
-            let result = interactor
-                .update_station_vec_with_attributes(stations, None, TransportTypeFilter::Bus, false)
-                .await
-                .unwrap();
+            let mut transfers_only = Fields::EMPTY;
+            transfers_only
+                .include("lines")
+                .include("station")
+                .include("platformCode");
+            for fields in [Fields::All, transfers_only] {
+                let needs_own_station = fields.child("line").has("station");
+                interactor.station_fields = fields;
+                let result = interactor
+                    .update_station_vec_with_attributes(
+                        stations.clone(),
+                        None,
+                        TransportTypeFilter::Bus,
+                        false,
+                    )
+                    .await
+                    .unwrap();
 
-            assert_eq!(result.len(), 2);
-            for (station, code) in result.iter().zip(["1", "2"]) {
-                let nested = station.lines[0].station.as_ref().unwrap();
-                assert_eq!(nested.station_cd, station.station_cd);
-                assert_eq!(nested.platform_code.as_deref(), Some(code));
+                assert_eq!(result.len(), 2);
+                for (station, code) in result.iter().zip(["1", "2"]) {
+                    assert_eq!(
+                        station.line.as_ref().unwrap().station.is_some(),
+                        needs_own_station
+                    );
+                    let nested = station.lines[0].station.as_ref().unwrap();
+                    assert_eq!(nested.station_cd, station.station_cd);
+                    assert_eq!(nested.platform_code.as_deref(), Some(code));
+                }
             }
         }
 
@@ -4946,6 +5271,8 @@ mod tests {
                 last.id = Some(2);
                 last.type_name = "特急".to_string();
                 let interactor = QueryInteractor {
+                    fields: Default::default(),
+                    station_fields: Default::default(),
                     station_repository: ConfigurableMockStationRepository::new(
                         vec![parent.clone(), other],
                         vec![],
@@ -5625,6 +5952,8 @@ mod tests {
             .with_line_group_stations(vec![station1.clone(), station2.clone()]);
 
             let interactor = QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: station_repo,
                 line_repository: ConfigurableMockLineRepository::new(vec![line1, line2]),
                 train_type_repository: ConfigurableMockTrainTypeRepository::new(vec![
@@ -5697,6 +6026,8 @@ mod tests {
             .with_line_group_stations(vec![station.clone()]);
 
             let interactor = QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: station_repo,
                 line_repository: ConfigurableMockLineRepository::new(vec![line1, line2]),
                 train_type_repository: ConfigurableMockTrainTypeRepository::new(vec![
@@ -5751,6 +6082,48 @@ mod tests {
                         "快速"
                     );
                 }
+            }
+        }
+
+        #[tokio::test]
+        async fn line_group_list_fetches_types_only_for_selected_train_type_paths() {
+            for (path, expected_calls) in [
+                (&["lines", "id"][..], 0),
+                (&["line", "station", "id"][..], 0),
+                (&["lines", "station", "id"][..], 0),
+                (&["trainType", "name"][..], 1),
+                (&["line", "station", "trainType", "name"][..], 1),
+                (&["lines", "station", "trainType", "name"][..], 1),
+            ] {
+                let station = create_test_station(101, 1001, 100, Some(1000));
+                let mut interactor = create_configurable_interactor(
+                    vec![station.clone()],
+                    vec![],
+                    vec![create_test_line_for_station_group(100, 1001)],
+                    vec![create_test_train_type_for_station(101, "快速")],
+                    vec![],
+                );
+                interactor.station_repository = interactor
+                    .station_repository
+                    .with_line_group_stations(vec![station]);
+                interactor.station_fields = Fields::EMPTY;
+                let mut fields = &mut interactor.station_fields;
+                for field in path {
+                    fields = fields.include(field);
+                }
+                let result = interactor
+                    .get_stations_by_line_group_id_vec(&[1000], TransportTypeFilter::Rail)
+                    .await
+                    .unwrap();
+                assert_eq!(result.len(), 1);
+                assert_eq!(
+                    interactor
+                        .train_type_repository
+                        .group_lookup_count
+                        .load(std::sync::atomic::Ordering::Relaxed),
+                    expected_calls,
+                    "{path:?}"
+                );
             }
         }
 
@@ -5851,6 +6224,8 @@ mod tests {
                 .collect();
 
             QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: ConfigurableMockStationRepository::new(vec![], vec![])
                     .with_line_group_stations(stops),
                 line_repository: ConfigurableMockLineRepository::new(vec![]),
@@ -6404,6 +6779,8 @@ mod tests {
             RouteMockCompanyRepository,
         > {
             QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: RouteMockStationRepository { stops },
                 line_repository: RouteMockLineRepository {
                     lines,
@@ -6836,6 +7213,8 @@ mod tests {
         fn build_interactor(stations: Vec<Station>) -> (TestInteractor, Calls) {
             let calls = Calls::default();
             let interactor = QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: RecordingStationRepository {
                     line_group_stations: stations,
                     line_stations: vec![],
@@ -6851,6 +7230,8 @@ mod tests {
         /// lineStations (get_by_line_id) の駅を返す interactor
         fn build_line_interactor(stations: Vec<Station>) -> TestInteractor {
             QueryInteractor {
+                fields: Default::default(),
+                station_fields: Default::default(),
                 station_repository: RecordingStationRepository {
                     line_group_stations: vec![],
                     line_stations: stations,

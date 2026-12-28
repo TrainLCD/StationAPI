@@ -1,0 +1,14 @@
+{
+  "name": "新潟交通(ときライナー)",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/niigatakotsu/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/toki-liner/view/opendataNiigata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1138,
+  "company": {
+    "name": "新潟交通",
+    "name_full": "新潟交通株式会社",
+    "kana": "ニイガタコウツウ",
+    "english": "Niigata Kotsu",
+    "url": "https://www.niigata-kotsu.co.jp/"
+  }
+}

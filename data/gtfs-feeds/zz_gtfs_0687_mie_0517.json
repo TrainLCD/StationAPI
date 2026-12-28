@@ -1,0 +1,14 @@
+{
+  "name": "バスネット津 ぐるっと・つーバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/busnet-tsu/feeds/guruttotsubus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=busnet-tsu*guruttotsubus",
+  "license": "CC BY 4.0",
+  "company_cd": 1260,
+  "company": {
+    "name": "バスネット津",
+    "name_full": "バスネット津",
+    "kana": "バスネットツ",
+    "english": "Bus Net Tsu",
+    "url": "https://sites.google.com/view/busnettsu/"
+  }
+}

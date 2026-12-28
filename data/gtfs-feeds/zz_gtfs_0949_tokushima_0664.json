@@ -1,0 +1,14 @@
+{
+  "name": "北島町福祉バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kitajimatown/feeds/kitajimatownfukushibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kitajimatown*kitajimatownfukushibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1489,
+  "company": {
+    "name": "北島町",
+    "name_full": "北島町",
+    "kana": "キタジマチョウ",
+    "english": "Kitajima Town",
+    "url": "https://www.town.kitajima.lg.jp/mobile/docs/2280397.html"
+  }
+}

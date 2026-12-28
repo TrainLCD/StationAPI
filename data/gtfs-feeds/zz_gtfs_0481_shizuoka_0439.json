@@ -1,0 +1,14 @@
+{
+  "name": "袋井市自主運行バス",
+  "url": "https://www.city.fukuroi.shizuoka.jp/material/files/group/8/20260313_GTFSJP3.zip",
+  "source": "https://www.city.fukuroi.shizuoka.jp/soshiki/2/2/bus/1553644434284.html",
+  "license": "CC BY",
+  "company_cd": 1095,
+  "company": {
+    "name": "袋井市",
+    "name_full": "袋井市",
+    "kana": "フクロイシ",
+    "english": "Fukuroi City",
+    "url": "https://www.city.fukuroi.shizuoka.jp/soshiki/2/2/bus/1553644434284.html"
+  }
+}

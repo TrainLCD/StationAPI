@@ -1,0 +1,14 @@
+{
+  "name": "七宗町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hichisotown/feeds/choeibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=hichisotown",
+  "license": "CC BY 4.0",
+  "company_cd": 1197,
+  "company": {
+    "name": "七宗町",
+    "name_full": "七宗町",
+    "kana": "ヒチソウチョウ",
+    "english": "Hichiso Town",
+    "url": "https://www.hichiso.jp/top/life/kurasi/bus/"
+  }
+}

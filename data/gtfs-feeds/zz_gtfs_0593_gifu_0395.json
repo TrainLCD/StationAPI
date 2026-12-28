@@ -1,0 +1,14 @@
+{
+  "name": "東鉄バス(東濃鉄道)恵那営業所管内",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tohtetsu/feeds/tohtetsu_ena/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=tohtetsu&target_feed=tohtetsu*tohtetsu_ena",
+  "license": "CC BY 4.0",
+  "company_cd": 1183,
+  "company": {
+    "name": "東濃鉄道",
+    "name_full": "東濃鉄道株式会社",
+    "kana": "トウノウテツドウ",
+    "english": "Tohnoh Tetsudoh",
+    "url": "https://tohtetsu.co.jp/"
+  }
+}

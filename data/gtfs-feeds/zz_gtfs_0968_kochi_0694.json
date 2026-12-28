@@ -1,0 +1,14 @@
+{
+  "name": "安芸市 元気バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/akicity/feeds/GTFS-Akicity_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=akicity*GTFS-Akicity_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1503,
+  "company": {
+    "name": "安芸市",
+    "name_full": "安芸市",
+    "kana": "アキシ",
+    "english": "Aki City",
+    "url": "https://www.city.aki.kochi.jp/life/dtl.php?hdnKey=7285"
+  }
+}

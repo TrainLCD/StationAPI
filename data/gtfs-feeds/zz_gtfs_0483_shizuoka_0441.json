@@ -1,0 +1,14 @@
+{
+  "name": "三島市コミュニティバス",
+  "url": "https://opendata.pref.shizuoka.jp/dataset/8895/resource/107451/%E4%B8%89%E5%B3%B6%E5%B8%82GTFS20260921.zip",
+  "source": "https://opendata.pref.shizuoka.jp/dataset/8895.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1097,
+  "company": {
+    "name": "三島市",
+    "name_full": "三島市",
+    "kana": "ミシマシ",
+    "english": "Mishima City",
+    "url": "https://www.city.mishima.shizuoka.jp/ipn033035.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "湖西市コミュニティバス「コーちゃんバス」",
+  "url": "https://opendata.pref.shizuoka.jp/dataset/12542/resource/104191/%E3%82%AA%E3%83%BC%E3%83%97%E3%83%B3%E3%83%87%E3%83%BC%E3%82%BF%E3%80%80%E6%A8%99%E6%BA%96%E7%9A%84%E3%81%AA%E3%83%90%E3%82%B9%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%83%E3%83%88.zip",
+  "source": "https://opendata.pref.shizuoka.jp/dataset/12542.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1093,
+  "company": {
+    "name": "コーちゃんバス",
+    "name_full": "コーちゃんバス",
+    "kana": "コーチャンバス",
+    "english": "Ko-chan Bus",
+    "url": "https://www.city.kosai.shizuoka.jp/soshikiichiran/toshikeikakuka/gyomuannai/koutuu/kouchanbasuniknnsurukoo/3553.html"
+  }
+}

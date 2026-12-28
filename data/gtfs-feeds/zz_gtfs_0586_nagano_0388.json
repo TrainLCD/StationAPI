@@ -1,0 +1,14 @@
+{
+  "name": "豊丘村営バス(南信州公共交通システム)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-toyooka-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-toyooka-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1178,
+  "company": {
+    "name": "豊丘村",
+    "name_full": "豊丘村",
+    "kana": "トヨオカムラ",
+    "english": "Toyooka Village",
+    "url": "https://www.vill.nagano-toyooka.lg.jp/06bousai/04soneibus/index.html"
+  }
+}

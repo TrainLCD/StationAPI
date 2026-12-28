@@ -1,0 +1,14 @@
+{
+  "name": "中山町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nakayamatown/feeds/NakayamaTown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nakayamatown*NakayamaTown",
+  "license": "CC BY 4.0",
+  "company_cd": 1386,
+  "company": {
+    "name": "中山町",
+    "name_full": "中山町",
+    "kana": "ナカヤママチ",
+    "english": "Nakayama Town",
+    "url": "https://www.town.nakayama.yamagata.jp/kurashi/kokyokotsu/bus/771.html"
+  }
+}

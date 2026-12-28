@@ -1,0 +1,14 @@
+{
+  "name": "伊賀市コミュニティバス・行政バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/igacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=igacity",
+  "license": "CC BY 4.0",
+  "company_cd": 1254,
+  "company": {
+    "name": "伊賀市",
+    "name_full": "伊賀市",
+    "kana": "イガシ",
+    "english": "Iga City",
+    "url": "https://www.city.iga.lg.jp/category/10-15-2-0-0-0-0-0-0-0.html"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "稲敷市内公共交通（桜東バス・ブルーバス・コミュニティバス）",
+  "url": "https://www.city.inashiki.lg.jp/opendata_download.php?code=70",
+  "source": "https://www.city.inashiki.lg.jp/opendata.php",
+  "license": "CC BY 2.1 JP",
+  "agencies": {
+    "4000020082295_1": {
+      "company_cd": 1104,
+      "company": {
+        "name": "稲敷市役所",
+        "name_full": "稲敷市役所",
+        "kana": "イナシキシヤクショ",
+        "english": "Inashiki City",
+        "url": "http://www.city.inashiki.lg.jp/page/page005286.html"
+      }
+    },
+    "3050001025732_1": {
+      "company_cd": 1105,
+      "company": {
+        "name": "ブルーバス",
+        "name_full": "ブルーバス",
+        "kana": "ブルーバス",
+        "english": "Blue Bus",
+        "url": "https://blue-bus.jimdofree.com/"
+      }
+    },
+    "9050001010209_1": {
+      "company_cd": 1106,
+      "company": {
+        "name": "さくら自動車",
+        "name_full": "さくら自動車",
+        "kana": "サクラジドウシャ",
+        "english": "Sakura Jidosha",
+        "url": "https://www.sakura-jidosha.jp/"
+      }
+    },
+    "3050001025658_1": {
+      "company_cd": 1107,
+      "company": {
+        "name": "桜東バス",
+        "name_full": "桜東バス",
+        "kana": "オウトウバス",
+        "english": "Oto Bus",
+        "url": "http://www.city.inashiki.lg.jp/page/page005286.html"
+      }
+    }
+  }
+}

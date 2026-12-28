@@ -1,0 +1,14 @@
+{
+  "name": "頸城自動車(ときライナー)",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/kubikijidosha/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/toki-liner/view/opendataNiigata.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1141,
+  "company": {
+    "name": "頸城自動車",
+    "name_full": "頸城自動車株式会社",
+    "kana": "クビキジドウシャ",
+    "english": "Kubiki Jidosha",
+    "url": "https://www.marukei-g.com/publics/index/61/"
+  }
+}

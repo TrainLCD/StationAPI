@@ -1,0 +1,46 @@
+{
+  "name": "大分バス",
+  "url": "https://data.bodik.jp/dataset/6b8c3167-971c-4c3c-ab84-4eae561be553/resource/9c3c2dbb-493a-40be-991d-44923919908c/download/gtfs01_oitabus.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs01_oitabus",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "agencies": {
+    "3320001000286": {
+      "company_cd": 1356,
+      "company": {
+        "name": "大分バス",
+        "name_full": "大分バス株式会社",
+        "kana": "オオイタバス",
+        "english": "Oita Bus",
+        "url": "https://www.oitabus.co.jp/"
+      }
+    },
+    "4000020442011": {
+      "company_cd": 1357,
+      "company": {
+        "name": "大分市",
+        "name_full": "大分市",
+        "kana": "オオイタシ",
+        "english": "Oita City",
+        "url": "https://www.city.oita.oita.jp/"
+      }
+    },
+    "2000020442054": {
+      "company_cd": 1358,
+      "company": {
+        "name": "佐伯市",
+        "name_full": "佐伯市",
+        "kana": "サイキシ",
+        "english": "Saiki City",
+        "url": "https://www.city.saiki.oita.jp/"
+      }
+    }
+  },
+  "stop_prefecture_fallbacks": {
+    "3246 9": 44,
+    "3165 9": 44,
+    "3160 9": 44,
+    "5048 9": 44,
+    "3199 9": 44
+  }
+}

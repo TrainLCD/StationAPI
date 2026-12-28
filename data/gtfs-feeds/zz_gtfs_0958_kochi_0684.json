@@ -1,0 +1,17 @@
+{
+  "name": "高知東部交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-tobu-kotsu/feeds/GTFS-Tobutraffic_Localbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-tobu-kotsu*GTFS-Tobutraffic_Localbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1497,
+  "company": {
+    "name": "高知東部交通",
+    "name_full": "高知東部交通株式会社",
+    "kana": "コウチトウブコウツウ",
+    "english": "Kochi Tobu Kotsu",
+    "url": "https://toubukoutuu.jimdofree.com/"
+  },
+  "stop_prefecture_fallbacks": {
+    "7225_01": 39
+  }
+}

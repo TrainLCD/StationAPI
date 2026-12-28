@@ -1,0 +1,14 @@
+{
+  "name": "東員町「オレンジバス」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tointown/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tointown*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1264,
+  "company": {
+    "name": "東員町",
+    "name_full": "東員町",
+    "kana": "トウインチョウ",
+    "english": "Toin Town",
+    "url": "https://www.town.toin.lg.jp/kurashi_tetsuzuki/kokyokotsu/1/index.html"
+  }
+}

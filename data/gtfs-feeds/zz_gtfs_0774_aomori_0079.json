@@ -1,0 +1,14 @@
+{
+  "name": "蓬田村コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yomogitavillage/feeds/yomogita-communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yomogitavillage*yomogita-communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1335,
+  "company": {
+    "name": "蓬田村",
+    "name_full": "蓬田村",
+    "kana": "ヨモギタムラ",
+    "english": "Yomogita Village",
+    "url": "https://www.vill.yomogita.lg.jp/kurashi/kotsu/bus.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "日ノ丸自動車",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/2.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1532,
+  "company": {
+    "name": "日ノ丸自動車",
+    "name_full": "日ノ丸自動車",
+    "kana": "ヒノマルジドウシャ",
+    "english": "Hinomaru Bus",
+    "url": "https://hinomarubus.co.jp"
+  }
+}

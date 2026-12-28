@@ -1,0 +1,14 @@
+{
+  "name": "直島町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/naoshimatown/feeds/naoshima/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=naoshimatown*naoshima",
+  "license": "CC BY 4.0",
+  "company_cd": 1428,
+  "company": {
+    "name": "直島町",
+    "name_full": "直島町",
+    "kana": "ナオシマチョウ",
+    "english": "Naoshima Town",
+    "url": "http://www.town.naoshima.lg.jp/about/naoshima/access.html"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "丸亀コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kotosan/feeds/marugame-community/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kotosan*marugame-community",
+  "license": "CC BY 4.0",
+  "company_cd": 1424,
+  "company": {
+    "name": "琴参バス",
+    "name_full": "琴参バス株式会社",
+    "kana": "コトサンバス",
+    "english": "Kotosan Bus",
+    "url": "https://www.kotosan.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "1_01": 37,
+    "1_02": 37
+  }
+}

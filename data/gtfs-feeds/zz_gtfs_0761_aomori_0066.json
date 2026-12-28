@@ -1,0 +1,7 @@
+{
+  "name": "十和田観光電鉄(八戸～三沢空港線)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/towadakankodentetsu/feeds/toutetsu_airport_line/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=towadakankodentetsu*toutetsu_airport_line",
+  "license": "CC BY 4.0",
+  "company_cd": 106
+}

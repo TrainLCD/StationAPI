@@ -1,0 +1,14 @@
+{
+  "name": "四万十町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shimantotown/feeds/GTFS-Shimantotown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shimantotown*GTFS-Shimantotown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1526,
+  "company": {
+    "name": "四万十町",
+    "name_full": "四万十町",
+    "kana": "シマントチョウ",
+    "english": "Shimanto Town",
+    "url": "https://www.town.shimanto.lg.jp/life/detail.php?hdnKey=1707"
+  }
+}

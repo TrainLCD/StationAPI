@@ -1,0 +1,14 @@
+{
+  "name": "鏡野町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kagaminotown/feeds/kagaminotownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kagaminotown*kagaminotownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1226,
+  "company": {
+    "name": "鏡野町",
+    "name_full": "鏡野町",
+    "kana": "カガミノチョウ",
+    "english": "Kagamino Town",
+    "url": "http://www.town.kagamino.lg.jp/?p=80305"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "廿日市市自主運行バス",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/19/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "company_cd": 1127,
+  "company": {
+    "name": "廿日市市",
+    "name_full": "廿日市市",
+    "kana": "ハツカイチシ",
+    "english": "Hatsukaichi City",
+    "url": "https://www.city.hatsukaichi.hiroshima.jp/soshiki/118/12398.html"
+  }
+}

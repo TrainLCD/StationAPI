@@ -1,0 +1,14 @@
+{
+  "name": "大江町営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/oetown/feeds/Oetown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=oetown*Oetown",
+  "license": "CC BY 4.0",
+  "company_cd": 1387,
+  "company": {
+    "name": "大江町",
+    "name_full": "大江町",
+    "kana": "オオエマチ",
+    "english": "Oe Town",
+    "url": "http://www.town.oe.yamagata.jp/government/ooe-overview/koutu/236"
+  }
+}

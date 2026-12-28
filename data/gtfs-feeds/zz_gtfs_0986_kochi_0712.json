@@ -1,0 +1,14 @@
+{
+  "name": "佐川町さかわぐるぐるバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sakawatown/feeds/GTFS-Sakawatown_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sakawatown*GTFS-Sakawatown_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1520,
+  "company": {
+    "name": "佐川町",
+    "name_full": "佐川町",
+    "kana": "サカワチョウ",
+    "english": "Sakawa Town",
+    "url": "https://www.town.sakawa.lg.jp/life/dtl.php?hdnKey=1605"
+  }
+}

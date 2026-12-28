@@ -1,0 +1,14 @@
+{
+  "name": "名阪近鉄バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ogakicity/feeds/meihankintetsubus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ogakicity*meihankintetsubus",
+  "license": "CC BY 4.0",
+  "company_cd": 1182,
+  "company": {
+    "name": "名阪近鉄バス",
+    "name_full": "名阪近鉄バス",
+    "kana": "メイハンキンテツバス",
+    "english": "Meihan Kintetsu Bus",
+    "url": "https://www.mkb.co.jp/"
+  }
+}

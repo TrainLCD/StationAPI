@@ -1,0 +1,14 @@
+{
+  "name": "長岡市 山古志地域クローバーバス",
+  "url": "https://www.city.nagaoka.niigata.jp/shisei/cate10/file/gtfs-08.zip",
+  "source": "https://www.city.nagaoka.niigata.jp/shisei/cate10/gtfs.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1146,
+  "company": {
+    "name": "長岡市",
+    "name_full": "長岡市",
+    "kana": "ナガオカシ",
+    "english": "Nagaoka City",
+    "url": "https://www.city.nagaoka.niigata.jp/"
+  }
+}

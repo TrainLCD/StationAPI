@@ -1,0 +1,14 @@
+{
+  "name": "新常磐交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shinjobankotsu/feeds/SHINJOBANKOTSU/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shinjobankotsu*SHINJOBANKOTSU",
+  "license": "CC BY 4.0",
+  "company_cd": 1234,
+  "company": {
+    "name": "新常磐交通",
+    "name_full": "新常磐交通",
+    "kana": "シンジョウバンコウツウ",
+    "english": "Shin Joban Kotsu",
+    "url": "https://www.joko.co.jp/"
+  }
+}

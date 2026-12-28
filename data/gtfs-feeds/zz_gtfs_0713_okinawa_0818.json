@@ -1,0 +1,14 @@
+{
+  "name": "うるま市公共施設間連絡バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/5000020472131",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1284,
+  "company": {
+    "name": "うるま市",
+    "name_full": "うるま市",
+    "kana": "ウルマシ",
+    "english": "Uruma City",
+    "url": "https://www.city.uruma.lg.jp/sp/town/132/22004/6781"
+  }
+}

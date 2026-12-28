@@ -1,0 +1,14 @@
+{
+  "name": "仁淀川町民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/niyodogawatown/feeds/GTFS-Niyodogawatown_Townsbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=niyodogawatown*GTFS-Niyodogawatown_Townsbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1519,
+  "company": {
+    "name": "仁淀川町",
+    "name_full": "仁淀川町",
+    "kana": "ニヨドガワチョウ",
+    "english": "Niyodogawa Town",
+    "url": "https://www.town.niyodogawa.lg.jp/life/kokyokotsu.php"
+  }
+}

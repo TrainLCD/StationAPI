@@ -1,0 +1,28 @@
+{
+  "name": "高知西南交通(高速バス)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-seinan-kotsu/feeds/GTFS-Seinan_Expressbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-seinan-kotsu*GTFS-Seinan_Expressbus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "5490001004905_3": {
+      "company_cd": 1498,
+      "company": {
+        "name": "高知西南交通",
+        "name_full": "高知西南交通株式会社",
+        "kana": "コウチセイナンコウツウ",
+        "english": "Kochi Seinan Kotsu",
+        "url": "http://www.kochi-seinan.co.jp/"
+      }
+    },
+    "9122001001782": {
+      "company_cd": 1359,
+      "company": {
+        "name": "近鉄バス",
+        "name_full": "近鉄バス株式会社",
+        "kana": "キンテツバス",
+        "english": "Kintetsu Bus",
+        "url": "https://www.kintetsu-bus.co.jp/"
+      }
+    }
+  }
+}

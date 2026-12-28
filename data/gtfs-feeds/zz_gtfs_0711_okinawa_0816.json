@@ -1,0 +1,14 @@
+{
+  "name": "糸満市 いとちゃんバス国吉線",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/5000020472107",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1283,
+  "company": {
+    "name": "糸満市",
+    "name_full": "糸満市",
+    "kana": "イトマンシ",
+    "english": "Itoman City",
+    "url": "https://www.city.itoman.lg.jp/kankou-navi/docs-kankou/2018030600013/"
+  }
+}

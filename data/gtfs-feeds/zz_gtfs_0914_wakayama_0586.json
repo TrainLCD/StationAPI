@@ -1,0 +1,14 @@
+{
+  "name": "海南市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/df665d8e-8071-482c-9e5f-31920e9c5788/resource/d3745ebf-0543-4d39-a8e2-aa2be2ed4466/download",
+  "source": "https://data.bodik.jp/dataset/302023_community_bus_gtfs",
+  "license": "CC BY 4.0",
+  "company_cd": 1451,
+  "company": {
+    "name": "海南市",
+    "name_full": "海南市",
+    "kana": "カイナンシ",
+    "english": "Kainan City",
+    "url": "https://www.city.kainan.lg.jp/kurashi/komyuniti/1548401103274.html"
+  }
+}

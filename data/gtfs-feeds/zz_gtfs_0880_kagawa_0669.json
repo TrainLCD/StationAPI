@@ -1,0 +1,14 @@
+{
+  "name": "ことでんバス",
+  "url": "https://www.kotoden.co.jp/publichtm/gtfs/gtfsdata/latest/gtfs_kb.zip",
+  "source": "https://www.kotoden.co.jp/publichtm/gtfs/index.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1423,
+  "company": {
+    "name": "ことでんバス",
+    "name_full": "ことでんバス株式会社",
+    "kana": "コトデンバス",
+    "english": "Kotoden Bus",
+    "url": "http://www.kotoden.co.jp/"
+  }
+}

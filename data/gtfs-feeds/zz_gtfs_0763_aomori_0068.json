@@ -1,0 +1,14 @@
+{
+  "name": "八戸市南郷コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hachinohecity/feeds/hachinohe-nango/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hachinohecity*hachinohe-nango",
+  "license": "CC BY 4.0",
+  "company_cd": 1326,
+  "company": {
+    "name": "八戸市",
+    "name_full": "八戸市",
+    "kana": "ハチノヘシ",
+    "english": "Hachinohe City",
+    "url": "https://www.city.hachinohe.aomori.jp/soshikikarasagasu/nangojimusho/1/4673.html"
+  }
+}

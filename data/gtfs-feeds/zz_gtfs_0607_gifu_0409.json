@@ -1,0 +1,14 @@
+{
+  "name": "白鳥交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shirotori-kotsu/feeds/shirotorikotsu/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shirotori-kotsu*shirotorikotsu",
+  "license": "CC BY 4.0",
+  "company_cd": 1195,
+  "company": {
+    "name": "白鳥交通",
+    "name_full": "白鳥交通",
+    "kana": "シロトリコウツウ",
+    "english": "Shirotori Kotsu",
+    "url": "https://www.shirotori-kotsu.com/"
+  }
+}

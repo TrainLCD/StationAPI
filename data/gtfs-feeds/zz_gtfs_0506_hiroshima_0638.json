@@ -1,0 +1,15 @@
+{
+  "name": "中国ジェイアールバス",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/15/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1119,
+  "company": {
+    "name": "ＪＲバス中国",
+    "name_full": "ＪＲバス中国",
+    "kana": "ジェイアールバスチュウゴク",
+    "english": "JR Bus Chugoku",
+    "url": "http://www.chugoku-jrbus.co.jp/"
+  }
+}

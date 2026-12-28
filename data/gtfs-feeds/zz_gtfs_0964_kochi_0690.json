@@ -1,0 +1,14 @@
+{
+  "name": "高知高陵交通",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kochi-koryo-kotsu/feeds/GTFS-Koryotraffic_Localbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kochi-koryo-kotsu*GTFS-Koryotraffic_Localbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1500,
+  "company": {
+    "name": "高知高陵交通",
+    "name_full": "高知高陵交通株式会社",
+    "kana": "コウチコウリョウコウツウ",
+    "english": "Kochi Koryo Kotsu",
+    "url": "http://koryokoutsu.net/"
+  }
+}

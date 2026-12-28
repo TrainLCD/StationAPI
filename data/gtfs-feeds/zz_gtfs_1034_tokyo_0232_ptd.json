@@ -1,0 +1,17 @@
+{
+  "name": "ウィラーエクスプレス(豊島区・IKEBUS)",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "1378",
+    "version": "20260917102758"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1561,
+  "company": {
+    "name": "WILLER EXPRESS",
+    "kana": "ウィラーエクスプレス",
+    "english": "WILLER EXPRESS",
+    "url": "https://travel.willer.co.jp/ikebus/"
+  }
+}

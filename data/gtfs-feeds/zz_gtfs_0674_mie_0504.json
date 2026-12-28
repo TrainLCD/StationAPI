@@ -1,0 +1,14 @@
+{
+  "name": "伊勢市コミュニティバス（おかげバス）",
+  "url": "https://api.gtfs-data.jp/v2/organizations/isecity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=isecity*communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1248,
+  "company": {
+    "name": "伊勢市",
+    "name_full": "伊勢市",
+    "kana": "イセシ",
+    "english": "Ise City",
+    "url": "https://www.city.ise.mie.jp/kurashi/koutsu/index.html"
+  }
+}

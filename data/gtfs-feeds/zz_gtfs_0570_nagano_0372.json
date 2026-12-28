@@ -1,0 +1,14 @@
+{
+  "name": "木祖村地域振興バス「ひまわり号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kisovillage/feeds/kisovill/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kisovillage*kisovill",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 1163,
+  "company": {
+    "name": "木祖村",
+    "name_full": "木祖村",
+    "kana": "キソムラ",
+    "english": "Kiso Village",
+    "url": "https://www.vill.kiso.nagano.jp/kurashi_joho/doro_kotsu/himawari_tanpopo_zikokuhyou.html"
+  }
+}

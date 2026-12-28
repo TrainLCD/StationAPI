@@ -1,0 +1,19 @@
+{
+  "name": "明光バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/meikobus/feeds/meikobus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=meikobus*meikobus",
+  "license": "CC BY 4.0",
+  "company_cd": 1446,
+  "company": {
+    "name": "明光バス",
+    "name_full": "明光バス株式会社",
+    "kana": "メイコウバス",
+    "english": "Meiko Bus",
+    "url": "https://meikobus.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "156_01": 30,
+    "119_02": 30,
+    "156_02": 30
+  }
+}

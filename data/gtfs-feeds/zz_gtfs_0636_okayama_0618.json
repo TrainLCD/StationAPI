@@ -1,0 +1,14 @@
+{
+  "name": "北振バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hokushin-bus/feeds/hokushinbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hokushin-bus*hokushinbus",
+  "license": "CC0 1.0",
+  "company_cd": 1221,
+  "company": {
+    "name": "北振バス",
+    "name_full": "北振バス株式会社",
+    "kana": "ホクシンバス",
+    "english": "Hokushin Bus",
+    "url": "https://www.hokushin-bus.com/"
+  }
+}

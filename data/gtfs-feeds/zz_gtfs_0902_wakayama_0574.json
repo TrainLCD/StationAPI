@@ -1,0 +1,21 @@
+{
+  "name": "和歌山バス",
+  "url": "https://loc.bus-vision.jp/gtfs/wakayama/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/wakayama/view/opendataWaka.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1441,
+  "company": {
+    "name": "和歌山バス",
+    "name_full": "和歌山バス株式会社",
+    "kana": "ワカヤマバス",
+    "english": "Wakayama Bus",
+    "url": "https://www.wakayamabus.co.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "57_2": 30,
+    "57_1": 30,
+    "59_2": 30,
+    "57_0": 30
+  }
+}

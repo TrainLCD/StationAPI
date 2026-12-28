@@ -1,0 +1,14 @@
+{
+  "name": "亀山市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kameyamacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kameyamacity",
+  "license": "CC BY 4.0",
+  "company_cd": 1242,
+  "company": {
+    "name": "亀山市",
+    "name_full": "亀山市",
+    "kana": "カメヤマシ",
+    "english": "Kameyama City",
+    "url": "http://www.city.kameyama.mie.jp/soshiki/sanken/sansin/shokogyo/docs/2014112305289/"
+  }
+}

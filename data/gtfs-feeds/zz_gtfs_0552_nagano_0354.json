@@ -1,0 +1,14 @@
+{
+  "name": "松本市ぐるっとまつもとバス(松本駅・松本バスターミナル発着)",
+  "url": "https://api.gtfs-data.jp/v2/organizations/matsumotocity/feeds/guruttomatsumotobus1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=matsumotocity*guruttomatsumotobus1",
+  "license": "CC BY 4.0",
+  "company_cd": 1151,
+  "company": {
+    "name": "松本市",
+    "name_full": "松本市",
+    "kana": "マツモトシ",
+    "english": "Matsumoto City",
+    "url": "https://www.city.matsumoto.nagano.jp/soshiki/222/3237.html"
+  }
+}

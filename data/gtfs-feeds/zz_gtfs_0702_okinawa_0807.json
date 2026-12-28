@@ -1,0 +1,17 @@
+{
+  "name": "カリー観光",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/3360002008754",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1274,
+  "company": {
+    "name": "カリー観光",
+    "name_full": "有限会社カリー観光",
+    "kana": "カリーカンコウ",
+    "english": "Karry Kanko",
+    "url": "https://karrykanko.com/ishigaki/"
+  },
+  "stop_prefecture_fallbacks": {
+    "S5394": 47
+  }
+}

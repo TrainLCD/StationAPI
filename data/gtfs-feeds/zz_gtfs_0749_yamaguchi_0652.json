@@ -1,0 +1,14 @@
+{
+  "name": "船鉄バス(船木鉄道)",
+  "url": "https://api.odpt.org/api/v4/files/odpt/SentetsuBus/AllLines.zip?date=current",
+  "source": "https://ckan.odpt.org/dataset/sentetsu_bus_all_lines",
+  "license": "公共交通オープンデータ基本ライセンス",
+  "company_cd": 1315,
+  "company": {
+    "name": "船木鉄道",
+    "name_full": "船木鉄道株式会社",
+    "kana": "フナキテツドウ",
+    "english": "Funaki Railway",
+    "url": "https://www.sentetsu.jp/"
+  }
+}

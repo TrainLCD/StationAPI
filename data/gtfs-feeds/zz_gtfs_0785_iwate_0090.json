@@ -1,0 +1,14 @@
+{
+  "name": "花巻市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hanamakicity/feeds/hanamaki/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hanamakicity*hanamaki",
+  "license": "CC BY 4.0",
+  "company_cd": 1344,
+  "company": {
+    "name": "花巻市",
+    "name_full": "花巻市",
+    "kana": "ハナマキシ",
+    "english": "Hanamaki City",
+    "url": "https://www.city.hanamaki.iwate.jp/kurashi/douro_kotsu/bus_parking_airport/1001114/1008653/1011460.html"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "千曲市循環バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/chikumacity/feeds/chikumajunkanbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=chikumacity*chikumajunkanbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1152,
+  "company": {
+    "name": "千曲市",
+    "name_full": "千曲市",
+    "kana": "チクマシ",
+    "english": "Chikuma City",
+    "url": "https://www.city.chikuma.lg.jp/soshiki/sogoseisaku/doro_kotsu/1/9427.html"
+  }
+}

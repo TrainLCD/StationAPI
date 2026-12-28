@@ -1,0 +1,14 @@
+{
+  "name": "日南町巡回バス(たったもバス)",
+  "url": "https://odp-pref-tottori.tori-info.co.jp/bus_data/12.zip",
+  "source": "https://odp-pref-tottori.tori-info.co.jp/bus.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1537,
+  "company": {
+    "name": "日南町",
+    "name_full": "日南町",
+    "kana": "ニチナンチョウ",
+    "english": "Nichinan Town",
+    "url": "https://www.town.nichinan.lg.jp/kurashi_kankyo/doro_kotsu/kotsu_choeibus/2192.html"
+  }
+}

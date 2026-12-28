@@ -1,0 +1,14 @@
+{
+  "name": "八戸市営バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hachinohe/feeds/hachinohe-citybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hachinohe*hachinohe-citybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1324,
+  "company": {
+    "name": "八戸市交通部",
+    "name_full": "八戸市交通部",
+    "kana": "ハチノヘシコウツウブ",
+    "english": "Hachinohe City Transportation Department",
+    "url": "https://www.city.hachinohe.aomori.jp/section/bus/"
+  }
+}

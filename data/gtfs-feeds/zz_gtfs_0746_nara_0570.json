@@ -1,0 +1,14 @@
+{
+  "name": "大和高田市コミュニティバス「きぼう号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yamatotakadacity/feeds/communitybuskibougou/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yamatotakadacity*communitybuskibougou",
+  "license": "CC BY 4.0",
+  "company_cd": 1312,
+  "company": {
+    "name": "大和高田市",
+    "name_full": "大和高田市",
+    "kana": "ヤマトタカダシ",
+    "english": "Yamatotakada City",
+    "url": "https://www.city.yamatotakada.nara.jp/soshikikarasagasu/machishinkoka/1/2625.html"
+  }
+}

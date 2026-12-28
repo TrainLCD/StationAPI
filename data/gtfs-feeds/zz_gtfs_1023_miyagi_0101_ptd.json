@@ -1,0 +1,17 @@
+{
+  "name": "気仙沼市路線バス",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "8000020042056",
+    "version": "20240315160521"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1549,
+  "company": {
+    "name": "気仙沼市コミュニティ",
+    "kana": "ケセンヌマシコミュニティ",
+    "english": "Kesennuma City Community Bus",
+    "url": "http://www.kesennuma.miyagi.jp/"
+  }
+}

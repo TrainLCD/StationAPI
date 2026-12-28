@@ -1,0 +1,10 @@
+{
+  "name": "沿岸バス",
+  "url": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/0dd30c37-4d45-4a23-8f86-12b74f6e65e1/download/engan_bus.zip",
+  "source": "https://ckan.hoda.jp/dataset/gtfs-data/resource/0dd30c37-4d45-4a23-8f86-12b74f6e65e1",
+  "license": "CC BY 4.0",
+  "company_cd": 263,
+  "stop_prefecture_fallbacks": {
+    "S012000304600200": 1
+  }
+}

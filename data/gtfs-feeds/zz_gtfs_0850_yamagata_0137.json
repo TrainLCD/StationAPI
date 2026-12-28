@@ -1,0 +1,14 @@
+{
+  "name": "米沢市民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yonezawacity/feeds/Yonezawa/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yonezawacity*Yonezawa",
+  "license": "CC BY 4.0",
+  "company_cd": 1399,
+  "company": {
+    "name": "米沢市",
+    "name_full": "米沢市",
+    "kana": "ヨネザワシ",
+    "english": "Yonezawa City",
+    "url": "https://www.city.yonezawa.yamagata.jp/category/kurashi_tetsuzuki/12/index.html"
+  }
+}

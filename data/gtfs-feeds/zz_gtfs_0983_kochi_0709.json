@@ -1,0 +1,14 @@
+{
+  "name": "三原村 三原バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/miharavillage/feeds/GTFS-Miharavill_Bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=miharavillage*GTFS-Miharavill_Bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1517,
+  "company": {
+    "name": "三原村",
+    "name_full": "三原村",
+    "kana": "ミハラムラ",
+    "english": "Mihara Village",
+    "url": "https://www.vill.mihara.kochi.jp/life/list.php?hdnKeyword=%E4%B8%89%E5%8E%9F%E6%9D%91%E3%83%90%E3%82%B9"
+  }
+}

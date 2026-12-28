@@ -1,0 +1,14 @@
+{
+  "name": "日向市コミュニティバス",
+  "url": "https://data.bodik.jp/dataset/07c454f3-9594-4dd6-b7e0-a9b49107464a/resource/81c1400e-a72b-4abd-a702-28cb1eae1f87/download/452068_community_bus.zip",
+  "source": "https://data.bodik.jp/dataset/452068_sougou2211_001_bus",
+  "license": "CC BY 4.0",
+  "company_cd": 1375,
+  "company": {
+    "name": "日向市",
+    "name_full": "日向市",
+    "kana": "ヒュウガシ",
+    "english": "Hyuga City",
+    "url": "https://www.hyugacity.jp/display.php?cont=170313140759"
+  }
+}

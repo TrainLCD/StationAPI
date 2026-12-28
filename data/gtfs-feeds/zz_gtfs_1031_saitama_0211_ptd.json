@@ -1,0 +1,17 @@
+{
+  "name": "行田市コミュニティ",
+  "url": "https://www.ptd-hs.jp/GetContentData",
+  "ptd_hs": {
+    "agency_id": "2000020112062",
+    "version": "20260618095007"
+  },
+  "source": "https://www.ptd-hs.jp/",
+  "license": "公共交通データHUBシステム利用規約",
+  "company_cd": 1558,
+  "company": {
+    "name": "行田市",
+    "kana": "ギョウダシ",
+    "english": "Gyoda City",
+    "url": "https://www.city.gyoda.lg.jp/"
+  }
+}

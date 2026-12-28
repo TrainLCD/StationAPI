@@ -1,0 +1,14 @@
+{
+  "name": "高森町おはようバス、柿丸あったかバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-takamori-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-takamori-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1180,
+  "company": {
+    "name": "高森町",
+    "name_full": "高森町",
+    "kana": "タカモリマチ",
+    "english": "Takamori Town",
+    "url": "https://www.town.nagano-takamori.lg.jp/docs/13287.html"
+  }
+}

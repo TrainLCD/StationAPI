@@ -1,0 +1,14 @@
+{
+  "name": "黒岩観光",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kuroiwa-kanko/feeds/GTFS-Kuroiwakanko_Localbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kuroiwa-kanko*GTFS-Kuroiwakanko_Localbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1515,
+  "company": {
+    "name": "黒岩観光",
+    "name_full": "有限会社黒岩観光",
+    "kana": "クロイワカンコウ",
+    "english": "Kuroiwa Kanko",
+    "url": "http://kurokan.net/"
+  }
+}

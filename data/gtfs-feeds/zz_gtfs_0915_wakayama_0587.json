@@ -1,0 +1,14 @@
+{
+  "name": "かつらぎ町コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/katsuragitown/feeds/community-bus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=katsuragitown*community-bus",
+  "license": "CC0 1.0",
+  "company_cd": 1452,
+  "company": {
+    "name": "かつらぎ町",
+    "name_full": "かつらぎ町",
+    "kana": "カツラギチョウ",
+    "english": "Katsuragi Town",
+    "url": "https://www.town.katsuragi.wakayama.jp/010/070/2023-0816-0925-18.html"
+  }
+}

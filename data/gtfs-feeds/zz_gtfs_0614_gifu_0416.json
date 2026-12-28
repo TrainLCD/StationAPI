@@ -1,0 +1,14 @@
+{
+  "name": "中津川市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nakatsugawacity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=nakatsugawacity",
+  "license": "CC BY 4.0",
+  "company_cd": 1201,
+  "company": {
+    "name": "中津川市",
+    "name_full": "中津川市",
+    "kana": "ナカツガワシ",
+    "english": "Nakatsugawa City",
+    "url": "https://www.city.nakatsugawa.lg.jp/life/rt/1/3295.html"
+  }
+}

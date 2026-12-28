@@ -1,0 +1,14 @@
+{
+  "name": "甲斐市民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kaicity/feeds/kaicitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kaicity*kaicitybus",
+  "license": "CC0 1.0",
+  "company_cd": 1464,
+  "company": {
+    "name": "甲斐市",
+    "name_full": "甲斐市",
+    "kana": "カイシ",
+    "english": "Kai City",
+    "url": "https://www.city.kai.yamanashi.jp/kurashi_tetsuduki/kotsu/3345.html"
+  }
+}

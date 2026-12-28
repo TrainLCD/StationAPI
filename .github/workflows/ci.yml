@@ -9,16 +9,6 @@ on:
       - "Cargo.lock"
       - "Cargo.toml"
       - "!*.csv"
-  push:
-    paths:
-      - "src/**"
-      - "stationapi/**"
-      - "preprocessor/**"
-      - "data_validator/**"
-      - "build.rs"
-      - "Cargo.lock"
-      - "Cargo.toml"
-      - "!*.csv"
 
 name: Continuous integration
 

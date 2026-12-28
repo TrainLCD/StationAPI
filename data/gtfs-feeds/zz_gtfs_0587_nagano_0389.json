@@ -1,0 +1,14 @@
+{
+  "name": "阿智村巡回バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-achi-1/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=minamishinshu*Minamishinshu-achi-1",
+  "license": "CC BY 4.0",
+  "company_cd": 1179,
+  "company": {
+    "name": "阿智村",
+    "name_full": "阿智村",
+    "kana": "アチムラ",
+    "english": "Achi Village",
+    "url": "https://www.vill.achi.lg.jp/life/1/1/30/"
+  }
+}

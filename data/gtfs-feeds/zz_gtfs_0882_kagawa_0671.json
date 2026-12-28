@@ -1,0 +1,14 @@
+{
+  "name": "西讃観光バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/seisan-kanko/feeds/seisankanko_limousine/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=seisan-kanko",
+  "license": "CC BY 4.0",
+  "company_cd": 1425,
+  "company": {
+    "name": "西讃観光",
+    "name_full": "西讃観光",
+    "kana": "セイサンカンコウ",
+    "english": "Seisan Kanko",
+    "url": "https://seisan-bus.co.jp/limousine/"
+  }
+}

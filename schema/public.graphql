@@ -87,7 +87,17 @@ type TtsSegment {
 	separator: String
 }
 
+type BusDataLicense {
+	id: String!
+	name: String!
+	operatorNames: [String!]!
+	sourceUrl: String!
+	license: String!
+	licenseUrl: String
+}
+
 type Query {
+	busDataLicenses: [BusDataLicense!]!
 	station(id: Int!, transportType: TransportType): Station
 	stations(ids: [Int!]!, transportType: TransportType): [Station!]!
 	nearbyBusStops(latitude: Float!, longitude: Float!): [Station!]!

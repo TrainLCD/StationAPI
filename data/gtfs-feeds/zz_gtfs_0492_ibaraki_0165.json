@@ -1,0 +1,14 @@
+{
+  "name": "龍ケ崎市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/ryugasakicity/feeds/Ryugasakishi-communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=ryugasakicity*Ryugasakishi-communitybus",
+  "license": "CC BY 4.0",
+  "company_cd": 1108,
+  "company": {
+    "name": "龍ケ崎市役所",
+    "name_full": "龍ケ崎市役所",
+    "kana": "リュウガサキシヤクショ",
+    "english": "Ryugasaki City",
+    "url": "https://www.city.ryugasaki.ibaraki.jp/kurashi/seikatsu/kokyokotsu/community-bus/20190829144557947.html"
+  }
+}

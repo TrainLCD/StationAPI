@@ -1,0 +1,14 @@
+{
+  "name": "小松市コミュニティバス市内循環線北コース",
+  "url": "https://api.gtfs-data.jp/v2/organizations/komatsucity/feeds/blue/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=komatsucity*blue",
+  "license": "CC0 1.0",
+  "company_cd": 1350,
+  "company": {
+    "name": "小松市",
+    "name_full": "小松市",
+    "kana": "コマツシ",
+    "english": "Komatsu City",
+    "url": "https://www.city.komatsu.lg.jp/"
+  }
+}

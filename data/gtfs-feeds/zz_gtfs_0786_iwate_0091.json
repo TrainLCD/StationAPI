@@ -1,0 +1,14 @@
+{
+  "name": "西和賀町 町民バス",
+  "url": "https://mc.bus-vision.jp/gtfs/nishiwaga/gtfsFeed",
+  "source": "https://mc.bus-vision.jp/nishiwaga/view/opendataNishiwaga.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1345,
+  "company": {
+    "name": "西和賀町",
+    "name_full": "西和賀町",
+    "kana": "ニシワガマチ",
+    "english": "Nishiwaga Town",
+    "url": "https://www.town.nishiwaga.lg.jp/kurashi_tetsuzuki/doro_kotsu/2/3381.html"
+  }
+}

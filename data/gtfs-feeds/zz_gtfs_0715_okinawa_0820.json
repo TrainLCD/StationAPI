@@ -1,0 +1,14 @@
+{
+  "name": "沖縄市循環バス",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/5000020472115",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1286,
+  "company": {
+    "name": "沖縄市",
+    "name_full": "沖縄市",
+    "kana": "オキナワシ",
+    "english": "Okinawa City",
+    "url": "https://www.city.okinawa.okinawa.jp/"
+  }
+}

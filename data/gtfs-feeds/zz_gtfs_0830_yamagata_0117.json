@@ -1,0 +1,14 @@
+{
+  "name": "山形市 ベニちゃんバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/yamagata-yamagatacity/feeds/YamagataCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=yamagata-yamagatacity*YamagataCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1379,
+  "company": {
+    "name": "山形市",
+    "name_full": "山形市",
+    "kana": "ヤマガタシ",
+    "english": "Yamagata City",
+    "url": "https://www.city.yamagata-yamagata.lg.jp/kurashi/kotsu/1006588/index.html"
+  }
+}

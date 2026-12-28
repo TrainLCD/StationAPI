@@ -1,0 +1,14 @@
+{
+  "name": "寒河江市内循環バス「スマイル号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/sagaecity/feeds/SagaeCity/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=sagaecity*SagaeCity",
+  "license": "CC BY 4.0",
+  "company_cd": 1382,
+  "company": {
+    "name": "寒河江市",
+    "name_full": "寒河江市",
+    "kana": "サガエシ",
+    "english": "Sagae City",
+    "url": "http://www.city.sagae.yamagata.jp/kurashi/koutsu/sinaijyunkanbass1.html"
+  }
+}

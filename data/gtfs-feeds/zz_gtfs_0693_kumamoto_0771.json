@@ -1,0 +1,15 @@
+{
+  "name": "熊本バス",
+  "url": "https://km.bus-vision.jp/gtfs/kumabus/gtfsFeed",
+  "source": "https://km.bus-vision.jp/kumamoto/view/opendataKuma.html",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1266,
+  "company": {
+    "name": "熊本バス",
+    "name_full": "熊本バス",
+    "kana": "クマモトバス",
+    "english": "Kumamoto Bus",
+    "url": "http://www.kuma-bus.co.jp/"
+  }
+}

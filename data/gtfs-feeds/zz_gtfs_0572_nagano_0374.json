@@ -1,0 +1,14 @@
+{
+  "name": "王滝村",
+  "url": "https://api.gtfs-data.jp/v2/organizations/otakivillage/feeds/otaki-village/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=otakivillage*otaki-village",
+  "license": "CC0 1.0",
+  "company_cd": 1165,
+  "company": {
+    "name": "王滝村",
+    "name_full": "王滝村",
+    "kana": "オウタキムラ",
+    "english": "Otaki Village",
+    "url": "https://www.vill.otaki.nagano.jp/kurashi/basu_tanohara.html"
+  }
+}

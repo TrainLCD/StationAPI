@@ -1,0 +1,38 @@
+{
+  "name": "高速バス（大分バス幹事）",
+  "url": "https://data.bodik.jp/dataset/4e332c7a-3ac9-4c7a-a4b0-f78665e635da/resource/5713d7c2-b881-48e6-86b8-ed4eb0e9006f/download/gtfs10_highway01oitabus.zip",
+  "source": "https://data.bodik.jp/dataset/440001_gtfs10_highwaybus",
+  "license": "CC BY 4.0",
+  "agencies": {
+    "3320001000286": {
+      "company_cd": 1356,
+      "company": {
+        "name": "大分バス",
+        "name_full": "大分バス株式会社",
+        "kana": "オオイタバス",
+        "english": "Oita Bus",
+        "url": "https://www.oitabus.co.jp/"
+      }
+    },
+    "9122001001782": {
+      "company_cd": 1359,
+      "company": {
+        "name": "近鉄バス",
+        "name_full": "近鉄バス株式会社",
+        "kana": "キンテツバス",
+        "english": "Kintetsu Bus",
+        "url": "https://www.kintetsu-bus.co.jp/"
+      }
+    },
+    "9330001006723": {
+      "company_cd": 1265,
+      "company": {
+        "name": "九州産交バス",
+        "name_full": "九州産交バス",
+        "kana": "キュウシュウサンコウバス",
+        "english": "Kyushu Sanko Bus",
+        "url": "https://www.sankobus.jp/"
+      }
+    }
+  }
+}

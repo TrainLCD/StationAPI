@@ -1,0 +1,14 @@
+{
+  "name": "鶴田町地域巡回バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/tsurutatown/feeds/tsuruta-townbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=tsurutatown*tsuruta-townbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1339,
+  "company": {
+    "name": "鶴田町",
+    "name_full": "鶴田町",
+    "kana": "ツルタマチ",
+    "english": "Tsuruta Town",
+    "url": "https://www.town.tsuruta.lg.jp/kurashi/post-1084.html"
+  }
+}

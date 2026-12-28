@@ -1,0 +1,14 @@
+{
+  "name": "中津市コミュニティバス 中津地域 三保線",
+  "url": "https://api.gtfs-data.jp/v2/organizations/nakatsucity/feeds/Miho/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=nakatsucity*Miho",
+  "license": "CC BY 4.0",
+  "company_cd": 1370,
+  "company": {
+    "name": "中津市",
+    "name_full": "中津市",
+    "kana": "ナカツシ",
+    "english": "Nakatsu City",
+    "url": "https://www.city-nakatsu.jp/"
+  }
+}

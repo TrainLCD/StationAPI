@@ -1,0 +1,18 @@
+{
+  "name": "東運輸",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/9360001013023",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1281,
+  "company": {
+    "name": "東運輸",
+    "name_full": "東運輸株式会社",
+    "kana": "アズマウンユ",
+    "english": "Azuma Bus",
+    "url": "http://www.azumabus.co.jp"
+  },
+  "stop_prefecture_fallbacks": {
+    "S2603": 47,
+    "S5843": 47
+  }
+}

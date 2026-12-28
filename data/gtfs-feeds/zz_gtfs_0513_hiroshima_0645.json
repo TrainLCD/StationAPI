@@ -1,0 +1,15 @@
+{
+  "name": "中国バス",
+  "url": "https://bus-vision.jp/gtfs_v2/chugokubus/gtfsFeed",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1124,
+  "company": {
+    "name": "中国バス",
+    "name_full": "中国バス",
+    "kana": "チュウゴクバス",
+    "english": "Chugoku Bus",
+    "url": "https://www.chugokubus.jp/routebus"
+  }
+}

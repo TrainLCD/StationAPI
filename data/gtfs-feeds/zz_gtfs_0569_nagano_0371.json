@@ -1,0 +1,14 @@
+{
+  "name": "木曽町生活交通システム「木曽っ子号」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kisotown/feeds/kisotown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=kisotown*kisotown",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 1162,
+  "company": {
+    "name": "木曽町",
+    "name_full": "木曽町",
+    "kana": "キソマチ",
+    "english": "Kiso Town",
+    "url": "https://www.town-kiso.com/kurashi/douro/100071/101231/"
+  }
+}

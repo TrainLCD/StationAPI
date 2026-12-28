@@ -1,0 +1,14 @@
+{
+  "name": "塩尻市地域振興バス「すてっぷくん」",
+  "url": "https://api.gtfs-data.jp/v2/organizations/shiojiricity/feeds/suteppukunn/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=shiojiricity*suteppukunn",
+  "license": "CC BY 4.0",
+  "company_cd": 1156,
+  "company": {
+    "name": "塩尻市",
+    "name_full": "塩尻市",
+    "kana": "シオジリシ",
+    "english": "Shiojiri City",
+    "url": "https://www.city.shiojiri.lg.jp/soshiki/33/3119.html"
+  }
+}

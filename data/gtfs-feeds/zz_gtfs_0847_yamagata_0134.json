@@ -1,0 +1,14 @@
+{
+  "name": "真室川町路線バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/mamurogawatown/feeds/MamurogawaTown/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=mamurogawatown*MamurogawaTown",
+  "license": "CC BY 4.0",
+  "company_cd": 1396,
+  "company": {
+    "name": "真室川町",
+    "name_full": "真室川町",
+    "kana": "マムロガワマチ",
+    "english": "Mamurogawa Town",
+    "url": "https://www.town.mamurogawa.yamagata.jp/kurashi_tetsuzuki/doro_kotsu/1/index.html"
+  }
+}

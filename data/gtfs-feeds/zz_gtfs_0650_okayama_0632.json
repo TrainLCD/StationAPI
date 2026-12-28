@@ -1,0 +1,14 @@
+{
+  "name": "吉備中央町営バス",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/kibichuo/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/kibichuo/view/opendataKibichuo.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1232,
+  "company": {
+    "name": "へそ8バス",
+    "name_full": "へそ8バス",
+    "kana": "ヘソハチバス",
+    "english": "Heso 8 Bus",
+    "url": "https://www.town.kibichuo.lg.jp/"
+  }
+}

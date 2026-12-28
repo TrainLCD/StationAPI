@@ -1,0 +1,14 @@
+{
+  "name": "平内町民バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/hiranaitown/feeds/hiranaitownbus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=hiranaitown*hiranaitownbus",
+  "license": "CC BY 4.0",
+  "company_cd": 1334,
+  "company": {
+    "name": "平内町",
+    "name_full": "平内町",
+    "kana": "ヒラナイマチ",
+    "english": "Hiranai Town",
+    "url": "https://www.town.hiranai.aomori.jp/kurashi/doro_chominbus_kotsuanzen/2/index.html"
+  }
+}

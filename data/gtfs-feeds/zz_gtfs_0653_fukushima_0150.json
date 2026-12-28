@@ -1,0 +1,14 @@
+{
+  "name": "本宮市コミュニティバス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/motomiyacity/feeds/motomiyashibus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=motomiyacity*motomiyashibus",
+  "license": "CC BY 4.0",
+  "company_cd": 1235,
+  "company": {
+    "name": "本宮市",
+    "name_full": "本宮市",
+    "kana": "モトミヤシ",
+    "english": "Motomiya City",
+    "url": "https://www.city.motomiya.lg.jp/soshiki/10/combus.html"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "平安座総合開発",
+  "url": "https://api3.ottop.org/download/gtfs/ooXuXei4op7y/1360001007585",
+  "source": "https://www.ottop.org/opendata-feed",
+  "license": "CC BY 4.0",
+  "company_cd": 1285,
+  "company": {
+    "name": "平安座総合開発",
+    "name_full": "平安座総合開発株式会社",
+    "kana": "ヘンザソウゴウカイハツ",
+    "english": "Henza Sogo Kaihatsu",
+    "url": "http://www.henza-sk.com"
+  },
+  "stop_prefecture_fallbacks": {
+    "S1771": 47,
+    "S1763": 47
+  }
+}
