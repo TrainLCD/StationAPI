@@ -2202,6 +2202,9 @@ mod tests {
             (9991130, 9991138, 1310, true, false), // 佐々・中里
             (9991138, 1191814, 1310, true, false), // 中里・佐世保
             (9991130, 1191814, 1310, true, true),  // 佐々・佐世保
+            // 2027-01-04: Haga/Utsunomiya rapid is weekday outbound only to Green Stadium.
+            (1131923, 9934512, 576, true, false), // JR宇都宮と共通の駅グループ
+            (1131923, 9934519, 576, false, false),
             // Select the right pattern before merging equivalent stopping patterns.
             (1190341, 1192411, 1196, true, false), // 熊本・三角
             (1190341, 1192411, 1197, false, true),
@@ -2238,6 +2241,9 @@ mod tests {
                         selectable,
                         "{from} → {to} group {group}: {groups:?}"
                     );
+                    if group == 576 {
+                        assert!(groups.contains(&978));
+                    }
                     if group == 1310 {
                         assert!(groups.contains(&1_000_099_911));
                     }
