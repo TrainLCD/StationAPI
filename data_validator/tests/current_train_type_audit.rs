@@ -85,3 +85,32 @@ fn timetable_rules_do_not_exclude_unrelated_services() {
     assert!(rule.forward_board && !rule.forward_alight);
     assert!(!rule.reverse_board && rule.reverse_alight);
 }
+
+#[test]
+fn huis_ten_bosch_71_keeps_the_regular_pattern_and_only_passes_futsukaichi() {
+    use stationapi::domain::service_rules::ManualDirection;
+    let rows = records();
+    let regular: Vec<_> = rows.iter().filter(|row| &row[3] == "834").collect();
+    let temporary: Vec<_> = rows.iter().filter(|row| &row[3] == "1253").collect();
+    assert_eq!(regular.len(), 42);
+    assert_eq!(temporary.len(), regular.len());
+    let stops = [
+        1190301, 1190316, 1190501, 1190542, 1190507, 1190512, 1191801, 1191805, 1191809, 1191811,
+        1192201, 1192202,
+    ];
+    for (regular, temporary) in regular.into_iter().zip(temporary) {
+        let id = regular[1].parse::<u32>().unwrap();
+        assert_eq!(&regular[2], "259");
+        assert_eq!((&temporary[1], &temporary[2]), (&regular[1], "578"));
+        assert_eq!(&temporary[4], if stops.contains(&id) { "0" } else { "1" });
+        assert_eq!(&temporary[4], if id == 1190309 { "1" } else { &regular[4] });
+        if id == 1190309 {
+            assert_eq!(&regular[4], "0");
+        }
+    }
+    let rule = service_rule(Some(578), Some(1253)).unwrap();
+    assert!(rule.requires_timetable);
+    assert_eq!(rule.manual_direction, Some(ManualDirection::Forward));
+    assert!(rule.service_direction.is_none());
+    assert!(service_rule(Some(259), Some(834)).is_none());
+}

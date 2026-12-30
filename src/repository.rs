@@ -2202,6 +2202,9 @@ mod tests {
             (9991130, 9991138, 1310, true, false), // 佐々・中里
             (9991138, 1191814, 1310, true, false), // 中里・佐世保
             (9991130, 1191814, 1310, true, true),  // 佐々・佐世保
+            // 2026-12-31: Huis Ten Bosch 71 is outbound only and skips Futsukaichi.
+            (1190101, 1192202, 1253, true, false),
+            (1190101, 1190309, 1253, false, false),
             // Select the right pattern before merging equivalent stopping patterns.
             (1190341, 1192411, 1196, true, false), // 熊本・三角
             (1190341, 1192411, 1197, false, true),
