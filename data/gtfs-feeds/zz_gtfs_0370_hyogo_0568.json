@@ -1,0 +1,20 @@
+{
+  "name": "淡路市 あわ神あわ姫バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/awajicity/feeds/awajinawahimebus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?target_feed=awajicity*awajinawahimebus",
+  "license": "CC BY 2.1 JP",
+  "company_cd": 968,
+  "company": {
+    "name": "淡路市",
+    "name_full": "淡路市",
+    "kana": "アワジシ",
+    "english": "Awaji City",
+    "url": "http://www.city.awaji.lg.jp/soshiki/toshisoumu/26263.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "65_01": 28,
+    "71_01": 28,
+    "81_01": 28,
+    "84_01": 28
+  }
+}

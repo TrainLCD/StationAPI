@@ -1,0 +1,18 @@
+{
+  "name": "熊野市バス、御浜町自主運行バス",
+  "url": "https://api.gtfs-data.jp/v2/organizations/kumanocity/feeds/communitybus/files/feed.zip",
+  "source": "https://gtfs-data.jp/search?agencyId=kumanocity",
+  "license": "CC BY 4.0",
+  "company_cd": 1256,
+  "company": {
+    "name": "熊野市",
+    "name_full": "熊野市",
+    "kana": "クマノシ",
+    "english": "Kumano City",
+    "url": "https://www.city.kumano.lg.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "210_01": 24,
+    "227_01": 24
+  }
+}

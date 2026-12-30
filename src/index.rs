@@ -875,12 +875,20 @@ fn matching<T>(rows: &[T], key: impl Fn(&T) -> i32, id: i32) -> &[T] {
 
 impl<'a> ServiceTable<'a> {
     pub fn by_station(self, id: i32) -> impl Iterator<Item = SstRecord> + 'a {
+        let bus_stop = (200_000_000..300_000_000).contains(&id);
+        let mut previous = None;
         matching(
             self.rows,
             |r| i32::from_le_bytes(r[..4].try_into().unwrap()),
             id,
         )
         .iter()
+        // GTFS emits each pattern in one block. At a given stop, revisits
+        // differ only in the final public ID. Keep every visit in by_group.
+        .filter(move |&row| {
+            let service = &row[..16];
+            !bus_stop || previous.replace(service) != Some(service)
+        })
         .map(decode_sst)
     }
 
@@ -1104,6 +1112,34 @@ pub fn apply_line_alias(line: &mut Line, station_cd: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn station_lookup_collapses_bus_revisits_but_group_keeps_stop_order() {
+        let stop = 200_000_000;
+        // Packed by station, then public ID. Group 51 visits A, B, A.
+        let rows = [
+            [61i32, 37, 50, 0, 1],
+            [61, 37, 50, 0, 2],
+            [stop, 38, 51, 0, 3],
+            [stop, 38, 51, 0, 5],
+            [stop, 38, 52, 0, 6],
+            [stop + 1, 38, 51, 0, 4],
+        ]
+        .map(|row| row.map(i32::to_le_bytes).as_flattened().try_into().unwrap());
+        let groups = [0u32, 1, 2, 5, 3, 4].map(u32::to_le_bytes);
+        let table = ServiceTable {
+            rows: &rows,
+            groups: &groups,
+        };
+        let ids = |id| table.by_station(id).map(|r| r.id).collect::<Vec<_>>();
+        assert_eq!(ids(stop), [3, 6]);
+        assert_eq!(ids(61), [1, 2]);
+        assert!(ids(stop + 2).is_empty());
+        assert_eq!(
+            table.by_group(51).map(|r| r.id).collect::<Vec<_>>(),
+            [3, 4, 5]
+        );
+    }
 
     #[test]
     fn packed_station_tables_match_the_source_rows() {

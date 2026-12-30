@@ -1,0 +1,21 @@
+{
+  "name": "おのみちバス",
+  "url": "https://ajt-mobusta-gtfs.mcapps.jp/static/53/current_data.zip",
+  "source": "https://www.bus-kyo.or.jp/gtfs-open-data",
+  "license": "CC0",
+  "allow_routes_without_trips": true,
+  "company_cd": 1123,
+  "company": {
+    "name": "おのみちバス",
+    "name_full": "おのみちバス",
+    "kana": "オノミチバス",
+    "english": "Onomichi Bus",
+    "url": "https://onomichibus.jp/"
+  },
+  "stop_prefecture_fallbacks": {
+    "210 2": 34,
+    "259 10": 34,
+    "259 1": 34,
+    "102 1": 34
+  }
+}

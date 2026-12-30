@@ -50,7 +50,7 @@ struct PtdHsEdition {
 #[serde(deny_unknown_fields)]
 struct Agency {
     company_cd: i32,
-    company: Company,
+    company: Option<Company>,
 }
 
 #[derive(Deserialize)]
@@ -239,6 +239,21 @@ fn load_registration(
             }
             if registration.allow_routes_without_trips {
                 data.drop_routes_without_trips();
+            } else if feed.id == "zz_gtfs_0634_okayama_0616" {
+                // 中鉄バスの12月25日・26日版で便のない路線だけを対象とする。同名の別日付や復旧した便は残す。
+                const EMPTY_ROUTES: [&str; 7] = [
+                    "4_101_20261228",
+                    "4_101_20261229",
+                    "4_101_20261231",
+                    "4_304_20261228",
+                    "4_304_20261229",
+                    "4_304_20261231",
+                    "4_703_20261231",
+                ];
+                data.drop_routes_without_trips_if(|id| {
+                    id.split_once(':')
+                        .is_some_and(|(_, route)| EMPTY_ROUTES.contains(&route))
+                });
             }
         },
     ) else {
@@ -279,7 +294,7 @@ fn load_registration(
             route.company_cd = Some(agency.company_cd);
         }
         for agency in registration.agencies.values() {
-            register_company(companies, agency.company_cd, Some(&agency.company))?;
+            register_company(companies, agency.company_cd, agency.company.as_ref())?;
         }
     }
     data.append_feed(feed_data);
@@ -326,6 +341,155 @@ fn register_company(table: &mut Table, code: i32, company: Option<&Company>) -> 
 mod tests {
     use super::*;
 
+    fn import_fixture(id: &str, routes: &str, trips: &str, times: &str) -> GtfsData {
+        let dir = tempfile::tempdir().unwrap();
+        for (file, header, rows) in [
+            ("routes", "route_id,route_long_name,route_type", routes),
+            ("trips", "route_id,trip_id", trips),
+            (
+                "stops",
+                "stop_id,stop_name,stop_lat,stop_lon",
+                "s,停留所,35,139\n",
+            ),
+            ("stop_times", "trip_id,stop_id,stop_sequence", times),
+        ] {
+            fs::write(
+                dir.path().join(format!("{file}.txt")),
+                format!("{header}\n{rows}"),
+            )
+            .unwrap();
+        }
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../data/gtfs-feeds/{id}.json"));
+        let mut registered = RegisteredFeed::read(&path).unwrap();
+        registered.cache = dir.path().to_str().unwrap().to_owned();
+        let mut data = GtfsData::default();
+        let mut companies = if registered.registration.company.is_none() {
+            crate::rail::Dataset::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data"))
+                .unwrap()
+                .companies
+        } else {
+            Table::new(crate::rail::COMPANY_COLUMNS, Some("company_cd"))
+        };
+        load_registration(&mut data, &mut companies, &registered, Ok(())).unwrap();
+        data
+    }
+
+    #[test]
+    fn chutetsu_accepts_only_known_empty_routes_until_trips_return() {
+        let id = "zz_gtfs_0634_okayama_0616";
+        let routes = "r,５３号線,3\n\
+                      4_101_20261228,５３号線,3\n\
+                      4_101_20261229,５３号線,3\n\
+                      4_101_20261231,５３号線,3\n\
+                      4_304_20261228,岡山神戸,3\n\
+                      4_304_20261229,岡山神戸,3\n\
+                      4_703_20261231,岡山⇔真庭方面,3\n";
+        let trips = "r,t\n";
+        let times = "t,s,1\n";
+        let data = import_fixture(id, routes, trips, times);
+        assert_eq!(data.routes.len(), 1);
+        assert_eq!(data.routes[0].route_id, format!("{id}:r"));
+        assert_eq!(data.routes[0].company_cd, Some(1219));
+
+        // 12月26日版では真庭方面の便が戻り、岡山神戸の便がなくなった。
+        let updated = format!("{routes}4_304_20261231,岡山神戸,3\n");
+        let trips_26 = "r,t\n4_703_20261231,u\n";
+        let data = import_fixture(id, &updated, trips_26, "t,s,1\nu,s,1\n");
+        assert_eq!(data.routes.len(), 2);
+        assert_eq!(data.routes[1].route_id, format!("{id}:4_703_20261231"));
+
+        let restored = "r,t\n4_101_20261228,u\n";
+        assert!(import_fixture(id, routes, restored, times)
+            .routes
+            .is_empty());
+        let data = import_fixture(id, routes, restored, "t,s,1\nu,s,1\n");
+        assert_eq!(data.routes.len(), 2);
+        assert_eq!(data.stop_times.len(), 2);
+        let unknown = "r,５３号線,3\n4_101_20261230,５３号線,3\n";
+        assert!(import_fixture(id, unknown, trips, times).routes.is_empty());
+    }
+
+    #[test]
+    fn okaden_only_skips_known_times_until_the_trip_returns() {
+        let id = "zz_gtfs_0635_okayama_0617";
+        let routes = "r,大学病院線,3\n";
+        let trips = "r,t\n";
+        let times = "t,s,1\n1191_1104416_20261231,s,1\n";
+        let data = import_fixture(id, routes, trips, times);
+        assert_eq!(data.stop_times.len(), 1);
+        assert_eq!(data.stop_times[0].trip_id, format!("{id}:t"));
+
+        let restored = "r,t\nr,1191_1104416_20261231\n";
+        let data = import_fixture(id, routes, restored, times);
+        assert_eq!(data.stop_times.len(), 2);
+        assert_eq!(
+            data.stop_times[1].trip_id,
+            format!("{id}:1191_1104416_20261231")
+        );
+        for invalid in [
+            "1191_1104417_20261231,s,1",
+            "1191_1104416_20261231,unknown,1",
+            "1191_1104416_20261231,s,-1",
+        ] {
+            assert!(
+                import_fixture(id, routes, trips, &format!("t,s,1\n{invalid}\n"))
+                    .routes
+                    .is_empty()
+            );
+        }
+        assert!(
+            import_fixture("zz_gtfs_0692_kumamoto_0770", routes, trips, times)
+                .routes
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn sanko_checks_known_stop_times_again_when_the_trip_returns() {
+        let id = "zz_gtfs_0692_kumamoto_0770";
+        let routes = "r,戸次上村→→曲手,3\n";
+        let trips = "r,t\n";
+        let times = "t,s,1\n\
+                     728801_9524_20261231,s,1\n\
+                     728801_9524_20261231,6820_0,14\n\
+                     728802_11955_20261231,s,1\n\
+                     728803_14374_20261231,s,1\n\
+                     728804_16804_20261231,s,1\n\
+                     728805_19235_20261231,s,1\n";
+        let data = import_fixture(id, routes, trips, times);
+        assert_eq!(data.stop_times.len(), 1);
+        assert_eq!(data.stop_times[0].trip_id, format!("{id}:t"));
+        assert_eq!(data.routes[0].company_cd, Some(1265));
+
+        let restored = "r,t\nr,728801_9524_20261231\n";
+        let bad_route = "r,t\nunknown,728801_9524_20261231\n";
+        assert!(import_fixture(id, routes, bad_route, times)
+            .routes
+            .is_empty());
+        assert!(import_fixture(id, routes, restored, times)
+            .routes
+            .is_empty());
+        let data = import_fixture(id, routes, restored, "t,s,1\n728801_9524_20261231,s,1\n");
+        assert_eq!(data.trips.len(), 2);
+        assert_eq!(data.stop_times.len(), 2);
+        assert!(
+            import_fixture(id, routes, trips, "t,s,1\n728801_9524_20261231,s,-1\n")
+                .routes
+                .is_empty()
+        );
+        assert!(
+            import_fixture(id, routes, trips, "t,s,1\n728801_9525_20261231,s,1\n")
+                .routes
+                .is_empty()
+        );
+        assert!(
+            import_fixture("zz_gtfs_0634_okayama_0616", routes, trips, times)
+                .routes
+                .is_empty()
+        );
+    }
+
     #[test]
     fn registered_company_definitions_are_consistent() {
         let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data");
@@ -339,15 +503,15 @@ mod tests {
         for path in paths {
             let entry = RegisteredFeed::read(&path).unwrap();
             let registration = entry.registration;
-            let mut check = |code, company: &Company| {
-                register_company(&mut companies, code, Some(company))
+            let mut check = |code, company: Option<&Company>| {
+                register_company(&mut companies, code, company)
                     .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
             };
             if let (Some(code), Some(company)) = (registration.company_cd, &registration.company) {
-                check(code, company);
+                check(code, Some(company));
             }
             for agency in registration.agencies.values() {
-                check(agency.company_cd, &agency.company);
+                check(agency.company_cd, agency.company.as_ref());
             }
         }
     }

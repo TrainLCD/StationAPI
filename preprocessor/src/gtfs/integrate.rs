@@ -104,7 +104,14 @@ fn routes_to_lines(dataset: &mut Dataset, gtfs: &GtfsData, codes: &mut BusCodes)
         );
         let feed_id = route.route_id.split_once(':').map_or("", |(id, _)| id);
         let search_name = if super::registered::is_registered(feed_id) {
-            stationapi::domain::normalize::normalize_for_search(&line_name)
+            let short = stationapi::domain::normalize::normalize_for_search(&line_name);
+            if let Some(long_name) = &route.route_long_name {
+                let long = stationapi::domain::normalize::normalize_for_search(long_name);
+                if !long.is_empty() && long != short {
+                    set(&dataset.lines, &mut row, "line_name_rn", text(long));
+                }
+            }
+            short
         } else {
             line_name.clone()
         };
@@ -654,11 +661,25 @@ fn stops_to_stations(
             .map(hiragana_to_katakana)
             .unwrap_or_else(|| stop.stop_name.clone());
 
-        let pref_cd = if super::prefecture::uses_coordinates(&stop.stop_id) {
+        // 「県界」の起終点は県境ポリゴンでは佐賀県側に入るが、
+        // 国土地理院の逆ジオコーダでは諫早市小長井町遠竹（42204）。
+        // 県境沿いの「日向」は国土地理院の逆ジオコーダで南部町万沢（19366）。
+        let pref_cd = if stop.stop_id == "zz_gtfs_0925_yamanashi_0345:118_0"
+            && (stop.stop_lat - 35.1901532714102).abs() < 1e-7
+            && (stop.stop_lon - 138.513087932441).abs() < 1e-7
+        {
+            19
+        } else if stop.stop_id == "zz_gtfs_0754_nagasaki_0768:884180_05"
+            && (stop.stop_lat - 32.958519).abs() < 1e-7
+            && (stop.stop_lon - 130.202178).abs() < 1e-7
+        {
+            42
+        } else if super::prefecture::uses_coordinates(&stop.stop_id) {
             prefectures
                 .as_ref()
                 .and_then(|index| index.code_at(stop.stop_lon, stop.stop_lat))
                 .or(stop.prefecture_fallback)
+                .or_else(|| super::prefecture::is_legacy_kanto_stop(&stop.stop_id).then_some(13))
                 .unwrap_or(0)
         } else if stop.stop_id.starts_with("hokkaido_chuo:")
             || stop.stop_id.starts_with("hokkaido_express:")
@@ -1035,20 +1056,26 @@ fn trip_variations_to_types(
         // 読まれるため、並べてから入れること。
         let empty = Vec::new();
         let times = stop_times_by_trip.get(variation.trip_id).unwrap_or(&empty);
-        let mut first_seq: HashMap<&str, i32> = HashMap::new();
-        for time in times {
-            let Some(parent) = parent_of.get(time.stop_id.as_str()).copied() else {
-                continue;
-            };
-            first_seq
-                .entry(parent)
-                .and_modify(|seq| *seq = (*seq).min(time.stop_sequence))
-                .or_insert(time.stop_sequence);
-        }
-        let mut stops: Vec<(&str, i32)> = first_seq.into_iter().collect();
-        stops.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(b.0)));
-
-        for (parent, _) in &stops {
+        let keep_revisits = variation
+            .route_id
+            .split_once(':')
+            .is_some_and(|(feed_id, _)| {
+                super::registered::is_registered(feed_id)
+                    || matches!(
+                        feed_id,
+                        "hokkaido_chuo"
+                            | "hokkaido_express"
+                            | "jotetsu"
+                            | "ward_chiyoda"
+                            | "ward_tokyo_bunkyo"
+                            | "ward_minato"
+                    )
+            });
+        let visits = times.iter().filter_map(|time| {
+            let parent = parent_of.get(time.stop_id.as_str()).copied()?;
+            Some((time.stop_sequence, parent))
+        });
+        for (_, parent) in pattern_visits(visits, keep_revisits) {
             // 駅として書き出していない停留所は停車駅にできない。
             // ここで新たに ID を振ると、存在しない駅を指す行ができる。
             let Some(station_cd) = codes.existing_station_cd(parent, variation.route_id) else {
@@ -1075,6 +1102,35 @@ fn trip_variations_to_types(
         representatives.len()
     );
     Ok(())
+}
+
+/// 入力は stop_sequence 順。再訪を保持しないフィードは同順位を親ID順にし、初回の停車を使う。
+fn pattern_visits<'a>(
+    visits: impl Iterator<Item = (i32, &'a str)>,
+    keep_revisits: bool,
+) -> Vec<(i32, &'a str)> {
+    let mut visits: Vec<_> = visits.collect();
+    if !keep_revisits {
+        visits.sort_unstable();
+        let mut seen = HashSet::new();
+        visits.retain(|(_, parent)| seen.insert(*parent));
+    }
+    visits
+}
+
+#[cfg(test)]
+mod pattern_visit_tests {
+    use super::pattern_visits;
+
+    #[test]
+    fn revisits_are_retained_only_when_enabled() {
+        let visits = [(1, "b"), (1, "a"), (2, "c"), (3, "a"), (4, "b")];
+        assert_eq!(pattern_visits(visits.into_iter(), true), visits);
+        assert_eq!(
+            pattern_visits(visits.into_iter(), false),
+            [(1, "a"), (1, "b"), (2, "c")]
+        );
+    }
 }
 
 /// 循環系統の名前に使う「経由地」を選ぶ。

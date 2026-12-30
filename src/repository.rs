@@ -22,6 +22,7 @@ use stationapi::domain::repository::station_repository::StationRepository;
 use stationapi::domain::repository::train_type_repository::TrainTypeRepository;
 use stationapi::domain::route_search::RouteNetwork;
 use stationapi::domain::route_topology::{RouteStop, RouteTopology};
+use stationapi::domain::service_rules::service_rule;
 use stationapi::model::{LineType, StopCondition};
 
 use crate::bus_assets::{BusAssets, Services};
@@ -181,32 +182,23 @@ fn route_topology() -> &'static RouteTopology {
 
 fn build_route_topology() -> RouteTopology {
     let services = Services::default();
-    RouteTopology::build(
-        rail_line_group_cds()
-            .filter(|&group| {
-                !line_group_rows(&services, group)
-                    .next()
-                    .is_some_and(|(sst, _, _, _)| {
-                        stationapi::domain::service_rules::service_rule(
-                            Some(sst.type_cd),
-                            Some(group),
-                        )
-                        .is_some_and(|r| r.requires_timetable)
-                    })
+    RouteTopology::build_with_directions(rail_line_group_cds().filter_map(|group| {
+        let mut rows = line_group_rows(&services, group).peekable();
+        let rule = service_rule(Some(rows.peek()?.0.type_cd), Some(group));
+        if rule.is_some_and(|r| r.requires_timetable) {
+            return None;
+        }
+        let stops = rows
+            .map(|(sst, record, _, _)| RouteStop {
+                station_cd: record.station_cd,
+                station_group_id: record.station_g_cd as u32,
+                line_cd: record.line_cd,
+                // apply_train_type は pass == 1 のときだけ stop_condition を Not にする
+                stoppable: sst.pass != Some(1),
             })
-            .map(|group| {
-                line_group_rows(&services, group)
-                    .map(|(sst, record, _, _)| RouteStop {
-                        station_cd: record.station_cd,
-                        station_group_id: record.station_g_cd as u32,
-                        line_cd: record.line_cd,
-                        // RouteNetwork は pass と stop_condition で判定する。apply_train_type は
-                        // pass == 1 のときだけ stop_condition を Not にするので同じ結果になる
-                        stoppable: sst.pass != Some(1),
-                    })
-                    .collect()
-            }),
-    )
+            .collect();
+        Some((rule.and_then(|r| r.service_direction), stops))
+    }))
 }
 
 // ---------------------------------------------------------------- 駅
@@ -289,7 +281,9 @@ impl StationRepository for MemStationRepository {
         // - from_groups: 出発駅が属する系統 (分岐 A 用)
         // - from_line_cds: 出発駅の路線 (分岐 B 用)
         // - lines_without_types: 系統を持たない出発駅の路線 (分岐 B 用)
-        let mut from_groups: HashSet<i32> = HashSet::new();
+        // 片方向の系統だけ乗車可能な行の位置も必要。ほかの系統は従来どおり
+        // 出発駅に行があるかだけを使う。
+        let mut from_groups = HashMap::new();
         let mut from_line_cds: HashSet<i32> = HashSet::new();
         let mut lines_without_types: HashSet<i32> = HashSet::new();
         for from in index::stations_by_group(group_id as i32).filter(|s| s.e_status == 0) {
@@ -298,7 +292,11 @@ impl StationRepository for MemStationRepository {
             for sst in services.by_station(from.station_cd) {
                 has_sst = true;
                 if let Some(group) = sst.line_group_cd {
-                    from_groups.insert(group);
+                    let direction = service_rule(Some(sst.type_cd), Some(group))
+                        .and_then(|rule| rule.service_direction);
+                    if direction.is_none() || sst.pass != Some(1) {
+                        from_groups.insert(group, (direction, sst.id));
+                    }
                 }
             }
             if !has_sst {
@@ -319,7 +317,12 @@ impl StationRepository for MemStationRepository {
             for sst in services.by_station(record.station_cd) {
                 dst_has_sst = true;
                 if shared_group.is_none() && sst.pass != Some(1) {
-                    shared_group = sst.line_group_cd.filter(|g| from_groups.contains(g));
+                    shared_group = sst.line_group_cd.filter(|g| {
+                        from_groups.get(g).is_some_and(|&(direction, from_id)| {
+                            group_id == record.station_g_cd as u32
+                                || direction.is_none_or(|d| d.allows(from_id < sst.id))
+                        })
+                    });
                 }
             }
             // 分岐 B: 出発駅か目的駅のどちらかが系統を持たず、かつ同じ路線
@@ -1379,6 +1382,122 @@ mod tests {
     const MITAKA: u32 = 1131105;
     const NAKA_MEGURO: u32 = 2600103;
 
+    const SAPPORO: u32 = 1110315;
+    const WAKKANAI: u32 = 1111553;
+    const BIBAI: u32 = 1110330;
+    const SUNAGAWA: u32 = 1110334;
+
+    #[test]
+    fn soya_graphql_offers_only_the_operating_direction() {
+        let schema = crate::graphql::build_schema(crate::interactor());
+        let query = |from, to, via: &str| {
+            let args = format!("fromStationGroupId: {from}, toStationGroupId: {to}{via}");
+            let response = block_on(schema.execute(format!(
+                r#"{{
+                routeTypes({args}) {{ trainTypes {{ groupId }} }}
+                connectedRoutes({args}) {{
+                    totalSeconds
+                    legs {{ recommendedGroupId trainTypes {{ groupId }} }}
+                }}
+            }}"#
+            )));
+            assert!(response.errors.is_empty(), "{:?}", response.errors);
+            response.data.into_json().unwrap()
+        };
+        let groups = |value: &serde_json::Value| {
+            value["trainTypes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| t["groupId"].as_u64().unwrap() as u32)
+                .collect::<Vec<_>>()
+        };
+        for (from, to, expected, via) in [
+            (SAPPORO, WAKKANAI, 272, ", viaLineId: 11115"),
+            (WAKKANAI, SAPPORO, 271, ", viaLineId: 11103"),
+            (BIBAI, WAKKANAI, 272, ", viaLineId: 11115"),
+            (SUNAGAWA, WAKKANAI, 272, ", viaLineId: 11115"),
+        ] {
+            for filter in ["", via] {
+                let data = query(from, to, filter);
+                assert_eq!(groups(&data["routeTypes"]), [expected]);
+                let first = &data["connectedRoutes"][0];
+                let legs = first["legs"].as_array().unwrap();
+                assert_eq!(legs.len(), 1);
+                assert_eq!(legs[0]["recommendedGroupId"], expected);
+                assert_eq!(groups(&legs[0]), [expected]);
+                let (seconds, _) = route_network()
+                    .ride_seconds(expected, from as i32, from, to as i32, to)
+                    .unwrap();
+                assert_eq!(first["totalSeconds"], seconds);
+            }
+        }
+
+        for (stop, name) in [(BIBAI, "美唄"), (SUNAGAWA, "砂川")] {
+            // 上りは直通できないが、乗り換えれば行ける。
+            let data = query(WAKKANAI, stop, "");
+            assert!(groups(&data["routeTypes"]).is_empty());
+            let routes = data["connectedRoutes"].as_array().unwrap();
+            assert!(!routes.is_empty());
+            for route in routes {
+                let legs = route["legs"].as_array().unwrap();
+                assert!(legs.len() >= 2);
+                for leg in legs {
+                    assert!(
+                        groups(leg).contains(&(leg["recommendedGroupId"].as_u64().unwrap() as u32))
+                    );
+                }
+            }
+            assert!(names_by_line(WAKKANAI, name).contains(&(name.to_string(), 11103, false)));
+            assert!(names_by_line(stop, "稚内").contains(&("稚内".to_string(), 11115, true)));
+
+            // 札幌側は普通とライラックを維持。下りの同じ停車駅の特急は従来どおり集約する。
+            for (from, to) in [(SAPPORO, stop), (stop, SAPPORO)] {
+                let data = query(from, to, "");
+                assert_eq!(groups(&data["routeTypes"]), [146, 234]);
+                let leg = &data["connectedRoutes"][0]["legs"][0];
+                assert_eq!(leg["recommendedGroupId"], 234);
+                assert_eq!(groups(leg), [146, 234]);
+            }
+        }
+    }
+
+    #[test]
+    fn soya_direction_limits_search_and_reachability_even_without_other_trains() {
+        let params = stationapi::domain::arrival_estimation::routing_estimation_params();
+        for (group, from, to) in [(271, WAKKANAI, SAPPORO), (272, SAPPORO, WAKKANAI)] {
+            let stations = stations_of_line_groups(&Services::default(), &[group]);
+            let network = RouteNetwork::build([stations], &params);
+            for (a, b, allowed) in [
+                (from, to, true),
+                (to, from, false),
+                (from, BIBAI, group == 272),
+                (SUNAGAWA, to, group == 272),
+                (SUNAGAWA, BIBAI, false),
+                (BIBAI, SUNAGAWA, group == 272),
+            ] {
+                let dest = index::station_by_cd(b as i32).unwrap();
+                assert_eq!(
+                    !network.search(a, b, Some(dest.line_cd)).is_empty(),
+                    allowed
+                );
+                assert_eq!(
+                    network
+                        .topology()
+                        .reachability(a)
+                        .can_arrive(dest.station_cd, b, dest.line_cd),
+                    allowed
+                );
+                assert_eq!(
+                    network
+                        .ride_seconds(group, a as i32, a, b as i32, b)
+                        .is_some(),
+                    allowed
+                );
+            }
+        }
+    }
+
     /// 2026-03-14 改正で五位堂は朝の大阪方面・夕方以降の下り特急のみ停車。
     /// 全列車停車や、ひのとりまで停車する扱いにしない。
     #[test]
@@ -1494,6 +1613,43 @@ mod tests {
             serde_json::json!({ "name": "名古屋駅", "platformCode": "21" })
         );
         assert_eq!(stops[2]["name"], "柳橋西");
+    }
+
+    #[test]
+    #[ignore = "requires generated bus data; run by build_worker.yml"]
+    fn isesaki_loops_return_to_the_same_stop_but_offer_each_pattern_once() {
+        let schema = crate::graphql::build_schema(crate::interactor());
+        for (line_name, count, second) in [
+            ("伊勢崎駅北巡回バス", 28, "平和町十字路"),
+            ("伊勢崎駅南巡回バス", 29, "法務局職安前"),
+        ] {
+            let line = index::lines()
+                .iter()
+                .find(|line| line.company_cd == 1577 && line.line_name == line_name)
+                .unwrap_or_else(|| panic!("生成データに{line_name}がありません"));
+            let stop = index::stations_by_line(line.line_cd)
+                .find(|s| s.name() == "伊勢崎駅南口")
+                .unwrap();
+            let result = block_on(schema.execute(format!(
+                "{{ stationTrainTypes(stationId: {}) {{ groupId }} }}",
+                stop.station_cd
+            )));
+            assert!(result.errors.is_empty(), "{:?}", result.errors);
+            let data = result.data.into_json().unwrap();
+            let patterns = data["stationTrainTypes"].as_array().unwrap();
+            assert_eq!(patterns.len(), 1, "{line_name}");
+            let result = block_on(schema.execute(format!(
+                "{{ lineGroupStations(lineGroupId: {}) {{ id name }} }}",
+                patterns[0]["groupId"]
+            )));
+            assert!(result.errors.is_empty(), "{:?}", result.errors);
+            let data = result.data.into_json().unwrap();
+            let stops = data["lineGroupStations"].as_array().unwrap();
+            assert_eq!(stops.len(), count, "{line_name}");
+            assert_eq!(stops[0]["id"], stop.station_cd);
+            assert_eq!(stops[1]["name"], second);
+            assert_eq!(stops[count - 1], stops[0]);
+        }
     }
 
     #[test]
@@ -1628,6 +1784,8 @@ mod tests {
             (1130101, 1130205),
             (1131105, 2600103),
             (1131906, 1160155),
+            (SAPPORO, WAKKANAI),
+            (WAKKANAI, SAPPORO),
         ] {
             let routes =
                 block_on(interactor.get_connected_routes(from, to, None, JourneySort::Recommended))
@@ -1998,6 +2156,113 @@ mod tests {
         // 行き先の検索は軽い網、connectedRoutes は所要時間つきの網を使う。
         // 両者がずれると「行ける」と返した駅で経路が出なくなる
         assert_eq!(route_topology(), route_network().topology());
+    }
+
+    #[test]
+    fn manual_route_types_respect_directional_stop_rules() {
+        const SEIBU_SHINJUKU: u32 = 2200701;
+        const TAKADANOBABA: u32 = 1130210;
+        const HAIJIMA: u32 = 1131506;
+        let schema = crate::graphql::build_schema(crate::interactor());
+        // Both directions, including the legal counterpart to each restricted ride.
+        // (station groups A and B, service group, selectable A→B, selectable B→A)
+        for (a, b, group, ab, ba) in [
+            (SEIBU_SHINJUKU, TAKADANOBABA, 216, false, false),
+            (TAKADANOBABA, HAIJIMA, 216, true, true),
+            (SEIBU_SHINJUKU, HAIJIMA, 216, true, true),
+            (HAIJIMA, 2200807, 216, false, true), // 西武立川
+            // S-TRAIN weekdays and holidays.
+            (2800622, 2200106, 406, true, false),  // 豊洲・練馬
+            (2800622, 1130225, 406, false, false), // 豊洲・有楽町
+            (1130212, 2800217, 92, false, true),   // 池袋・新宿三丁目
+            // Keio Liner and Mt.TAKAO (two different patterns of type 510).
+            (1130208, 2400134, 65, true, true), // 新宿・京王八王子
+            (2400134, 2400133, 65, false, true), // 京王八王子・北野
+            (1130616, 2400210, 66, false, true), // 橋本・南大沢
+            (2400304, 2400133, 1188, false, true), // めじろ台・北野
+            (1130208, 2400106, 65, false, false), // 新宿・明大前
+            (1130208, 2400307, 758, true, false), // 新宿・高尾山口
+            (1130208, 2400307, 759, false, true),
+            // Wing, TJ and TH.
+            (2700508, 2700145, 80, false, false), // 三浦海岸・横須賀中央
+            (2700508, 1130103, 80, true, false),  // 三浦海岸・品川
+            (1130103, 1130105, 81, false, false), // 品川・横浜
+            (1130105, 2700509, 81, true, false),  // 横浜・三崎口
+            (1130212, 1131805, 241, true, false), // 池袋・小川町
+            (1130212, 1131805, 242, false, false),
+            (1130212, 2100130, 242, false, true), // 池袋・森林公園
+            (1131912, 2100230, 385, false, false), // 久喜・東武動物公園
+            (2800211, 2800113, 385, true, false), // 霞ケ関・虎ノ門ヒルズ
+            // Keihan restrictions must not affect Ainokaze, also type 412.
+            (3300401, 3300101, 1018, false, true), // 出町柳・三条
+            (3300140, 3300139, 1018, false, true), // 淀屋橋・北浜
+            (3300120, 3300123, 1019, true, false), // 枚方市・香里園
+            (100918, 1141548, 965, true, true),    // 金沢・石動
+            // 松浦鉄道の快速は中里で佐世保方面のみ一部停車。
+            (9991130, 9991138, 1310, true, false), // 佐々・中里
+            (9991138, 1191814, 1310, true, false), // 中里・佐世保
+            (9991130, 1191814, 1310, true, true),  // 佐々・佐世保
+            // 2026-12-31: Huis Ten Bosch 71 is outbound only and skips Futsukaichi.
+            (1190101, 1192202, 1253, true, false),
+            (1190101, 1190309, 1253, false, false),
+            // Select the right pattern before merging equivalent stopping patterns.
+            (1190341, 1192411, 1196, true, false), // 熊本・三角
+            (1190341, 1192411, 1197, false, true),
+            (1190101, 1190640, 1198, true, false), // 博多・別府
+            (1190101, 1190640, 1199, false, true),
+            (9934014, 2700509, 1207, true, false), // 印西牧の原・三崎口
+            (1132015, 1131331, 1208, true, false), // 柏・船橋
+            (1141101, 1151211, 1210, false, true), // 近鉄名古屋・鳥羽
+            (1141101, 1151008, 1211, true, false), // 近鉄名古屋・松阪
+        ] {
+            for (from, to, selectable) in [(a, b, ab), (b, a, ba)] {
+                let query = format!(
+                    r#"{{
+                    routeTypes(fromStationGroupId: {from}, toStationGroupId: {to}) {{
+                        trainTypes {{ groupId }}
+                    }}
+                    connectedRoutes(fromStationGroupId: {from}, toStationGroupId: {to}) {{
+                        legs {{ recommendedGroupId trainTypes {{ groupId }} }}
+                    }}
+                }}"#
+                );
+                let response = block_on(schema.execute(query));
+                assert!(response.errors.is_empty(), "{:?}", response.errors);
+                let data = response.data.into_json().unwrap();
+                let check = |types: &serde_json::Value| {
+                    let groups: Vec<_> = types
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|t| t["groupId"].as_u64().unwrap())
+                        .collect();
+                    assert_eq!(
+                        groups.contains(&group),
+                        selectable,
+                        "{from} → {to} group {group}: {groups:?}"
+                    );
+                    if group == 1310 {
+                        assert!(groups.contains(&1_000_099_911));
+                    }
+                    if (a, b) == (SEIBU_SHINJUKU, TAKADANOBABA) {
+                        assert_eq!(groups, [210, 211, 215]);
+                    }
+                };
+                check(&data["routeTypes"]["trainTypes"]);
+                let mut direct = 0;
+                for route in data["connectedRoutes"].as_array().unwrap() {
+                    if let [leg] = route["legs"].as_array().unwrap().as_slice() {
+                        direct += 1;
+                        check(&leg["trainTypes"]);
+                        assert_ne!(leg["recommendedGroupId"], group);
+                        if (a, b) == (SEIBU_SHINJUKU, TAKADANOBABA) {
+                            assert_eq!(leg["recommendedGroupId"], 210);
+                        }
+                    }
+                }
+                assert!(direct > 0, "no direct route for {from} → {to}");
+            }
+        }
     }
 
     #[test]

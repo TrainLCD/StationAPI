@@ -86,6 +86,10 @@ runs:
           tar -xf "$RUNNER_TEMP/ptd-gtfs.tar" -C "$dest"
         fi
 
+    - name: Prepare current Abashiri Bus GTFS
+      shell: bash
+      run: python3 preprocessor/scripts/prepare_abashiri_gtfs.py
+
     - name: Fetch registered Saitama Open Data GTFS
       shell: bash
       env:
