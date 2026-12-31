@@ -1,0 +1,13 @@
+{
+  "name": "阿寒バス",
+  "url": "https://www.akanbus.co.jp/gtfs/GTFS-JP-akanbus.zip",
+  "source": "https://www.akanbus.co.jp/gtfs/",
+  "license": "CC BY 4.0",
+  "allow_routes_without_trips": true,
+  "company_cd": 262,
+  "stop_prefecture_fallbacks": {
+    "382_02": 1,
+    "651_01": 1,
+    "657_01": 1
+  }
+}
