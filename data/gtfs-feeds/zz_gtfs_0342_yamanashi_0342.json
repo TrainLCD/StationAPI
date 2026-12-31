@@ -1,0 +1,14 @@
+{
+  "name": "富士急バス",
+  "company_cd": 3342,
+  "company": {
+    "name": "富士急バス",
+    "kana": "フジキュウバス",
+    "english": "Fujikyu Bus",
+    "url": "https://www.fujikyubus.co.jp/"
+  },
+  "source": "https://bus.fujikyu.co.jp/rosen/gtfs/",
+  "url": "https://gtfs-jp.buskita.com/fjb/gtfs.zip",
+  "license": "配布元がオープンデータとして公開",
+  "allow_routes_without_trips": true
+}
