@@ -45,8 +45,8 @@ pub fn load_feed(data: &mut GtfsData, feed: &GtfsFeed, strict_stop_references: b
     load_stops(data, dir, feed, &translations)?;
     let trip_start = data.trips.len();
     let stop_time_start = data.stop_times.len();
-    load_trips(data, dir, feed, scheduled_services.as_ref())?;
-    load_stop_times(data, dir, feed, strict_stop_references)?;
+    let missing_trips = load_trips(data, dir, feed, scheduled_services.as_ref())?;
+    load_stop_times(data, dir, feed, strict_stop_references, &missing_trips)?;
     if uses_stop_order_patterns(feed.id) {
         derive_stop_order_patterns(
             &mut data.trips[trip_start..],
@@ -325,6 +325,13 @@ fn load_stops(
         let original_stop_id = record.get(0).unwrap_or("");
         let stop_name = record.get(2).unwrap_or("").to_string();
 
+        let (stop_lat, stop_lon) = stop_coordinates(
+            feed.id,
+            original_stop_id,
+            coordinate(&record, 4, original_stop_id, "stop_lat"),
+            coordinate(&record, 5, original_stop_id, "stop_lon"),
+        );
+
         // 訳語は record_id (= stop_id) 起点のフィードと field_value (= 日本語名)
         // 起点のフィードがあるので両方引く。
         let translation = translations
@@ -351,8 +358,8 @@ fn load_stops(
             stop_name_r,
             stop_name_zh: translation.and_then(|t| t.zh.clone()),
             stop_name_ko: translation.and_then(|t| t.ko.clone()),
-            stop_lat: coordinate(&record, 4, original_stop_id, "stop_lat"),
-            stop_lon: coordinate(&record, 5, original_stop_id, "stop_lon"),
+            stop_lat,
+            stop_lon,
             platform_code: cell(&record, 10)
                 .map(str::trim)
                 .filter(|code| !code.is_empty())
@@ -361,6 +368,19 @@ fn load_stops(
         });
     }
     Ok(())
+}
+
+// 淡路市の禅坊靖寧前の2標柱は、原本で緯度・経度が逆。配布元で直った値はそのまま使う。
+fn stop_coordinates(feed: &str, stop: &str, lat: f64, lon: f64) -> (f64, f64) {
+    if feed == "zz_gtfs_0370_hyogo_0568"
+        && matches!(stop, "131_01" | "131_02")
+        && (134.0..135.0).contains(&lat)
+        && (34.0..35.0).contains(&lon)
+    {
+        (lon, lat)
+    } else {
+        (lat, lon)
+    }
 }
 
 /// 座標を読む。読めない値を黙って 0.0 にすると、ギニア湾の座標として
@@ -376,15 +396,27 @@ fn coordinate(record: &ColumnRecord<'_>, index: usize, stop_id: &str, column: &s
     }
 }
 
-/// 便の路線・行先・方向・shapeを、フィードごとの列配置から読み込みます。
+/// 便を読み、停車時刻だけが残る既知の便のうち原本に存在しないIDを返す。
 fn load_trips(
     data: &mut GtfsData,
     dir: &Path,
     feed: &GtfsFeed,
     scheduled_services: Option<&HashSet<String>>,
-) -> Result<()> {
+) -> Result<HashSet<&'static str>> {
     let Some(mut rdr) = reader(&dir.join("trips.txt"))? else {
-        return Ok(());
+        return Ok(HashSet::new());
+    };
+    // 岡電バス・九州産交バスの年末版。路線参照の誤りで取り込めなかった便と原本にない便を区別する。
+    let mut missing_trips = match feed.id {
+        "zz_gtfs_0635_okayama_0617" => HashSet::from(["1191_1104416_20261231"]),
+        "zz_gtfs_0692_kumamoto_0770" => HashSet::from([
+            "728801_9524_20261231",
+            "728802_11955_20261231",
+            "728803_14374_20261231",
+            "728804_16804_20261231",
+            "728805_19235_20261231",
+        ]),
+        _ => HashSet::new(),
     };
     // route_id,service_id,trip_id,trip_headsign,trip_short_name,
     // direction_id,block_id,shape_id,...
@@ -434,15 +466,17 @@ fn load_trips(
                 }
             })
         };
+        let trip_id = record.get(2).unwrap_or("");
+        missing_trips.remove(trip_id);
         data.push_trip(Trip {
-            trip_id: scoped_id(feed, record.get(2).unwrap_or("")),
+            trip_id: scoped_id(feed, trip_id),
             route_id: scoped_id(feed, record.get(0).unwrap_or("")),
             trip_headsign: cell(&record, 3).map(str::to_string),
             direction_id: cell(&record, 5).and_then(|v| v.parse().ok()),
             shape_id: pattern.map(|id| scoped_id(feed, id)),
         });
     }
-    Ok(())
+    Ok(missing_trips)
 }
 
 /// 各便の停車順と走行距離を読み込みます。距離列の省略時はNoneにします。
@@ -452,6 +486,7 @@ fn load_stop_times(
     dir: &Path,
     feed: &GtfsFeed,
     strict_stop_references: bool,
+    missing_trips: &HashSet<&str>,
 ) -> Result<()> {
     let Some(mut rdr) = reader(&dir.join("stop_times.txt"))? else {
         return Ok(());
@@ -473,6 +508,7 @@ fn load_stop_times(
             "timepoint",
         ],
     );
+    let mut orphan_rows = 0;
     for record in rdr.records() {
         let raw = record?;
         let record = ColumnRecord {
@@ -502,6 +538,13 @@ fn load_stop_times(
             stop_sequence: stop_sequence.unwrap_or(0),
             shape_dist_traveled: cell(&record, 8).and_then(|v| v.parse().ok()),
         });
+        if result == PushStopTimeResult::InvalidReference && missing_trips.contains(trip_id)
+            // 岡電バスの欠落便は全停留所が定義済み。未知の停留所は引き続き検出する。
+            && (feed.id != "zz_gtfs_0635_okayama_0617" || data.has_stop(&scoped_id(feed, stop_id)))
+        {
+            orphan_rows += 1;
+            continue;
+        }
         ensure!(
             !strict_stop_references || result != PushStopTimeResult::InvalidReference,
             "stop_times.txt の trip_id {trip_id:?} または stop_id {stop_id:?} が未登録"
@@ -509,6 +552,12 @@ fn load_stop_times(
         ensure!(
             !strict_stop_references || result != PushStopTimeResult::Duplicate,
             "stop_times.txt の trip_id {trip_id:?} で stop_sequence が重複"
+        );
+    }
+    if orphan_rows > 0 {
+        crate::info!(
+            "{} の便定義がない既知の停車時刻 {orphan_rows} 行を取り込みから外した",
+            feed.name
         );
     }
     Ok(())
@@ -613,6 +662,25 @@ fn set_language(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn awaji_zenbo_coordinates_preserve_a_corrected_source() {
+        for pole in ["131_01", "131_02"] {
+            let feed = "zz_gtfs_0370_hyogo_0568";
+            assert_eq!(
+                super::stop_coordinates(feed, pole, 134.9854, 34.5792),
+                (34.5792, 134.9854)
+            );
+            assert_eq!(
+                super::stop_coordinates(feed, pole, 34.5792, 134.9854),
+                (34.5792, 134.9854)
+            );
+            assert_eq!(
+                super::stop_coordinates("another", pole, 134.9854, 34.5792),
+                (134.9854, 34.5792)
+            );
+        }
+    }
+
     use super::*;
 
     #[test]

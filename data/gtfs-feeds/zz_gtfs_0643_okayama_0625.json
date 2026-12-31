@@ -1,0 +1,19 @@
+{
+  "name": "備前市営バス",
+  "url": "https://loc.bus-vision.jp/gtfs_v2/bizen-city/gtfsFeed",
+  "source": "https://loc.bus-vision.jp/bizen-city/view/opendataBizen.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1227,
+  "company": {
+    "name": "備前市",
+    "name_full": "備前市",
+    "kana": "ビゼンシ",
+    "english": "Bizen City",
+    "url": "https://www.city.bizen.okayama.jp/soshiki/103/796.html"
+  },
+  "stop_prefecture_fallbacks": {
+    "115_1": 33,
+    "115_2": 33,
+    "218_1": 33
+  }
+}

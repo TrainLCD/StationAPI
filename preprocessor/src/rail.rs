@@ -524,3 +524,75 @@ mod minamiaso_tests {
             .all(|row| cell_i32(row, ty) == Some(100) && cell_i32(row, pass) == Some(0)));
     }
 }
+
+#[cfg(test)]
+mod hiroden_wasshi_tests {
+    use super::*;
+
+    #[test]
+    fn limited_services_preserve_generated_local_patterns() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data");
+        let mut dataset = Dataset::load(&data).unwrap();
+        dataset.generate_virtual_local_rail_services().unwrap();
+        let group = dataset.sst.col("line_group_cd");
+        let station = dataset.sst.col("station_cd");
+        let ty = dataset.sst.col("type_cd");
+        let pass = dataset.sst.col("pass");
+        let rows = |id| {
+            dataset
+                .sst
+                .rows()
+                .iter()
+                .filter(|r| cell_i32(r, group) == Some(id))
+                .map(|r| {
+                    (
+                        cell_i32(r, station).unwrap(),
+                        cell_i32(r, ty).unwrap(),
+                        cell_i32(r, pass).unwrap(),
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        for (line, first, last) in [
+            (99710, 9971001, 9971027),
+            (99711, 9971101, 9971141),
+            (99714, 9971401, 9971420),
+            (99717, 9971701, 9971705),
+            (99312, 9931201, 9931217),
+        ] {
+            let expected: Vec<_> = (first..=last)
+                .filter(|id| ![9971002, 9971003, 9971102, 9971103, 9971402, 9971403].contains(id))
+                .map(|id| (id, 100, 0))
+                .collect();
+            assert_eq!(rows(VIRTUAL_RAIL_LINE_GROUP_BASE + line), expected);
+        }
+        for (group_id, expected) in [
+            (1300, vec![9971005, 9971006, 9971008]),
+            (1301, vec![9971105, 9971106, 9971108, 9971140]),
+        ] {
+            assert_eq!(
+                rows(group_id)
+                    .iter()
+                    .filter(|r| r.2 == 1)
+                    .map(|r| r.0)
+                    .collect::<Vec<_>>(),
+                expected,
+            );
+        }
+        assert_eq!(
+            rows(1302).iter().map(|r| r.0).collect::<Vec<_>>(),
+            (9971701..=9971705)
+                .rev()
+                .chain(9971407..=9971420)
+                .collect::<Vec<_>>(),
+        );
+        assert_eq!(
+            rows(1303)
+                .iter()
+                .filter(|r| r.2 == 0)
+                .map(|r| r.0)
+                .collect::<Vec<_>>(),
+            [9931201, 9931203, 9931205, 9931208, 9931212, 9931213, 9931215, 9931216, 9931217],
+        );
+    }
+}

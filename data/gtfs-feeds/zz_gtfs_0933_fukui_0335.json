@@ -1,0 +1,15 @@
+{
+  "name": "鯖江市 つつじバス",
+  "url": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp_d/fil/gtfs_sabae.zip",
+  "source": "https://www.pref.fukui.lg.jp/doc/dx-suishin/opendata/gtfs_jp.html",
+  "license": "CC BY 4.0",
+  "company_cd": 1473,
+  "company": {
+    "name": "鯖江市",
+    "name_full": "鯖江市",
+    "kana": "サバエシ",
+    "english": "Sabae City",
+    "url": "https://www.city.sabae.fukui.jp/users/tutujibus/GTFS/gtfs_sabae.zip"
+  },
+  "normalization": "sabae_shift_jis"
+}
