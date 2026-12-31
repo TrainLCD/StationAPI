@@ -114,3 +114,30 @@ fn huis_ten_bosch_71_keeps_the_regular_pattern_and_only_passes_futsukaichi() {
     assert!(rule.service_direction.is_none());
     assert!(service_rule(Some(259), Some(834)).is_none());
 }
+
+#[test]
+fn chichibu_ashigakubo_keeps_regular_stops_and_requires_timetable() {
+    let rows = records();
+    let regular: Vec<_> = rows.iter().filter(|row| &row[3] == "277").collect();
+    let temporary: Vec<_> = rows.iter().filter(|row| &row[3] == "1252").collect();
+    assert_eq!(regular.len(), 37);
+    assert_eq!(temporary.len(), regular.len());
+    let stops = [
+        2200101, 2200131, 2200122, 2200125, 2200201, 2200209, 2200210, 2200212,
+    ];
+    for (regular, temporary) in regular.into_iter().zip(temporary) {
+        let id = regular[1].parse::<u32>().unwrap();
+        assert_eq!(&regular[2], "509");
+        assert_eq!((&temporary[1], &temporary[2]), (&regular[1], "577"));
+        assert_eq!(&temporary[4], if stops.contains(&id) { "0" } else { "1" });
+        assert_eq!(&temporary[4], if id == 2200209 { "0" } else { &regular[4] });
+        if id == 2200209 {
+            assert_eq!(&regular[4], "1");
+        }
+    }
+    let rule = service_rule(Some(577), Some(1252)).unwrap();
+    assert!(rule.requires_timetable);
+    assert!(rule.manual_direction.is_none());
+    assert!(rule.service_direction.is_none());
+    assert!(service_rule(Some(509), Some(277)).is_none());
+}

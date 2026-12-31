@@ -345,3 +345,4 @@ DEFAULT,590,快速,カイソク,Rapid,快车,쾌속,#DC143C,2,2,0,広電1・2号
 DEFAULT,591,普通(白島～江波),フツウ,Local (Hakushima–Eba),普通（白岛～江波）,보통(하쿠시마～에바),#1F63C6,0,0,0,広電9号線 江波直通,COMPLETE
 DEFAULT,592,トロッコわっしー号,トロッコワッシーゴウ,Torokko Wasshi,Wasshi观光列车,도롯코 왓시호,#5B1511,0,2,0,わたらせ渓谷鐵道 指定日運転,COMPLETE
 DEFAULT,578,ハウステンボス71号,ハウステンボス,Huis Ten Bosch No. 71,豪斯登堡71号,하우스텐보스 71호,#ff8c00,2,4,0,2026-12-31博多発11:10の片方向臨時列車,COMPLETE
+DEFAULT,577,ちちぶ(芦ヶ久保停車),チチブ,Chichibu (Stop at Ashigakubo),秩父（停靠芦久保）,지치부(아시가쿠보 정차),#FF6600,0,4,0,2027-01-08～02-23指定日の一部列車,COMPLETE
